@@ -2,48 +2,237 @@
 import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
+import PaintBlob from '../components/PaintBlob.astro';
+import { SITE_TITLE, SITE_DESCRIPTION, GIVE_URL } from '../consts';
 ---
 
 <!doctype html>
 <html lang="en">
 	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<BaseHead
+			title={`${SITE_TITLE} — Oh BOY, what joy!`}
+			description={SITE_DESCRIPTION}
+			image="/og-cover.png"
+		/>
 	</head>
 	<body>
+		<a class="skip-link" href="#letter">Skip to our letter</a>
 		<Header />
 		<main>
-			<h1>🧑‍🚀 Hello, Astronaut!</h1>
-			<p>
-				Welcome to the official <a href="https://astro.build/">Astro</a> blog starter template. This
-				template serves as a lightweight, minimally-styled starting point for anyone looking to build
-				a personal website, blog, or portfolio with Astro.
-			</p>
-			<p>
-				This template comes with a few integrations already configured in your
-				<code>astro.config.mjs</code> file. You can customize your setup with
-				<a href="https://astro.build/integrations">Astro Integrations</a> to add tools like Tailwind,
-				React, or Vue to your project.
-			</p>
-			<p>Here are a few ideas on how to get started with the template:</p>
-			<ul>
-				<li>Edit this page in <code>src/pages/index.astro</code></li>
-				<li>Edit the site header items in <code>src/components/Header.astro</code></li>
-				<li>Add your name to the footer in <code>src/components/Footer.astro</code></li>
-				<li>Check out the included blog posts in <code>src/content/blog/</code></li>
-				<li>Customize the blog post page layout in <code>src/layouts/BlogPost.astro</code></li>
-			</ul>
-			<p>
-				Have fun! If you get stuck, remember to <a href="https://docs.astro.build/"
-					>read the docs
-				</a> or <a href="https://astro.build/chat">join us on Discord</a> to ask questions.
-			</p>
-			<p>
-				Looking for a blog template with a bit more personality? Check out <a
-					href="https://github.com/Charca/astro-blog-template"
-					>astro-blog-template
-				</a> by <a href="https://twitter.com/Charca">Maxi Ferreira</a>.
-			</p>
+			<section class="cover" aria-labelledby="cover-heading">
+				<div class="cover-inner shell">
+					<div class="cover-art">
+						<figure class="head head--law">
+							<span class="head-media">
+								<PaintBlob
+									class="head-blob"
+									color="#2c4a70"
+									opacity={0.42}
+									variant={1}
+								/>
+								<img
+									src="/images/law.webp"
+									width="456"
+									height="720"
+									alt="Law"
+									fetchpriority="high"
+								/>
+							</span>
+						</figure>
+
+						<figure class="head head--jasper">
+							<span class="head-media">
+								<PaintBlob
+									class="head-blob"
+									color="#c08a3e"
+									opacity={0.46}
+									variant={2}
+								/>
+								<img
+									src="/images/jasper.webp"
+									width="612"
+									height="720"
+									alt="Jasper"
+									fetchpriority="high"
+								/>
+							</span>
+						</figure>
+
+						<div class="cover-title">
+							<p class="cover-year">2026</p>
+							<h1 id="cover-heading">Oh BOY, what joy!</h1>
+							<p class="cover-script" aria-label="the Alloways">the Alloways</p>
+						</div>
+
+						<figure class="head head--august">
+							<span class="head-media">
+								<PaintBlob
+									class="head-blob"
+									color="#4c7a78"
+									opacity={0.42}
+									variant={3}
+								/>
+								<img
+									src="/images/august.webp"
+									width="536"
+									height="720"
+									alt="August"
+								/>
+							</span>
+						</figure>
+
+						<figure class="head head--ezra">
+							<span class="head-media">
+								<PaintBlob
+									class="head-blob"
+									color="#9a7480"
+									opacity={0.44}
+									variant={1}
+								/>
+								<img
+									src="/images/ezra.webp"
+									width="556"
+									height="720"
+									alt="Ezra"
+								/>
+							</span>
+						</figure>
+					</div>
+
+					<a class="scroll-link" href="#letter">
+						Read our letter <span aria-hidden="true">↓</span>
+					</a>
+				</div>
+			</section>
+
+			<section class="letter-section" id="letter" aria-labelledby="letter-heading">
+				<PaintBlob
+					class="letter-blob letter-blob--1"
+					color="#c08a3e"
+					opacity={0.14}
+					variant={2}
+				/>
+				<PaintBlob
+					class="letter-blob letter-blob--2"
+					color="#2c4a70"
+					opacity={0.12}
+					variant={1}
+				/>
+				<div class="shell">
+					<header class="letter-head">
+						<h2 id="letter-heading" class="sr-only">Our 2026 Christmas letter</h2>
+						<p class="eyebrow">
+							<span class="eyebrow-dab" aria-hidden="true"></span>
+							A letter from the Alloways
+						</p>
+					</header>
+
+					<article class="letter">
+						<figure class="family-photo">
+							<img
+								src="/images/family-720.webp"
+								srcset="/images/family-720.webp 720w, /images/family-1200.webp 1200w"
+								sizes="(max-width: 760px) 310px, 264px"
+								width="1200"
+								height="1600"
+								alt="The Alloway family standing together outdoors: Ben, Emily, Law, Jasper, August, and baby Ezra."
+								loading="lazy"
+								decoding="async"
+							/>
+							<figcaption>The Alloways<br />Richmond, Virginia</figcaption>
+						</figure>
+
+						<p>
+							Merry Christmas and Happy New Year from the Alloway family! As this year ends, our
+							hearts are filled with so much love and gratitude and joy and hope for this next year.
+							This year has had a lot of twists and turns, ups and downs, joys and sorrows. We added
+							a fourth boy to our crew this year, Ezra James Alloway, who the boys (and us) are all
+							obsessed with and give hundreds of kisses every day.
+						</p>
+
+						<p>
+							In September, Ben was laid off from CarMax, and we have been spending the last few
+							months asking the Lord what is next for our family. Through all this, the Lord in his
+							gracious mercy and in his loving kindness has chosen to end our year with a hopeful,
+							expectant, and focused vision for this next year. In the beginning of December, we
+							were accepted into the MAPS Global School here in Richmond, Virginia. At MGS, we will
+							be trained as leaders in prayer and worship and missions unto serving the body of
+							Christ here in Richmond and beyond.
+						</p>
+
+						<p>
+							To offset school costs and daycare costs before we begin at the end of February,
+							we&rsquo;ve set a $12,000 goal. We ask you to consider partnering with us and sowing
+							into what he&rsquo;s doing in our family and calling us to.
+						</p>
+
+						<div class="signoff">
+							<span class="signoff-love">With love,</span>
+							<span class="signoff-names">
+								Ben, Emily<br />
+								Law (5.5) &middot; Jasper (4) &middot; August (2)<br />
+								Ezra born (10/31)
+							</span>
+						</div>
+					</article>
+				</div>
+			</section>
+
+			<section class="give-section" id="give" aria-labelledby="give-heading">
+				<PaintBlob
+					class="give-blob give-blob--1"
+					color="#213f66"
+					opacity={0.7}
+					variant={1}
+				/>
+				<PaintBlob
+					class="give-blob give-blob--2"
+					color="#a56a2e"
+					opacity={0.58}
+					variant={2}
+				/>
+				<PaintBlob
+					class="give-blob give-blob--3"
+					color="#7a5863"
+					opacity={0.52}
+					variant={3}
+				/>
+				<PaintBlob
+					class="give-blob give-blob--4"
+					color="#356b69"
+					opacity={0.55}
+					variant={2}
+				/>
+
+				<div class="shell give-inner">
+					<p class="eyebrow">
+						<span class="eyebrow-dab" aria-hidden="true"></span>
+						Partner with us
+					</p>
+					<h2 id="give-heading" class="give-title">Would you partner with us?</h2>
+					<p class="give-copy">
+						Our first semester&rsquo;s tuition and housing at MAPS Global School is
+						<strong>$6,700</strong>, due February 19. We&rsquo;ve set a <strong>$12,000</strong>
+						fundraising goal, and you&rsquo;re welcome to give any amount &mdash; including beyond
+						the $6,700 tuition portion. All additional funds will go toward daycare and school
+						supplies as we begin at the end of February.
+					</p>
+
+					<div class="give-action">
+						<a
+							class="btn-give"
+							href={GIVE_URL}
+							target="_blank"
+							rel="noopener noreferrer"
+							aria-label="Give to the Alloways (opens in a new tab)"
+						>
+							Give to the Alloways
+							<span aria-hidden="true">↗</span>
+						</a>
+					</div>
+					<p class="give-note">Opens in a new tab &middot; Secure giving</p>
+				</div>
+			</section>
 		</main>
 		<Footer />
 	</body>
