@@ -1,15 +1,26 @@
 ---
 import GiveActions from './GiveActions.astro';
 import { getSiteCopy } from '../lib/site-copy';
+import { fillTemplate } from '../lib/template';
+import { FUNDRAISING_GOAL, TUITION_AMOUNT } from '../consts';
 
 const copy = await getSiteCopy();
+const usd = new Intl.NumberFormat('en-US', {
+	style: 'currency',
+	currency: 'USD',
+	maximumFractionDigits: 0,
+});
+const heroParagraph = fillTemplate(copy.hero.paragraph, {
+	tuition: usd.format(Math.max(0, TUITION_AMOUNT)),
+	goal: usd.format(Math.max(1, FUNDRAISING_GOAL)),
+});
 ---
 
 <section class="partner" id="partner" aria-labelledby="partner-heading">
 	<div class="shell partner-grid">
 		<div class="partner-copy-col">
 			<h1 id="partner-heading" class="partner-title type-display">{copy.hero.title}</h1>
-			<p class="partner-copy type-lead" set:html={copy.hero.paragraph} />
+			<p class="partner-copy type-lead" set:html={heroParagraph} />
 
 			<div class="partner-actions">
 				<GiveActions />

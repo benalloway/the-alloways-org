@@ -25,7 +25,9 @@ The four boys’ portraits live on our printed Christmas card, not on the site.
 
 ## Editing copy & letters
 
-All fixed wording lives in **`src/content/site.json`** (meta title/description, nav, hero, CTA labels, Support Goal labels/ask template, letter section labels, footer), validated against the Zod schema in **`src/content.config.ts`**. Components are templates that read these fields; changing wording never touches markup or styles. The Support Goal ask uses `{goal}` and its bar figures derive from the constants in `src/consts.ts` so amounts cannot drift.
+All fixed wording lives in **`src/content/site.json`** (meta title/description, nav, hero, CTA labels, Support Goal labels/ask template, letter section labels/ARIA roles, footer), validated against the Zod schema in **`src/content.config.ts`**. Components are templates that read these fields; editing wording requires no component or style changes.
+
+The hero paragraph supports only `<strong>`, `<em>`, and `<br>` inline tags and must include `{tuition}` and `{goal}` placeholders; the Support Goal ask uses `{goal}` with `{raised}`/`{goal}` in its ARIA value template. Those figures derive from the constants in `src/consts.ts`, and the schema refuses templates missing required placeholders so amounts cannot drift. Letter prose is authored Markdown; keep any dollar figures there in sync when figures change.
 
 Each letter is a Markdown file in **`src/content/letters/`**:
 
@@ -74,11 +76,11 @@ npm run check        # lint + build + tsc + wrangler dry-run
 
 Production deploys from **`main`** via Cloudflare Workers Builds (connected to this GitHub repo) to `https://thealloways.org`.
 
-`staging` is the shared preview branch: contributions/letters are added there (directly or through feature-branch PRs), every push builds a preview, and once ready a PR from `staging` → `main` is approved by Ben and merged to deploy production.
+`staging` is the shared preview branch for work in progress. Once Preview Builds and the custom preview hostname are enabled in Cloudflare, pushes to `staging` build a preview at `https://preview.thealloways.org`; until then, review locally (`npm run dev` / `npm run build`). Contributions/letters go to `staging` (directly or through feature-branch PRs), and once ready a PR from `staging` → `main` is approved by Ben and merged to deploy production.
 
 - **Preview build behavior** is wired in `astro.config.mjs`: `WORKERS_CI_BRANCH=staging` (or `SITE_URL=https://preview.thealloways.org`) builds with `site = https://preview.thealloways.org`, omits the sitemap, and `BaseHead.astro` + `src/pages/robots.txt.ts` emit `noindex, nofollow` and `Disallow: /`.
-- **Cloudflare setup:** enable Workers Builds **Preview Builds** and map the preview hostname `preview.thealloways.org` (custom-domain previews do not automatically add `X-Robots-Tag`, so keep the code-level noindex and put Cloudflare Access in front of previews).
-- **GitHub setup:** protect `main` with a pull request requirement and Ben’s approval (private-repo branch protection requires a paid GitHub plan; see workspace `AGENTS.md` for current status).
+- **Cloudflare setup:** enable Workers Builds **Preview Builds** and map the preview hostname `preview.thealloways.org`. Custom-domain preview URLs are named `<preview-name>.<domain>` and default the preview name to the branch, so set the preview name/command to `preview` (for example `npx wrangler preview --name preview`) when using branch `staging`. Custom-domain previews do not automatically add `X-Robots-Tag`, so keep the code-level noindex and put Cloudflare Access in front of previews.
+- **GitHub setup & current status:** `main` is intended to require a pull request and **Ben’s approval** (not other editors). As of 2026-12-21, GitHub’s free plan rejects branch protection on private repositories (requires GitHub Pro or a public repo), and Cloudflare preview/Access configuration still needs dashboard access; workspace `AGENTS.md` records the exact blockers and steps. Until both are active, treat `main` merges as PR-only with Ben’s explicit approval — never push directly.
 
 For a manual deploy from a machine authenticated with `npx wrangler login`:
 
@@ -96,9 +98,10 @@ npm run deploy
 - `src/content/letters/` — one Markdown file per letter + ignored `_template.md`
 - `src/lib/letters.ts` — shared newest-first `getLetters()` query for home carousel and future archive pages
 - `src/lib/site-copy.ts` — validated site copy helper
+- `src/lib/template.ts` — shared `{placeholder}` formatter for server components and the carousel script
 - `src/styles/tokens.css` — design token source of truth: palette primitives, semantic colour roles, typography, spacing/layout, shape/motion
 - `src/styles/global.css` — imports tokens; `@font-face`, base/reset, typography role classes, layout utilities, skip-link/focus, paint-blob layout
-- `astro.config.mjs` — production/preview `site`, production-only sitemap, Cloudflare adapter (`imageService: "passthrough"`)
+- `astro.config.mjs` — production/preview `site`, production-only sitemap, Cloudflare adapter (`imageService: "passthrough"` because the site uses plain `public/` images and does not need `sharp`)
 - `src/components/BaseHead.astro` — metadata and theme-color derived from `--palette-paper`
 - `src/components/Header.astro` — sticky header; plain-text Home / MAPS / Give links; 2px blue underline on Give
 - `src/components/Footer.astro` — four colored dots, Pinyon Script ochre “the Alloways”, italic note, tracked copyright

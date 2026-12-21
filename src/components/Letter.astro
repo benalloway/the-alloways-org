@@ -2,6 +2,7 @@
 import { render } from "astro:content";
 import { getLetters } from "../lib/letters";
 import { getSiteCopy } from "../lib/site-copy";
+import { fillTemplate } from "../lib/template";
 
 const copy = await getSiteCopy();
 const lettersCopy = copy.letter;
@@ -12,11 +13,6 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
 	year: "numeric",
 	timeZone: "UTC",
 });
-
-const fillTemplate = (template: string, values: Record<string, string | number>) =>
-	template.replace(/\{(\w+)\}/g, (match, key: string) =>
-		key in values ? String(values[key]) : match,
-	);
 
 const letters = await getLetters();
 const slides = await Promise.all(
@@ -59,22 +55,24 @@ const allSlideIds = slides.map((slide) => `letter-${slide.id}`).join(" ");
 					class="letters"
 					data-letters
 					data-position-template={lettersCopy.positionTemplate}
-					role="region"
-					aria-roledescription="carousel"
-					aria-label={lettersCopy.regionLabel}
+					role={count > 1 ? "region" : undefined}
+					aria-roledescription={count > 1 ? lettersCopy.roleDescription : undefined}
+					aria-label={count > 1 ? lettersCopy.regionLabel : undefined}
 				>
 					{slides.map((slide, index) => (
 						<article
 							class="letter letter-slide type-body"
 							id={`letter-${slide.id}`}
 							data-letter-slide
-							role="group"
-							aria-roledescription="slide"
-							aria-label={fillTemplate(lettersCopy.slideLabelTemplate, {
-								current: index + 1,
-								total: count,
-								title: slide.title,
-							})}
+							role={count > 1 ? "group" : undefined}
+							aria-roledescription={count > 1 ? lettersCopy.slideRoleDescription : undefined}
+							aria-label={count > 1
+								? fillTemplate(lettersCopy.slideLabelTemplate, {
+										current: index + 1,
+										total: count,
+										title: slide.title,
+									})
+								: undefined}
 						>
 							<header class="letter-item-head">
 								<p class="letter-byline type-label">
@@ -285,9 +283,6 @@ const allSlideIds = slides.map((slide) => `letter-${slide.id}`).join(" ");
 		grid-row: 1;
 		margin: 0;
 		text-align: center;
-		color: var(--color-text-muted);
-		font-size: var(--text-meta);
-		letter-spacing: var(--tracking-action);
 	}
 
 	.letter-arrow {
@@ -380,6 +375,8 @@ const allSlideIds = slides.map((slide) => `letter-${slide.id}`).join(" ");
 </style>
 
 <script>
+	import { fillTemplate } from "../lib/template";
+
 	const root = document.querySelector("[data-letters]");
 
 	if (root instanceof HTMLElement) {
@@ -397,9 +394,10 @@ const allSlideIds = slides.map((slide) => `letter-${slide.id}`).join(" ");
 
 			const renderPosition = () => {
 				if (position instanceof HTMLElement) {
-					position.textContent = template
-						.replaceAll("{current}", String(current + 1))
-						.replaceAll("{total}", String(slides.length));
+					position.textContent = fillTemplate(template, {
+						current: current + 1,
+						total: slides.length,
+					});
 				}
 			};
 
@@ -439,8 +437,16 @@ const allSlideIds = slides.map((slide) => `letter-${slide.id}`).join(" ");
 				olderBtn?.addEventListener("click", () => show(current + 1));
 				newerBtn?.addEventListener("click", () => show(current - 1));
 
-				root.addEventListener("keydown", (event) => {
-					if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+				controls.addEventListener("keydown", (event) => {
+					if (
+						event.defaultPrevented ||
+						event.altKey ||
+						event.ctrlKey ||
+						event.metaKey ||
+						event.shiftKey
+					) {
+						return;
+					}
 					let handled = true;
 					if (event.key === "ArrowRight") show(current + 1);
 					else if (event.key === "ArrowLeft") show(current - 1);
