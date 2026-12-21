@@ -5,7 +5,7 @@ Our 2026 Christmas letter and giving page, live at [thealloways.org](https://the
 Built with [Astro](https://astro.build) and deployed to Cloudflare Workers (static assets via `@astrojs/cloudflare`). A mobile-first single page on one continuous paper background with a few painterly colour splotches down the sides and spacing-only section breaks (`--section-gap`: 64px mobile / 96px desktop; no rules or alternating backgrounds). Styling follows the MD3-informed design standard in the workspace `AGENTS.md` (4px/8px grid, 48px touch targets, restrained 8–16px corners).
 
 1. **Sticky header** — wordmark plus plain-text Home, MAPS (`https://mapsglobal.org`, opens in a new tab), and Give links; Give carries a 2px ochre underline.
-2. **Opening giving section** — “Would you partner with us?” with the family photo from our Canva card, the giving paragraph, and two buttons: **Give once** (ochre fill with ink text → MAPS Global giving portal) and **Give monthly** (outlined; waiting on its link, shows a disabled “Soon” state until set).
+2. **Opening giving section** — “Would you partner with us?” with the family photo from our Canva card, the giving paragraph, and two buttons: **Give once** (ochre fill with ink text → MAPS Global giving portal) and **Give monthly** (outlined; waiting on its link, disabled until set).
 3. **Partnership progress** — goal bar and stats (`$0 raised of $12,000`, `0% funded`, `$12,000 to go`, plus a milestone marker for the $6,700 tuition + housing portion).
 4. **The letter** from the Alloways.
 5. **Footer** — four colored dots, Pinyon Script “the Alloways”, italic note, tracked copyright.
@@ -16,7 +16,7 @@ The four boys’ portraits live on our printed Christmas card, not on the site.
 
 - **Give once** and the header **Give** link open the MAPS Global portal in a new tab:
   `https://mapsglobal.alignlearning.app/student_binders/6b1617f8a745a600028873e9/contributions/new`
-- **Give monthly** is driven by `GIVE_MONTHLY_URL` in `src/consts.ts`. Paste the monthly link there and the button becomes active (and the note updates). While empty it renders as a disabled “Soon” button.
+- **Give monthly** is driven by `GIVE_MONTHLY_URL` in `src/consts.ts`. Paste the monthly link there and the button becomes active. While empty it renders as a disabled outlined button.
 - **Progress tracker** is driven by `AMOUNT_RAISED`, `FUNDRAISING_GOAL`, and `TUITION_AND_HOUSING` in `src/consts.ts` — update `AMOUNT_RAISED` as gifts come in.
 - First semester tuition + housing: **$6,700** (due February 19)
 - Overall fundraising goal: **$12,000**

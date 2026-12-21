@@ -294,7 +294,7 @@ figure {
 
 .partner-title {
 	max-width: 14ch;
-	margin: 1rem 0 1.25rem;
+	margin: 0 0 1.25rem;
 	font-family: var(--font-serif);
 	font-size: clamp(2.4rem, 4.7vw, 4.15rem);
 	font-weight: 400;
@@ -393,38 +393,13 @@ figure {
 	transform: none;
 }
 
-.btn-tag {
-	display: inline-block;
-	padding: 0.22rem 0.46rem;
-	font-family: var(--font-sans);
-	font-size: 0.58rem;
-	font-weight: 500;
-	line-height: 1;
-	letter-spacing: 0.14em;
-	text-transform: uppercase;
-	color: var(--ink);
-	background: var(--accent-ochre);
-	border-radius: var(--radius-sm);
-}
-
-.give-note {
-	margin-top: 0.95rem;
-	font-family: var(--font-sans);
-	font-size: 0.63rem;
-	font-weight: 400;
-	line-height: 1.5;
-	letter-spacing: 0.16em;
-	text-transform: uppercase;
-	color: var(--muted);
-}
-
 .scroll-link {
 	position: relative;
 	display: inline-flex;
 	align-items: center;
 	gap: 0.55rem;
 	min-height: 48px;
-	margin-top: calc(var(--space-5) - var(--space-2));
+	margin-top: var(--space-5);
 	padding: 0 0.15rem;
 	font-family: var(--font-sans);
 	font-size: 0.68rem;
