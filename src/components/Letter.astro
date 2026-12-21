@@ -1,5 +1,6 @@
 ---
 import { render } from "astro:content";
+import GiveActions from "./GiveActions.astro";
 import { getLetters } from "../lib/letters";
 import { getSiteCopy } from "../lib/site-copy";
 import { fillTemplate } from "../lib/template";
@@ -162,6 +163,13 @@ const allSlideIds = slides.map((slide) => `letter-${slide.id}`).join(" ");
 							</button>
 						</div>
 					)}
+				</div>
+
+				<div class="letter-cta">
+					<GiveActions variant="tertiary" />
+					<a class="letter-progress-link type-label" href="#progress">
+						{lettersCopy.progressCue} <span aria-hidden="true">↑</span>
+					</a>
 				</div>
 			</div>
 		</section>
@@ -329,6 +337,34 @@ const allSlideIds = slides.map((slide) => `letter-${slide.id}`).join(" ");
 
 	.letter-arrow svg {
 		display: block;
+	}
+
+	.letter-cta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: var(--space-3) var(--space-4);
+		margin-top: clamp(var(--space-8), 5vw, var(--space-10));
+	}
+
+	.letter-progress-link {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-1);
+		min-height: var(--touch-target);
+		padding: 0 var(--space-1);
+		font-size: var(--text-eyebrow);
+		font-weight: var(--font-weight-regular);
+		letter-spacing: var(--tracking-eyebrow);
+		color: var(--color-text-soft);
+		text-decoration: none;
+		white-space: nowrap;
+		transition: color var(--duration-fast) var(--ease-standard);
+	}
+
+	.letter-progress-link:hover {
+		color: var(--color-text);
 	}
 
 	@media (max-width: 760px) {

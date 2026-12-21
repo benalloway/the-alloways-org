@@ -38,6 +38,9 @@
 	--color-action-primary: var(--palette-ochre);
 	--color-action-primary-hover: var(--palette-ochre-bright);
 	--color-on-action-primary: var(--palette-ink);
+	--color-action-secondary: var(--palette-mauve);
+	--color-action-secondary-hover: color-mix(in srgb, var(--palette-mauve) 88%, var(--palette-paper));
+	--color-on-action-secondary: var(--palette-ink);
 	--color-brand-blue: var(--palette-blue);
 	--color-brand-ochre: var(--palette-ochre);
 	--color-brand-teal: var(--palette-teal);

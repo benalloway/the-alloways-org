@@ -13,7 +13,7 @@ Merry Christmas and Happy New Year from the Alloway family! As this year ends, o
 
 Ezra James Alloway was born at the end of October, our fourth boy! His older brothers (and us) are all obsessed with him and give him hundreds of kisses every day. Mom and Ezra are both doing really well, and we are now starting to learn new rhythms as a family of 6!
 
-As many of you are aware, in September, Ben was part of a round of layoffs at CarMax. We have been spending the last few months asking and waiting on the Lord for what is next for our family.
+In September, Ben was part of a round of layoffs at CarMax. We have been spending the last few months asking and waiting on the Lord for what is next for our family.
 
 In the beginning of December God spoke, and we listened and are in the process of walking it out! We applied and were accepted into the MAPS Global School here in Richmond, Virginia!!
 
