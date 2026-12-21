@@ -10,9 +10,8 @@ import cloudflare from "@astrojs/cloudflare";
 const productionSite = "https://thealloways.org";
 const previewSite = "https://preview.thealloways.org";
 const branch = process.env.WORKERS_CI_BRANCH;
-const site =
-	process.env.SITE_URL ?? (branch && branch !== "main" ? previewSite : productionSite);
-const isProduction = site === productionSite;
+const site = process.env.SITE_URL ?? (branch && branch !== "main" ? previewSite : productionSite);
+const isProduction = new URL(site).hostname === "thealloways.org";
 
 // https://astro.build/config
 export default defineConfig({
@@ -21,6 +20,8 @@ export default defineConfig({
 	devToolbar: {
 		enabled: false,
 	},
+	// Site images are plain <img> files from public/ (no astro:assets usage);
+	// passthrough avoids requiring sharp to build content-collection Markdown.
 	adapter: cloudflare({
 		imageService: "passthrough",
 		platformProxy: {

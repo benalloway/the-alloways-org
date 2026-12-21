@@ -1,6 +1,7 @@
 ---
 import GiveActions from './GiveActions.astro';
 import { getSiteCopy } from '../lib/site-copy';
+import { fillTemplate } from '../lib/template';
 import { FUNDRAISING_GOAL, AMOUNT_RAISED, TUITION_AMOUNT } from '../consts';
 
 const copy = await getSiteCopy();
@@ -22,10 +23,11 @@ const milestonePercent = Math.min(100, (TUITION_AMOUNT / goal) * 100);
 const raisedAmount = usd.format(raised);
 const goalAmount = usd.format(goal);
 const remainingAmount = usd.format(remaining);
-const askSubline = progressCopy.askTemplate.replaceAll('{goal}', goalAmount);
-const ariaValueText = progressCopy.ariaValueTemplate
-	.replaceAll('{raised}', raisedAmount)
-	.replaceAll('{goal}', goalAmount);
+const askSubline = fillTemplate(progressCopy.askTemplate, { goal: goalAmount });
+const ariaValueText = fillTemplate(progressCopy.ariaValueTemplate, {
+	raised: raisedAmount,
+	goal: goalAmount,
+});
 ---
 
 <section class="progress" id="progress" aria-labelledby="progress-heading">

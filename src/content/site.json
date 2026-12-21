@@ -1,6 +1,5 @@
 {
 	"meta": {
-		"siteTitle": "The Alloways",
 		"homeTitle": "The Alloways — Will you partner with us?",
 		"description": "Our 2026 Christmas letter and an invitation to partner with us as we head to MAPS Global School."
 	},
@@ -20,7 +19,7 @@
 	},
 	"hero": {
 		"title": "Will you partner with us?",
-		"paragraph": "At the end of February, we begin at MAPS Global School. First-semester tuition is <strong>$6,700</strong>, due February 19; our <strong>$10,000</strong> goal covers that plus daycare costs. Choose a one-time gift of any amount—everything beyond $6,700 goes directly to daycare costs.",
+		"paragraph": "At the end of February, we begin at MAPS Global School. First-semester tuition is <strong>{tuition}</strong>, due February 19; our <strong>{goal}</strong> goal covers that plus daycare costs. Choose a one-time gift of any amount—everything beyond {tuition} goes directly to daycare costs.",
 		"photoAlt": "The Alloway family standing together outdoors: Ben, Emily, Law, Jasper, August, and baby Ezra.",
 		"photoCaption": "The Alloways · Richmond, Virginia",
 		"scrollCue": "See our progress"
@@ -47,6 +46,8 @@
 		"eyebrow": "A letter from the Alloways",
 		"heading": "Letters from the Alloways",
 		"regionLabel": "Letters from the Alloways",
+		"roleDescription": "carousel",
+		"slideRoleDescription": "slide",
 		"olderLabel": "Older letter",
 		"newerLabel": "Newer letter",
 		"positionTemplate": "{current} of {total}",
