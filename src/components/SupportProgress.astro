@@ -1,10 +1,10 @@
 ---
 import GiveActions from './GiveActions.astro';
-import {
-	FUNDRAISING_GOAL,
-	AMOUNT_RAISED,
-	TUITION_AMOUNT,
-} from '../consts';
+import { getSiteCopy } from '../lib/site-copy';
+import { FUNDRAISING_GOAL, AMOUNT_RAISED, TUITION_AMOUNT } from '../consts';
+
+const copy = await getSiteCopy();
+const progressCopy = copy.progress;
 
 const usd = new Intl.NumberFormat('en-US', {
 	style: 'currency',
@@ -12,98 +12,65 @@ const usd = new Intl.NumberFormat('en-US', {
 	maximumFractionDigits: 0,
 });
 
-const goalAmount = Math.max(1, FUNDRAISING_GOAL);
+const goal = Math.max(1, FUNDRAISING_GOAL);
+const raised = Math.max(0, AMOUNT_RAISED);
+const value = Math.min(raised, goal);
+const percent = Math.min(100, Math.round((raised / goal) * 100));
+const remaining = Math.max(0, goal - raised);
+const milestonePercent = Math.min(100, (TUITION_AMOUNT / goal) * 100);
 
-const askSubline = `Our ${usd.format(goalAmount)} goal covers first-semester tuition and daycare costs before we begin at the end of February. Will you give toward it?`;
-
-interface GoalConfig {
-	label: string;
-	ariaLabel: string;
-	raised: number;
-	goal: number;
-	milestone: number;
-	milestoneLabel?: string;
-}
-
-function buildGoal({
-	label,
-	ariaLabel,
-	raised,
-	goal,
-	milestone,
-	milestoneLabel = '',
-}: GoalConfig) {
-	const safeGoal = Math.max(1, goal);
-	const safeRaised = Math.max(0, raised);
-	const value = Math.min(safeRaised, safeGoal);
-	const percent = Math.min(100, Math.round((safeRaised / safeGoal) * 100));
-	const remaining = Math.max(0, safeGoal - safeRaised);
-	const milestonePercent = Math.min(100, (milestone / safeGoal) * 100);
-
-	return {
-		label,
-		ariaLabel,
-		goal: safeGoal,
-		value,
-		percent,
-		milestonePercent,
-		milestoneLabel,
-		raisedAmount: usd.format(safeRaised),
-		goalAmount: usd.format(safeGoal),
-		remainingLabel: `${usd.format(remaining)} to go`,
-		ariaValueText: `${usd.format(safeRaised)} raised of ${usd.format(safeGoal)}`,
-	};
-}
-
-const goal = buildGoal({
-	label: 'Tuition and daycare',
-	ariaLabel: 'Progress toward tuition and daycare costs',
-	raised: AMOUNT_RAISED,
-	goal: goalAmount,
-	milestone: TUITION_AMOUNT,
-	milestoneLabel: 'Tuition',
-});
+const raisedAmount = usd.format(raised);
+const goalAmount = usd.format(goal);
+const remainingAmount = usd.format(remaining);
+const askSubline = progressCopy.askTemplate.replaceAll('{goal}', goalAmount);
+const ariaValueText = progressCopy.ariaValueTemplate
+	.replaceAll('{raised}', raisedAmount)
+	.replaceAll('{goal}', goalAmount);
 ---
 
 <section class="progress" id="progress" aria-labelledby="progress-heading">
 	<div class="shell progress-inner">
 		<div class="progress-head">
-			<p class="eyebrow">Partnership progress</p>
-			<h2 id="progress-heading" class="progress-title type-title">Support Goal</h2>
+			<p class="eyebrow">{progressCopy.eyebrow}</p>
+			<h2 id="progress-heading" class="progress-title type-title">{progressCopy.title}</h2>
 			<p class="progress-sub type-subtitle">{askSubline}</p>
 		</div>
 
 		<div class="goal">
 			<div class="goal-head">
-				<h3 class="goal-label type-label">{goal.label}</h3>
-				<p class="goal-funded type-label">{goal.percent}% funded</p>
+				<h3 class="goal-label type-label">{progressCopy.goalLabel}</h3>
+				<p class="goal-funded type-label">{percent}<span>{progressCopy.fundedSuffix}</span></p>
 			</div>
 			<p class="goal-raised">
-				<strong>{goal.raisedAmount}</strong> raised of
-				<span class="goal-amount">{goal.goalAmount}</span>
+				<strong>{raisedAmount}</strong>{' '}
+				<span>{progressCopy.raisedPrefix}</span>{' '}
+				<span class="goal-amount">{goalAmount}</span>
 			</p>
 			<div
 				class="goal-track"
 				role="progressbar"
-				aria-label={goal.ariaLabel}
+				aria-label={progressCopy.ariaLabel}
 				aria-valuemin="0"
-				aria-valuemax={goal.goal}
-				aria-valuenow={goal.value}
-				aria-valuetext={goal.ariaValueText}
+				aria-valuemax={goal}
+				aria-valuenow={value}
+				aria-valuetext={ariaValueText}
 			>
-				<span class="goal-fill" style={`width: ${goal.percent}%`} />
+				<span class="goal-fill" style={`width: ${percent}%`} />
 				<span
 					class="goal-marker"
-					style={`left: ${goal.milestonePercent}%`}
+					style={`left: ${milestonePercent}%`}
 					aria-hidden="true"
 				/>
 			</div>
 			<div class="goal-meta type-label">
 				<span class="goal-milestone">
 					<span class="goal-marker-key" aria-hidden="true" />
-					<span class="goal-amount">{goal.milestoneLabel}</span>
+					<span class="goal-amount">{progressCopy.milestoneLabel}</span>
 				</span>
-				<span class="goal-remaining">{goal.remainingLabel}</span>
+				<span class="goal-remaining">
+					{remainingAmount}{' '}
+					<span>{progressCopy.toGoSuffix}</span>
+				</span>
 			</div>
 		</div>
 

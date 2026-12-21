@@ -1,49 +1,174 @@
 ---
+import { render } from "astro:content";
+import { getLetters } from "../lib/letters";
+import { getSiteCopy } from "../lib/site-copy";
+
+const copy = await getSiteCopy();
+const lettersCopy = copy.letter;
+
+const dateFormatter = new Intl.DateTimeFormat("en-US", {
+	month: "long",
+	day: "numeric",
+	year: "numeric",
+	timeZone: "UTC",
+});
+
+const fillTemplate = (template: string, values: Record<string, string | number>) =>
+	template.replace(/\{(\w+)\}/g, (match, key: string) =>
+		key in values ? String(values[key]) : match,
+	);
+
+const letters = await getLetters();
+const slides = await Promise.all(
+	letters.map(async (letter) => {
+		const { Content } = await render(letter);
+		const signoffLines = letter.data.signoff
+			.trim()
+			.split(/\r?\n/)
+			.map((line) => line.trim())
+			.filter(Boolean);
+
+		return {
+			id: letter.id,
+			title: letter.data.title,
+			author: letter.data.author,
+			dateISO: letter.data.date.toISOString(),
+			dateLabel: dateFormatter.format(letter.data.date),
+			signoffLove: signoffLines[0] ?? "",
+			signoffNames: signoffLines.slice(1),
+			Content,
+		};
+	}),
+);
+const count = slides.length;
+const allSlideIds = slides.map((slide) => `letter-${slide.id}`).join(" ");
 ---
 
-<section class="letter-section" id="letter" aria-labelledby="letter-heading">
-	<div class="shell">
-		<header class="letter-head">
-			<h2 id="letter-heading" class="sr-only">Our 2026 Christmas letter</h2>
-			<p class="eyebrow">A letter from the Alloways</p>
-		</header>
+{
+	count > 0 && (
+		<section class="letter-section" id="letter" aria-labelledby="letter-heading">
+			<div class="shell">
+				<header class="letter-head">
+					<h2 id="letter-heading" class="sr-only">
+						{lettersCopy.heading}
+					</h2>
+					<p class="eyebrow">{lettersCopy.eyebrow}</p>
+				</header>
 
-		<article class="letter type-body">
-			<p>
-				Merry Christmas and Happy New Year from the Alloway family! As this year ends, our
-				hearts are filled with so much love and gratitude and joy and hope for this next year.
-				This year has had a lot of twists and turns, ups and downs, joys and sorrows. We added
-				a fourth boy to our crew this year, Ezra James Alloway, who the boys (and us) are all
-				obsessed with and give hundreds of kisses every day.
-			</p>
+				<div
+					class="letters"
+					data-letters
+					data-position-template={lettersCopy.positionTemplate}
+					role="region"
+					aria-roledescription="carousel"
+					aria-label={lettersCopy.regionLabel}
+				>
+					{slides.map((slide, index) => (
+						<article
+							class="letter letter-slide type-body"
+							id={`letter-${slide.id}`}
+							data-letter-slide
+							role="group"
+							aria-roledescription="slide"
+							aria-label={fillTemplate(lettersCopy.slideLabelTemplate, {
+								current: index + 1,
+								total: count,
+								title: slide.title,
+							})}
+						>
+							<header class="letter-item-head">
+								<p class="letter-byline type-label">
+									<time datetime={slide.dateISO}>{slide.dateLabel}</time>
+									<span class="letter-byline-sep" aria-hidden="true">&middot;</span>
+									<span>{slide.author}</span>
+								</p>
+								<h3 class="letter-title type-title">{slide.title}</h3>
+							</header>
 
-			<p>
-				In September, Ben was laid off from CarMax, and we have been spending the last few
-				months asking the Lord what is next for our family. Through all this, the Lord in his
-				gracious mercy and in his loving kindness has chosen to end our year with a hopeful,
-				expectant, and focused vision for this next year. In the beginning of December, we
-				were accepted into the MAPS Global School here in Richmond, Virginia. At MGS, we will
-				be trained as leaders in prayer and worship and missions unto serving the body of
-				Christ here in Richmond and beyond.
-			</p>
+							<div class="letter-body">
+								<slide.Content />
+							</div>
 
-			<p>
-				To offset tuition and daycare costs before we begin at the end of February,
-				we&rsquo;ve set a $10,000 goal. We ask you to consider partnering with us and sowing
-				into what he&rsquo;s doing in our family and calling us to.
-			</p>
+							<div class="signoff">
+								<span class="signoff-love">{slide.signoffLove}</span>
+								<span class="signoff-names">
+									{slide.signoffNames.map((line, lineIndex) => (
+										<Fragment>
+											{line}
+											{lineIndex < slide.signoffNames.length - 1 && <br />}
+										</Fragment>
+									))}
+								</span>
+							</div>
+						</article>
+					))}
 
-			<div class="signoff">
-				<span class="signoff-love">With love,</span>
-				<span class="signoff-names">
-					Ben, Emily<br />
-					Law (5.5) &middot; Jasper (4) &middot; August (2)<br />
-					Ezra born (10/31)
-				</span>
+					{count > 1 && (
+						<div class="letters-controls" data-letters-controls hidden>
+							<button
+								type="button"
+								class="letter-arrow letter-arrow--newer"
+								data-letter-newer
+								aria-label={lettersCopy.newerLabel}
+								aria-controls={allSlideIds}
+								title={lettersCopy.newerLabel}
+								hidden
+							>
+								<svg
+									width="20"
+									height="20"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="1.5"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									aria-hidden="true"
+									focusable="false"
+								>
+									<path d="M19 12H5" />
+									<path d="M11 6l-6 6 6 6" />
+								</svg>
+							</button>
+
+							<p class="letters-position type-label" data-letter-position aria-live="polite">
+								{fillTemplate(lettersCopy.positionTemplate, {
+									current: 1,
+									total: count,
+								})}
+							</p>
+
+							<button
+								type="button"
+								class="letter-arrow letter-arrow--older"
+								data-letter-older
+								aria-label={lettersCopy.olderLabel}
+								aria-controls={allSlideIds}
+								title={lettersCopy.olderLabel}
+							>
+								<svg
+									width="20"
+									height="20"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="1.5"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									aria-hidden="true"
+									focusable="false"
+								>
+									<path d="M5 12h14" />
+									<path d="M13 6l6 6-6 6" />
+								</svg>
+							</button>
+						</div>
+					)}
+				</div>
 			</div>
-		</article>
-	</div>
-</section>
+		</section>
+	)
+}
 
 <style>
 	.letter-section {
@@ -63,17 +188,53 @@
 		text-align: left;
 	}
 
-	.letter {
+	.letters {
 		position: relative;
 		max-width: 700px;
 		margin-inline: auto;
 	}
 
-	.letter p {
+	.letter {
+		position: relative;
+	}
+
+	.letters:not([data-letters-ready]) .letter-slide + .letter-slide {
+		margin-top: var(--space-12);
+	}
+
+	.letter-slide[hidden] {
+		display: none;
+	}
+
+	.letter-item-head {
+		margin-bottom: var(--space-5);
+	}
+
+	.letter-byline {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-2);
+		color: var(--color-text-muted);
+	}
+
+	.letter-byline-sep {
+		color: var(--color-border);
+	}
+
+	.letter-title {
+		margin-top: var(--space-3);
+	}
+
+	.letter-body {
+		position: relative;
+	}
+
+	.letter-body :global(p) {
 		margin-bottom: var(--flow-paragraph);
 	}
 
-	.letter p:first-of-type::first-letter {
+	.letter-body :global(p:first-of-type::first-letter) {
 		float: left;
 		padding: var(--padding-dropcap);
 		font-family: var(--font-serif);
@@ -107,6 +268,74 @@
 		color: var(--color-text-soft);
 	}
 
+	.letters-controls {
+		display: grid;
+		grid-template-columns: var(--touch-target) 1fr var(--touch-target);
+		align-items: center;
+		gap: var(--space-3);
+		margin-top: clamp(var(--space-6), 5vw, var(--space-8));
+	}
+
+	.letters-controls[hidden] {
+		display: none;
+	}
+
+	.letters-position {
+		grid-column: 2;
+		grid-row: 1;
+		margin: 0;
+		text-align: center;
+		color: var(--color-text-muted);
+		font-size: var(--text-meta);
+		letter-spacing: var(--tracking-action);
+	}
+
+	.letter-arrow {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: var(--touch-target);
+		height: var(--touch-target);
+		padding: 0;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		background: var(--color-surface-raised);
+		color: var(--color-text);
+		cursor: pointer;
+		transition:
+			background-color var(--duration-fast) var(--ease-standard),
+			border-color var(--duration-fast) var(--ease-standard),
+			color var(--duration-fast) var(--ease-standard);
+	}
+
+	.letter-arrow[hidden] {
+		display: none;
+	}
+
+	.letter-arrow:hover {
+		background: var(--color-state-hover);
+		border-color: var(--color-text);
+	}
+
+	.letter-arrow:focus-visible {
+		outline: 2px solid var(--color-focus);
+		outline-offset: 2px;
+	}
+
+	.letter-arrow--newer {
+		grid-column: 1;
+		grid-row: 1;
+	}
+
+	.letter-arrow--older {
+		grid-column: 3;
+		grid-row: 1;
+	}
+
+	.letter-arrow svg {
+		display: block;
+	}
+
 	@media (max-width: 760px) {
 		.letter {
 			font-size: var(--text-body-mobile);
@@ -122,4 +351,135 @@
 			text-align: left;
 		}
 	}
+
+	@media (min-width: 1000px) {
+		.letters-controls {
+			display: block;
+			margin-top: var(--space-5);
+		}
+
+		.letters-position {
+			margin: 0;
+		}
+
+		.letter-arrow {
+			position: absolute;
+			top: 50%;
+			z-index: 2;
+			transform: translateY(-50%);
+		}
+
+		.letter-arrow--newer {
+			left: calc((var(--space-10) + var(--space-2)) * -1);
+		}
+
+		.letter-arrow--older {
+			right: calc((var(--space-10) + var(--space-2)) * -1);
+		}
+	}
 </style>
+
+<script>
+	const root = document.querySelector("[data-letters]");
+
+	if (root instanceof HTMLElement) {
+		const slides = Array.from(root.querySelectorAll("[data-letter-slide]")).filter(
+			(slide) => slide instanceof HTMLElement,
+		);
+		const olderBtn = root.querySelector("[data-letter-older]");
+		const newerBtn = root.querySelector("[data-letter-newer]");
+		const controls = root.querySelector("[data-letters-controls]");
+		const position = root.querySelector("[data-letter-position]");
+		const template = root.dataset.positionTemplate ?? "{current} of {total}";
+
+		if (slides.length > 0) {
+			let current = 0;
+
+			const renderPosition = () => {
+				if (position instanceof HTMLElement) {
+					position.textContent = template
+						.replaceAll("{current}", String(current + 1))
+						.replaceAll("{total}", String(slides.length));
+				}
+			};
+
+			const syncControls = () => {
+				const canGoOlder = current < slides.length - 1;
+				const canGoNewer = current > 0;
+
+				if (olderBtn instanceof HTMLButtonElement) {
+					const hadFocus = document.activeElement === olderBtn;
+					olderBtn.hidden = !canGoOlder;
+					if (!canGoOlder && hadFocus && newerBtn instanceof HTMLButtonElement) {
+						newerBtn.focus();
+					}
+				}
+				if (newerBtn instanceof HTMLButtonElement) {
+					const hadFocus = document.activeElement === newerBtn;
+					newerBtn.hidden = !canGoNewer;
+					if (!canGoNewer && hadFocus && olderBtn instanceof HTMLButtonElement) {
+						olderBtn.focus();
+					}
+				}
+				renderPosition();
+			};
+
+			const show = (nextIndex: number) => {
+				const next = Math.max(0, Math.min(slides.length - 1, nextIndex));
+				current = next;
+				slides.forEach((slide, index) => {
+					slide.hidden = index !== current;
+				});
+				syncControls();
+			};
+
+			if (slides.length > 1) {
+				if (controls instanceof HTMLElement) controls.hidden = false;
+
+				olderBtn?.addEventListener("click", () => show(current + 1));
+				newerBtn?.addEventListener("click", () => show(current - 1));
+
+				root.addEventListener("keydown", (event) => {
+					if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+					let handled = true;
+					if (event.key === "ArrowRight") show(current + 1);
+					else if (event.key === "ArrowLeft") show(current - 1);
+					else if (event.key === "Home") show(0);
+					else if (event.key === "End") show(slides.length - 1);
+					else handled = false;
+					if (handled) event.preventDefault();
+				});
+
+				let touchStartX = 0;
+				let touchStartY = 0;
+
+				root.addEventListener(
+					"touchstart",
+					(event) => {
+						const touch = event.changedTouches[0];
+						if (!touch) return;
+						touchStartX = touch.clientX;
+						touchStartY = touch.clientY;
+					},
+					{ passive: true },
+				);
+
+				root.addEventListener(
+					"touchend",
+					(event) => {
+						const touch = event.changedTouches[0];
+						if (!touch) return;
+						const dx = touch.clientX - touchStartX;
+						const dy = touch.clientY - touchStartY;
+						if (Math.abs(dx) < 48 || Math.abs(dx) <= Math.abs(dy)) return;
+						show(dx < 0 ? current + 1 : current - 1);
+					},
+					{ passive: true },
+				);
+			}
+
+			show(0);
+			root.dataset.lettersReady = "true";
+		}
+	}
+</script>

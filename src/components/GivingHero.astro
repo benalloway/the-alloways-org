@@ -1,24 +1,22 @@
 ---
 import GiveActions from './GiveActions.astro';
+import { getSiteCopy } from '../lib/site-copy';
+
+const copy = await getSiteCopy();
 ---
 
 <section class="partner" id="partner" aria-labelledby="partner-heading">
 	<div class="shell partner-grid">
 		<div class="partner-copy-col">
-			<h1 id="partner-heading" class="partner-title type-display">Will you partner with us?</h1>
-			<p class="partner-copy type-lead">
-				At the end of February, we begin at MAPS Global School. First-semester tuition is
-				<strong>$6,700</strong>, due February 19; our <strong>$10,000</strong> goal covers that
-				plus daycare costs. Choose a one-time gift of any amount&mdash;everything beyond $6,700
-				goes directly to daycare costs.
-			</p>
+			<h1 id="partner-heading" class="partner-title type-display">{copy.hero.title}</h1>
+			<p class="partner-copy type-lead" set:html={copy.hero.paragraph} />
 
 			<div class="partner-actions">
 				<GiveActions />
 			</div>
 
 			<a class="scroll-link type-label" href="#progress">
-				See our progress <span aria-hidden="true">↓</span>
+				{copy.hero.scrollCue} <span class="scroll-link-arrow" aria-hidden="true">↓</span>
 			</a>
 		</div>
 
@@ -30,11 +28,11 @@ import GiveActions from './GiveActions.astro';
 					sizes="(max-width: 900px) min(calc(100vw - 2.5rem), 342px), 370px"
 					width="1200"
 					height="1600"
-					alt="The Alloway family standing together outdoors: Ben, Emily, Law, Jasper, August, and baby Ezra."
+					alt={copy.hero.photoAlt}
 					fetchpriority="high"
 					decoding="async"
 				/>
-				<figcaption class="type-label">The Alloways &middot; Richmond, Virginia</figcaption>
+				<figcaption class="type-label">{copy.hero.photoCaption}</figcaption>
 			</figure>
 		</div>
 	</div>
@@ -117,7 +115,7 @@ import GiveActions from './GiveActions.astro';
 		background: var(--color-text);
 	}
 
-	.scroll-link span {
+	.scroll-link-arrow {
 		display: inline-block;
 		font-size: var(--text-nav);
 		line-height: var(--leading-none);
