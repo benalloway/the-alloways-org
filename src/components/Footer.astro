@@ -20,7 +20,8 @@ const today = new Date();
 	.site-footer {
 		position: relative;
 		z-index: 1;
-		padding: calc(var(--section-gap) + var(--space-4)) 0 clamp(2.5rem, 4vw, 3.25rem);
+		padding: calc(var(--section-gap) + var(--space-4)) 0
+			clamp(var(--space-7), 4vw, var(--space-8));
 		text-align: center;
 	}
 	.footer-inner {
@@ -40,44 +41,45 @@ const today = new Date();
 		height: 7px;
 	}
 	.dot--blue {
-		background: var(--accent-blue);
+		background: var(--color-brand-blue);
 		border-radius: 62% 38% 55% 45% / 48% 58% 42% 52%;
 	}
 	.dot--ochre {
-		background: var(--accent-ochre);
+		background: var(--color-brand-ochre);
 		border-radius: 43% 57% 48% 52% / 55% 42% 58% 45%;
 		transform: translateY(1px);
 	}
 	.dot--teal {
-		background: var(--accent-teal);
+		background: var(--color-brand-teal);
 		border-radius: 55% 45% 62% 38% / 42% 58% 42% 58%;
 	}
 	.dot--mauve {
-		background: var(--accent-mauve);
+		background: var(--color-brand-mauve);
 		border-radius: 48% 52% 40% 60% / 58% 45% 55% 42%;
 		transform: translateY(-1px);
 	}
 	.footer-script {
 		margin: 0;
 		font-family: var(--font-script);
-		font-size: clamp(2.2rem, 4vw, 2.9rem);
-		line-height: 1;
-		color: var(--accent-ochre);
+		font-size: var(--text-footer-script);
+		line-height: var(--leading-script);
+		color: var(--color-brand-ochre);
 	}
 	.footer-note {
-		margin: 0.75rem 0 1.4rem;
+		margin: var(--space-3) 0 var(--space-5);
 		font-family: var(--font-serif);
-		font-size: 1.08rem;
+		font-size: var(--text-footer-note);
 		font-style: italic;
-		color: var(--ink-soft);
+		color: var(--color-text-soft);
 	}
 	.footer-copy {
 		margin: 0;
 		font-family: var(--font-sans);
-		font-size: 0.68rem;
-		font-weight: 400;
-		letter-spacing: 0.19em;
+		font-size: var(--text-footer-copy);
+		font-weight: var(--font-weight-regular);
+		line-height: var(--leading-body-sm);
+		letter-spacing: var(--tracking-footer-copy);
 		text-transform: uppercase;
-		color: var(--muted);
+		color: var(--color-text-muted);
 	}
 </style>

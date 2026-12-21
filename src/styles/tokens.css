@@ -1,0 +1,150 @@
+/* ==========================================================================
+   The Alloways — design tokens
+   Single source of truth for color, typography, spacing, shape, layout, and
+   motion. Raw color values belong only in the palette tier below.
+   ========================================================================== */
+
+:root {
+	/* ----------------------------------------------------------------------
+	   1. Palette primitives
+	   The four brand colors are blue, ochre, teal, and mauve.
+	   ---------------------------------------------------------------------- */
+	--palette-paper: #fbfaf7;
+	--palette-white: #ffffff;
+	--palette-ink: #131312;
+	--palette-ink-soft: #34322f;
+	--palette-muted: #6f6a62;
+	--palette-blue: #2c4a70;
+	--palette-ochre: #b37b2e;
+	--palette-ochre-bright: #c08a3e;
+	--palette-teal: #4c7a78;
+	--palette-mauve: #9a7480;
+
+	/* ----------------------------------------------------------------------
+	   2. Semantic color roles
+	   ---------------------------------------------------------------------- */
+	--color-surface: var(--palette-paper);
+	--color-surface-raised: var(--palette-white);
+	--color-text: var(--palette-ink);
+	--color-text-soft: var(--palette-ink-soft);
+	--color-text-muted: var(--palette-muted);
+	--color-border: color-mix(in srgb, var(--palette-ink) 14%, transparent);
+	--color-track: color-mix(in srgb, var(--palette-ink) 8%, transparent);
+	--color-state-hover: color-mix(in srgb, var(--palette-ink) 5%, transparent);
+	--color-focus: var(--palette-blue);
+	--color-nav-underline: var(--palette-blue);
+	--color-selection-bg: var(--palette-ochre);
+	--color-selection-text: var(--palette-ink);
+	--color-action-primary: var(--palette-ochre);
+	--color-action-primary-hover: var(--palette-ochre-bright);
+	--color-on-action-primary: var(--palette-ink);
+	--color-brand-blue: var(--palette-blue);
+	--color-brand-ochre: var(--palette-ochre);
+	--color-brand-teal: var(--palette-teal);
+	--color-brand-mauve: var(--palette-mauve);
+	--color-header-surface: color-mix(in srgb, var(--palette-paper) 92%, transparent);
+
+	/* ----------------------------------------------------------------------
+	   3. Typography
+	   ---------------------------------------------------------------------- */
+	--font-serif: "EB Garamond", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+	--font-sans: "Jost", "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+	--font-script: "Pinyon Script", "Snell Roundhand", "Apple Chancery", cursive;
+
+	--font-weight-regular: 400;
+	--font-weight-medium: 500;
+
+	/* Role sizes */
+	--text-base: 18px;
+	--text-display: clamp(2.4rem, 4.7vw, 4.15rem);
+	--text-title: clamp(2.1rem, 3.6vw, 3rem);
+	--text-title-compact: 2.15rem;
+	--text-subtitle: clamp(1.02rem, 0.92rem + 0.25vw, 1.16rem);
+	--text-lead: clamp(1.16rem, 0.85rem + 0.34vw, 1.36rem);
+	--text-body: clamp(1.22rem, 0.85rem + 0.55vw, 1.42rem);
+	--text-body-mobile: 1.2rem;
+	--text-stat: clamp(2.4rem, 4.2vw, 3.6rem);
+	--text-stat-label: clamp(1.25rem, 1rem + 0.6vw, 1.55rem);
+	--text-eyebrow: 0.68rem;
+	--text-label: 0.68rem;
+	--text-meta: 0.64rem;
+	--text-action: 0.78rem;
+	--text-nav: 0.88rem;
+	--text-nav-compact: 0.82rem;
+	--text-nav-tight: 0.76rem;
+	--text-wordmark: 1.35rem;
+	--text-wordmark-compact: 1.12rem;
+	--text-wordmark-tight: 1rem;
+	--text-year: 0.98rem;
+	--text-photo-caption: 0.61rem;
+	--text-footer-script: clamp(2.2rem, 4vw, 2.9rem);
+	--text-footer-note: 1.08rem;
+	--text-footer-copy: 0.68rem;
+	--text-signoff-love: 1.45rem;
+	--text-signoff-names: 1.06rem;
+	--text-dropcap: 4.1em;
+	--text-skip-link: 0.75rem;
+
+	/* Line heights */
+	--leading-base: 1.6;
+	--leading-display: 1.04;
+	--leading-title: 1.06;
+	--leading-subtitle: 1.55;
+	--leading-lead: 1.78;
+	--leading-body: 1.82;
+	--leading-body-mobile: 1.78;
+	--leading-label: 1.4;
+	--leading-body-sm: 1.6;
+	--leading-script: 1;
+	--leading-dropcap: 0.76;
+	--leading-nav: 1;
+
+	/* Tracking */
+	--tracking-display: -0.015em;
+	--tracking-title: -0.012em;
+	--tracking-eyebrow: 0.24em;
+	--tracking-label: 0.2em;
+	--tracking-action: 0.16em;
+	--tracking-nav: 0.16em;
+	--tracking-nav-compact: 0.14em;
+	--tracking-nav-tight: 0.1em;
+	--tracking-footer-copy: 0.19em;
+	--tracking-caption: 0.19em;
+	--tracking-year: 0.24em;
+	--tracking-wordmark: 0.01em;
+	--tracking-skip-link: 0.12em;
+	--tracking-signoff: 0;
+
+	/* ----------------------------------------------------------------------
+	   4. Spacing & layout
+	   4px baseline grid / 8px rhythm (MD3-inspired).
+	   ---------------------------------------------------------------------- */
+	--space-1: 4px;
+	--space-2: 8px;
+	--space-3: 12px;
+	--space-4: 16px;
+	--space-5: 24px;
+	--space-6: 32px;
+	--space-7: 40px;
+	--space-8: 48px;
+	--space-9: 56px;
+	--space-10: 64px;
+	--space-11: 80px;
+	--space-12: 96px;
+
+	--shell: 1120px;
+	--gutter: clamp(1rem, 4.5vw, 2.5rem);
+	--section-gap: clamp(var(--space-10), 9vw, var(--space-12));
+	--touch-target: 48px;
+
+	/* ----------------------------------------------------------------------
+	   5. Shape & motion
+	   ---------------------------------------------------------------------- */
+	--radius-sm: 8px;
+	--radius-md: 12px;
+	--radius-lg: 16px;
+	--radius-full: 999px;
+	--duration-fast: 0.2s;
+	--duration-slow: 0.6s;
+	--ease-standard: ease;
+}

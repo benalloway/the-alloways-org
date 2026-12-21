@@ -1,6 +1,9 @@
+@import "./tokens.css";
+
 /* ==========================================================================
    The Alloways — global styles
    Minimal black-and-white editorial base, with painterly colour accents.
+   Design tokens live in tokens.css.
    ========================================================================== */
 
 @font-face {
@@ -32,54 +35,6 @@
 	font-display: swap;
 }
 
-:root {
-	/* Paper & ink */
-	--paper: #fbfaf7;
-	--ink: #131312;
-	--ink-soft: #34322f;
-	--muted: #6f6a62;
-	--line: rgba(19, 19, 18, 0.14);
-
-	/* Painterly accents, after Karpinsky's ochre, teal, mauve & deep blue */
-	--accent-blue: #2c4a70;
-	--accent-ochre: #b37b2e;
-	--accent-ochre-hover: #c08a3e;
-	--accent-teal: #4c7a78;
-	--accent-mauve: #9a7480;
-
-	/* Interaction state layer */
-	--state-hover: rgba(19, 19, 18, 0.05);
-
-	/* Type */
-	--font-serif: "EB Garamond", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-	--font-sans: "Jost", "Avenir Next", "Helvetica Neue", Arial, sans-serif;
-	--font-script: "Pinyon Script", "Snell Roundhand", "Apple Chancery", cursive;
-
-	/* Spacing — 4px baseline grid / 8px rhythm (MD3-inspired) */
-	--space-1: 4px;
-	--space-2: 8px;
-	--space-3: 12px;
-	--space-4: 16px;
-	--space-5: 24px;
-	--space-6: 32px;
-	--space-7: 40px;
-	--space-8: 48px;
-	--space-9: 56px;
-	--space-10: 64px;
-	--space-11: 80px;
-	--space-12: 96px;
-
-	/* Shape — restrained corners, no pill buttons */
-	--radius-sm: 8px;
-	--radius-md: 12px;
-	--radius-lg: 16px;
-
-	/* Layout */
-	--shell: 1120px;
-	--gutter: clamp(1rem, 4.5vw, 2.5rem);
-	--section-gap: clamp(var(--space-10), 9vw, var(--space-12));
-}
-
 /* --------------------------------------------------------------------------
    Base
    -------------------------------------------------------------------------- */
@@ -97,11 +52,11 @@ html {
 
 body {
 	margin: 0;
-	background: var(--paper);
-	color: var(--ink);
+	background: var(--color-surface);
+	color: var(--color-text);
 	font-family: var(--font-serif);
-	font-size: 18px;
-	line-height: 1.6;
+	font-size: var(--text-base);
+	line-height: var(--leading-base);
 	text-rendering: optimizeLegibility;
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
@@ -122,8 +77,8 @@ a {
 }
 
 ::selection {
-	background: var(--accent-ochre);
-	color: var(--ink);
+	background: var(--color-selection-bg);
+	color: var(--color-selection-text);
 }
 
 h1,
@@ -142,7 +97,7 @@ figure {
 #partner,
 #progress,
 #letter {
-	scroll-margin-top: 5.5rem;
+	scroll-margin-top: calc(var(--touch-target) + var(--space-7));
 }
 
 .sr-only {
@@ -159,30 +114,30 @@ figure {
 
 .skip-link {
 	position: absolute;
-	left: 1rem;
-	top: -5rem;
+	left: var(--space-4);
+	top: calc(var(--space-11) * -1);
 	z-index: 100;
 	display: inline-flex;
 	align-items: center;
-	min-height: 48px;
+	min-height: var(--touch-target);
 	padding: var(--space-3) var(--space-5);
-	background: var(--paper);
-	color: var(--ink);
-	border: 1px solid var(--ink);
+	background: var(--color-surface);
+	color: var(--color-text);
+	border: 1px solid var(--color-text);
 	font-family: var(--font-sans);
-	font-size: 0.75rem;
-	letter-spacing: 0.12em;
+	font-size: var(--text-skip-link);
+	letter-spacing: var(--tracking-skip-link);
 	text-transform: uppercase;
 	text-decoration: none;
 	border-radius: var(--radius-sm);
-	transition: top 0.2s ease;
+	transition: top var(--duration-fast) var(--ease-standard);
 }
 .skip-link:focus {
-	top: 0.75rem;
+	top: var(--space-3);
 }
 
 :focus-visible {
-	outline: 2px solid var(--accent-blue);
+	outline: 2px solid var(--color-focus);
 	outline-offset: 3px;
 }
 
@@ -244,443 +199,71 @@ figure {
 	transform: rotate(-16deg);
 }
 
-.eyebrow {
-	display: block;
-	font-family: var(--font-sans);
-	font-size: 0.68rem;
-	font-weight: 500;
-	line-height: 1.4;
-	letter-spacing: 0.24em;
-	text-transform: uppercase;
-	color: var(--muted);
-}
-
 /* --------------------------------------------------------------------------
-   Partner / opening giving section
+   Typography roles
    -------------------------------------------------------------------------- */
 
-.partner {
-	position: relative;
-	z-index: 1;
-	padding: clamp(2rem, 4.5vw, 3.5rem) 0 0;
-}
-
-.partner > .shell {
-	position: relative;
-	z-index: 2;
-}
-
-.partner-grid {
-	display: grid;
-	grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.82fr);
-	align-items: center;
-	gap: clamp(2rem, 5vw, 4.5rem);
-}
-
-.partner-copy-col {
-	max-width: 610px;
-}
-
-.partner-title {
-	max-width: 14ch;
-	margin: 0 0 1.25rem;
+.type-display {
 	font-family: var(--font-serif);
-	font-size: clamp(2.4rem, 4.7vw, 4.15rem);
-	font-weight: 400;
-	line-height: 1.04;
-	letter-spacing: -0.015em;
-	color: var(--ink);
+	font-size: var(--text-display);
+	font-weight: var(--font-weight-regular);
+	line-height: var(--leading-display);
+	letter-spacing: var(--tracking-display);
+	color: var(--color-text);
 	text-wrap: balance;
 }
 
-.partner-copy {
-	max-width: 565px;
+.type-title {
 	font-family: var(--font-serif);
-	font-size: clamp(1.16rem, 0.85rem + 0.34vw, 1.36rem);
-	line-height: 1.78;
-	color: var(--ink-soft);
+	font-size: var(--text-title);
+	font-weight: var(--font-weight-regular);
+	line-height: var(--leading-title);
+	letter-spacing: var(--tracking-title);
+	color: var(--color-text);
 }
 
-.partner-copy strong {
-	font-weight: 500;
-	color: var(--ink);
-	white-space: nowrap;
-}
-
-.partner-actions {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: var(--space-2);
-	margin-top: var(--space-6);
-}
-
-.btn-give {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	gap: var(--space-2);
-	min-height: 48px;
-	padding: var(--space-3) var(--space-5);
-	background: var(--accent-ochre);
-	color: var(--ink);
-	border: 1px solid var(--accent-ochre);
-	border-radius: var(--radius-md);
-	font-family: var(--font-sans);
-	font-size: 0.78rem;
-	font-weight: 500;
-	line-height: 1.1;
-	letter-spacing: 0.16em;
-	text-transform: uppercase;
-	text-decoration: none;
-	appearance: none;
-	cursor: pointer;
-	transition:
-		background-color 0.2s ease,
-		border-color 0.2s ease,
-		color 0.2s ease,
-		transform 0.2s ease;
-}
-
-.btn-give:hover {
-	background: var(--accent-ochre-hover);
-	border-color: var(--accent-ochre-hover);
-	transform: translateY(-1px);
-}
-
-.btn-give:active {
-	transform: translateY(0);
-}
-
-.btn-give:focus-visible {
-	outline: 2px solid var(--accent-blue);
-	outline-offset: 3px;
-}
-
-.btn-give--secondary {
-	background: transparent;
-	color: var(--ink);
-	border-color: var(--ink);
-}
-
-.btn-give--secondary:hover {
-	background: var(--state-hover);
-	border-color: var(--ink);
-}
-
-.btn-give:disabled {
-	background: transparent;
-	color: var(--muted);
-	border-color: var(--line);
-	cursor: default;
-}
-
-.btn-give:disabled:hover,
-.btn-give:disabled:active {
-	background: transparent;
-	border-color: var(--line);
-	transform: none;
-}
-
-.scroll-link {
-	position: relative;
-	display: inline-flex;
-	align-items: center;
-	gap: 0.55rem;
-	min-height: 48px;
-	margin-top: var(--space-5);
-	padding: 0 0.15rem;
-	font-family: var(--font-sans);
-	font-size: 0.68rem;
-	font-weight: 400;
-	letter-spacing: 0.22em;
-	text-transform: uppercase;
-	color: var(--ink-soft);
-	text-decoration: none;
-	transition: color 0.2s ease;
-}
-.scroll-link::after {
-	content: "";
-	position: absolute;
-	left: 0.15rem;
-	right: 0.15rem;
-	bottom: 0.7rem;
-	height: 1px;
-	background: var(--line);
-	transition: background-color 0.2s ease;
-}
-.scroll-link:hover {
-	color: var(--ink);
-}
-.scroll-link:hover::after {
-	background: var(--ink);
-}
-.scroll-link span {
-	display: inline-block;
-	font-size: 0.9rem;
-	line-height: 1;
-	animation: bob 2.6s ease-in-out infinite;
-}
-
-@keyframes bob {
-	0%,
-	100% {
-		transform: translateY(0);
-	}
-	50% {
-		transform: translateY(4px);
-	}
-}
-
-.partner-media {
-	position: relative;
-	display: flex;
-	justify-content: center;
-	width: 100%;
-	max-width: 392px;
-	margin-inline: auto;
-}
-
-.partner-photo {
-	position: relative;
-	z-index: 1;
-	width: 100%;
-	padding: 10px 10px 0;
-	background: #fff;
-	border: 1px solid var(--line);
-	box-shadow: 0 26px 52px -32px rgba(19, 19, 18, 0.55);
-}
-
-.partner-photo img {
-	width: 100%;
-	height: auto;
-	aspect-ratio: 3 / 4;
-	object-fit: cover;
-}
-
-.partner-photo figcaption {
-	padding: 0.72rem 0.2rem 0.85rem;
-	font-family: var(--font-sans);
-	font-size: 0.61rem;
-	font-weight: 500;
-	line-height: 1.6;
-	letter-spacing: 0.19em;
-	text-transform: uppercase;
-	text-align: center;
-	color: var(--muted);
-}
-
-/* --------------------------------------------------------------------------
-   Partnership progress
-   -------------------------------------------------------------------------- */
-
-.progress {
-	position: relative;
-	z-index: 1;
-	padding: var(--section-gap) 0 0;
-}
-
-.progress > .shell {
-	position: relative;
-	z-index: 2;
-}
-
-.progress-inner {
-	max-width: 880px;
-}
-
-.progress-head {
-	display: flex;
-	align-items: flex-end;
-	justify-content: space-between;
-	gap: 0.8rem 2rem;
-	flex-wrap: wrap;
-	margin-bottom: clamp(1.6rem, 3vw, 2.2rem);
-}
-
-.progress-title {
-	margin: 0.8rem 0 0;
+.type-subtitle {
 	font-family: var(--font-serif);
-	font-size: clamp(2.1rem, 3.6vw, 3rem);
-	font-weight: 400;
-	line-height: 1.06;
-	letter-spacing: -0.012em;
-	color: var(--ink);
-}
-
-.progress-sub {
-	max-width: 27ch;
-	font-family: var(--font-serif);
-	font-size: clamp(1.02rem, 0.92rem + 0.25vw, 1.16rem);
+	font-size: var(--text-subtitle);
 	font-style: italic;
-	line-height: 1.55;
-	color: var(--ink-soft);
-	text-align: right;
+	line-height: var(--leading-subtitle);
+	color: var(--color-text-soft);
 }
 
-.progress-topline {
-	display: flex;
-	align-items: baseline;
-	justify-content: space-between;
-	gap: 0.5rem 1rem;
-	flex-wrap: wrap;
-}
-
-.progress-raised {
+.type-lead {
 	font-family: var(--font-serif);
-	font-size: clamp(1.25rem, 1rem + 0.6vw, 1.55rem);
-	color: var(--ink-soft);
+	font-size: var(--text-lead);
+	line-height: var(--leading-lead);
+	color: var(--color-text-soft);
 }
 
-.progress-raised strong {
-	margin-right: 0.12em;
-	font-size: clamp(2.4rem, 4.2vw, 3.6rem);
-	font-weight: 500;
-	line-height: 0.9;
-	letter-spacing: -0.02em;
-	color: var(--ink);
+.type-body {
+	font-family: var(--font-serif);
+	font-size: var(--text-body);
+	line-height: var(--leading-body);
+	color: var(--color-text-soft);
 }
 
-.progress-funded {
-	font-family: var(--font-sans);
-	font-size: 0.72rem;
-	font-weight: 500;
-	letter-spacing: 0.2em;
-	text-transform: uppercase;
-	color: var(--ink);
-}
-
-.progress-track {
-	position: relative;
-	height: 12px;
-	margin: 1.35rem 0 1rem;
-	border-radius: 999px;
-	background: rgba(19, 19, 18, 0.08);
-}
-
-.progress-fill {
+.type-eyebrow,
+.eyebrow {
 	display: block;
-	height: 100%;
-	border-radius: inherit;
-	background: linear-gradient(
-		90deg,
-		var(--accent-blue),
-		var(--accent-teal) 35%,
-		var(--accent-ochre) 70%,
-		var(--accent-mauve)
-	);
-	transition: width 0.6s ease;
-}
-
-.progress-marker {
-	position: absolute;
-	top: -5px;
-	bottom: -5px;
-	width: 2px;
-	border-radius: 2px;
-	background: var(--ink);
-	opacity: 0.45;
-	transform: translateX(-1px);
-}
-
-.progress-meta {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 0.4rem 1.25rem;
-	flex-wrap: wrap;
 	font-family: var(--font-sans);
-	font-size: 0.64rem;
-	font-weight: 500;
-	line-height: 1.5;
-	letter-spacing: 0.16em;
+	font-size: var(--text-eyebrow);
+	font-weight: var(--font-weight-medium);
+	line-height: var(--leading-label);
+	letter-spacing: var(--tracking-eyebrow);
 	text-transform: uppercase;
-	color: var(--muted);
+	color: var(--color-text-muted);
 }
 
-.progress-milestone {
-	display: inline-flex;
-	align-items: center;
-	gap: 0.5rem;
-}
-
-.progress-marker-key {
-	display: inline-block;
-	width: 2px;
-	height: 12px;
-	border-radius: 2px;
-	background: var(--ink);
-	opacity: 0.45;
-	flex: none;
-}
-
-/* --------------------------------------------------------------------------
-   The letter
-   -------------------------------------------------------------------------- */
-
-.letter-section {
-	position: relative;
-	z-index: 1;
-	padding: var(--section-gap) 0 0;
-}
-
-.letter-section > .shell {
-	position: relative;
-	z-index: 1;
-}
-
-.letter-head {
-	max-width: 700px;
-	margin: 0 auto clamp(2.2rem, 4.5vw, 3.4rem);
-	text-align: left;
-}
-
-.letter {
-	position: relative;
-	max-width: 700px;
-	margin-inline: auto;
-	font-family: var(--font-serif);
-	font-size: clamp(1.22rem, 0.85rem + 0.55vw, 1.42rem);
-	line-height: 1.82;
-	color: var(--ink-soft);
-}
-
-.letter p {
-	margin-bottom: 1.45em;
-}
-
-.letter p:first-of-type::first-letter {
-	float: left;
-	padding: 0.1em 0.12em 0 0;
-	font-family: var(--font-serif);
-	font-size: 4.1em;
-	font-weight: 500;
-	line-height: 0.76;
-	color: var(--ink);
-}
-
-.signoff {
-	display: flex;
-	flex-direction: column;
-	align-items: flex-end;
-	gap: 0.35rem;
-	margin-top: clamp(2rem, 4vw, 3rem);
-	text-align: right;
-}
-
-.signoff-love {
-	font-family: var(--font-serif);
-	font-size: 1.45rem;
-	font-style: italic;
-	line-height: 1.4;
-	color: var(--ink);
-}
-
-.signoff-names {
-	font-family: var(--font-serif);
-	font-size: 1.06rem;
-	line-height: 1.75;
-	color: var(--ink-soft);
+.type-label {
+	font-family: var(--font-sans);
+	font-size: var(--text-label);
+	font-weight: var(--font-weight-medium);
+	line-height: var(--leading-label);
+	letter-spacing: var(--tracking-label);
+	text-transform: uppercase;
+	color: var(--color-text-muted);
 }
 
 /* --------------------------------------------------------------------------
@@ -688,19 +271,6 @@ figure {
    -------------------------------------------------------------------------- */
 
 @media (max-width: 900px) {
-	.partner-grid {
-		grid-template-columns: 1fr;
-		gap: clamp(2rem, 5vw, 3rem);
-	}
-	.partner-copy-col {
-		max-width: 620px;
-	}
-	.partner-title {
-		max-width: 15ch;
-	}
-	.partner-media {
-		max-width: 364px;
-	}
 	.bg-blob--1 {
 		width: clamp(210px, 58vw, 340px);
 		left: -26vw;
@@ -720,43 +290,6 @@ figure {
 		width: clamp(160px, 42vw, 240px);
 		left: -26vw;
 		top: 42%;
-	}
-	.progress-sub {
-		max-width: 40ch;
-		text-align: left;
-	}
-}
-
-@media (max-width: 760px) {
-	.letter {
-		font-size: 1.2rem;
-		line-height: 1.78;
-	}
-	.letter-head {
-		margin-bottom: var(--space-6);
-	}
-	.signoff {
-		align-items: flex-start;
-		text-align: left;
-	}
-}
-
-@media (max-width: 480px) {
-	.partner-copy strong {
-		white-space: normal;
-	}
-	.partner-actions {
-		gap: var(--space-2);
-	}
-	.btn-give {
-		padding: var(--space-3) var(--space-4);
-	}
-	.progress-topline {
-		flex-direction: column;
-		gap: var(--space-1);
-	}
-	.progress-title {
-		font-size: 2.15rem;
 	}
 }
 
