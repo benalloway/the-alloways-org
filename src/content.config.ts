@@ -66,6 +66,8 @@ const site = defineCollection({
 					title: z.string().min(1),
 					askTemplate: z.string().min(1),
 					goalLabel: z.string().min(1),
+					ariaLabel: z.string().min(1),
+					ariaValueTemplate: z.string().min(1),
 					milestoneLabel: z.string().min(1),
 					fundedSuffix: z.string().min(1),
 					raisedPrefix: z.string().min(1),
@@ -80,6 +82,7 @@ const site = defineCollection({
 					olderLabel: z.string().min(1),
 					newerLabel: z.string().min(1),
 					positionTemplate: z.string().min(1),
+					slideLabelTemplate: z.string().min(1),
 				})
 				.strict(),
 			footer: z

@@ -1,17 +1,15 @@
 ---
 import Button from './Button.astro';
 import { GIVE_URL, GIVE_MONTHLY_URL } from '../consts';
+import { getSiteCopy } from '../lib/site-copy';
 
+const copy = await getSiteCopy();
 const hasMonthly = GIVE_MONTHLY_URL.trim().length > 0;
 ---
 
 <div class="give-actions">
-	<Button
-		href={GIVE_URL}
-		external
-		ariaLabel="Give once to the Alloways (opens in a new tab)"
-	>
-		Give once
+	<Button href={GIVE_URL} external ariaLabel={copy.actions.giveOnceAria}>
+		{copy.actions.giveOnce}
 	</Button>
 	{
 		hasMonthly && (
@@ -19,9 +17,9 @@ const hasMonthly = GIVE_MONTHLY_URL.trim().length > 0;
 				href={GIVE_MONTHLY_URL}
 				external
 				variant="secondary"
-				ariaLabel="Give monthly to the Alloways (opens in a new tab)"
+				ariaLabel={copy.actions.giveMonthlyAria}
 			>
-				Give monthly
+				{copy.actions.giveMonthly}
 			</Button>
 		)
 	}

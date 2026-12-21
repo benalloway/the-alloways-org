@@ -36,6 +36,8 @@
 		"title": "Support Goal",
 		"askTemplate": "Our {goal} goal covers first-semester tuition and daycare costs before we begin at the end of February. Will you give toward it?",
 		"goalLabel": "Tuition and daycare",
+		"ariaLabel": "Progress toward tuition and daycare costs",
+		"ariaValueTemplate": "{raised} raised of {goal}",
 		"milestoneLabel": "Tuition",
 		"fundedSuffix": "% funded",
 		"raisedPrefix": "raised of",
@@ -47,7 +49,8 @@
 		"regionLabel": "Letters from the Alloways",
 		"olderLabel": "Older letter",
 		"newerLabel": "Newer letter",
-		"positionTemplate": "{current} of {total}"
+		"positionTemplate": "{current} of {total}",
+		"slideLabelTemplate": "{current} of {total}: {title}"
 	},
 	"footer": {
 		"script": "the Alloways",

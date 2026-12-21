@@ -9,7 +9,7 @@ Built with [Astro](https://astro.build) and deployed to Cloudflare Workers (stat
 3. **Partnership progress** — “Support Goal” (“Our $10,000 goal covers first-semester tuition and daycare costs before we begin at the end of February. Will you give toward it?”), with one progress bar:
    - **Tuition and daycare** — `$0 raised of $10,000`, `0% funded`, `$10,000 to go`, plus a milestone marker labeled “Tuition” at $6,700.
    Below the bar the same **Give once** button (`GiveActions`) appears again (with **Give monthly** only once its link is set), before the extra-loose gap into the letter.
-4. **The letter** from the Alloways.
+4. **Letters from the Alloways** — the latest letter first in a quiet editorial carousel; older letters are one arrow/swipe away.
 5. **Footer** — four colored dots, Pinyon Script “the Alloways”, italic note, tracked copyright.
 
 The four boys’ portraits live on our printed Christmas card, not on the site.
@@ -22,6 +22,21 @@ The four boys’ portraits live on our printed Christmas card, not on the site.
 - **Progress tracker** is driven by `AMOUNT_RAISED`, `FUNDRAISING_GOAL`, and `TUITION_AMOUNT` in `src/consts.ts` — update `AMOUNT_RAISED` as gifts come in. The ask subline and single bar derive their figures from these constants.
 - Support goal: **$10,000** for first-semester tuition and daycare costs (tuition milestone: **$6,700**, due February 19)
 - Anything given beyond the $6,700 tuition portion goes toward daycare costs.
+
+## Editing copy & letters
+
+All fixed wording lives in **`src/content/site.json`** (meta title/description, nav, hero, CTA labels, Support Goal labels/ask template, letter section labels, footer), validated against the Zod schema in **`src/content.config.ts`**. Components are templates that read these fields; changing wording never touches markup or styles. The Support Goal ask uses `{goal}` and its bar figures derive from the constants in `src/consts.ts` so amounts cannot drift.
+
+Each letter is a Markdown file in **`src/content/letters/`**:
+
+```text
+src/content/letters/2026-12-20-christmas-letter.md
+src/content/letters/_template.md   # copy this; leading _ keeps it off the site
+```
+
+Frontmatter fields are **`title`**, **`date`**, **`author`**, and **`signoff`**; write the letter paragraphs in Markdown below. To add a letter, copy `_template.md` to a new filename (not starting with `_`), fill it in, and commit — Astro’s content collection picks it up automatically and sorts all letters newest-first for the home carousel. No collection files become pages on their own; a future `/letters` index and `/letters/[slug]` archive can be added later using the same `getLetters()` helper (`src/lib/letters.ts`), `render()`, and `getStaticPaths()`.
+
+The social card `public/og-cover.png` is static; regenerate it if the hero headline changes.
 
 ## Design system & tokens
 
@@ -55,9 +70,17 @@ npm run preview      # build + wrangler dev
 npm run check        # lint + build + tsc + wrangler dry-run
 ```
 
-## Deploy
+## Deploy & preview workflow
 
-Production deploys from `main` via Cloudflare Workers Builds (connected to this GitHub repo). For a manual deploy from a machine authenticated with `npx wrangler login`:
+Production deploys from **`main`** via Cloudflare Workers Builds (connected to this GitHub repo) to `https://thealloways.org`.
+
+`staging` is the shared preview branch: contributions/letters are added there (directly or through feature-branch PRs), every push builds a preview, and once ready a PR from `staging` → `main` is approved by Ben and merged to deploy production.
+
+- **Preview build behavior** is wired in `astro.config.mjs`: `WORKERS_CI_BRANCH=staging` (or `SITE_URL=https://preview.thealloways.org`) builds with `site = https://preview.thealloways.org`, omits the sitemap, and `BaseHead.astro` + `src/pages/robots.txt.ts` emit `noindex, nofollow` and `Disallow: /`.
+- **Cloudflare setup:** enable Workers Builds **Preview Builds** and map the preview hostname `preview.thealloways.org` (custom-domain previews do not automatically add `X-Robots-Tag`, so keep the code-level noindex and put Cloudflare Access in front of previews).
+- **GitHub setup:** protect `main` with a pull request requirement and Ben’s approval (private-repo branch protection requires a paid GitHub plan; see workspace `AGENTS.md` for current status).
+
+For a manual deploy from a machine authenticated with `npx wrangler login`:
 
 ```sh
 npm run deploy
@@ -67,18 +90,25 @@ npm run deploy
 
 - `src/pages/index.astro` — page composition only: BaseHead, Header, `.page-paint` blob layers, GivingHero, SupportProgress, Letter, Footer
 - `scripts/lint-tokens.mjs` — token guardrail run by `lint:tokens`, `build`, and `check`
+- `src/pages/robots.txt.ts` — allow + sitemap on production; disallow on previews
+- `src/content.config.ts` — Zod schemas for the `letters` and `site` content collections
+- `src/content/site.json` — single validated copy source for fixed site wording
+- `src/content/letters/` — one Markdown file per letter + ignored `_template.md`
+- `src/lib/letters.ts` — shared newest-first `getLetters()` query for home carousel and future archive pages
+- `src/lib/site-copy.ts` — validated site copy helper
 - `src/styles/tokens.css` — design token source of truth: palette primitives, semantic colour roles, typography, spacing/layout, shape/motion
 - `src/styles/global.css` — imports tokens; `@font-face`, base/reset, typography role classes, layout utilities, skip-link/focus, paint-blob layout
+- `astro.config.mjs` — production/preview `site`, production-only sitemap, Cloudflare adapter (`imageService: "passthrough"`)
 - `src/components/BaseHead.astro` — metadata and theme-color derived from `--palette-paper`
 - `src/components/Header.astro` — sticky header; plain-text Home / MAPS / Give links; 2px blue underline on Give
 - `src/components/Footer.astro` — four colored dots, Pinyon Script ochre “the Alloways”, italic note, tracked copyright
 - `src/components/PaintBlob.astro` — reusable SVG paint splotch primitive (defaults to the brand blue token)
 - `src/components/Button.astro` — reusable CTA (`variant: primary | secondary`, `href`, `external`, `disabled`, `ariaLabel`, `title`)
 - `src/components/GiveActions.astro` — reusable **Give once** CTA (`GIVE_URL`) plus optional secondary **Give monthly** CTA when `GIVE_MONTHLY_URL` is set (hidden while empty), shared by the opening section and below the Support Goal bar
-- `src/components/GivingHero.astro` — opening giving section: copy, family photo, `GiveActions`, scroll link
-- `src/components/SupportProgress.astro` — single-bar “Support Goal” progress tracker (tuition and daycare, $10,000 goal, $6,700 “Tuition” marker) and closing `GiveActions`; ask subline and calculations derive from `FUNDRAISING_GOAL`, `AMOUNT_RAISED`, and `TUITION_AMOUNT` in `src/consts.ts`
-- `src/components/Letter.astro` — the Alloways 2026 Christmas letter and signoff
-- `src/consts.ts` — site metadata, giving URLs (`GIVE_URL`, `GIVE_MONTHLY_URL`), MAPS URL, and progress figures (`FUNDRAISING_GOAL`, `AMOUNT_RAISED`, `TUITION_AMOUNT`)
+- `src/components/GivingHero.astro` — opening giving section: copy from `site.json`, family photo, `GiveActions`, scroll link
+- `src/components/SupportProgress.astro` — single-bar “Support Goal” tracker ($10,000 tuition + daycare, $6,700 “Tuition” marker) and closing `GiveActions`; labels/ask from `site.json`, figures from `src/consts.ts`
+- `src/components/Letter.astro` — letters carousel: newest letter first, Markdown bodies + signoff, older/newer controls, swipe/keyboard support, mobile controls below and desktop arrows in the margins
+- `src/consts.ts` — giving URLs (`GIVE_URL`, `GIVE_MONTHLY_URL`), MAPS URL, and progress figures (`FUNDRAISING_GOAL`, `AMOUNT_RAISED`, `TUITION_AMOUNT`)
 - `public/images/` — family photo taken from our Canva card
 - `public/og-cover.png` — 1200×630 social preview card
 - `public/fonts/` — self-hosted open-source fonts
