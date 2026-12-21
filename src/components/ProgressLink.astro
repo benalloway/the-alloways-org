@@ -17,7 +17,7 @@ const { href = "#progress", label } = Astro.props;
 		align-items: center;
 		justify-content: center;
 		min-height: var(--touch-target);
-		padding: 0 var(--space-1);
+		padding: 0;
 		font-family: var(--font-sans);
 		font-size: var(--text-action);
 		font-weight: var(--font-weight-medium);
@@ -33,9 +33,14 @@ const { href = "#progress", label } = Astro.props;
 	.progress-link-label {
 		padding-bottom: var(--space-1);
 		border-bottom: 2px solid var(--color-nav-underline);
+		transition: border-color var(--duration-fast) var(--ease-standard);
 	}
 
 	.progress-link:hover {
 		color: var(--color-text);
+	}
+
+	.progress-link:hover .progress-link-label {
+		border-bottom-color: var(--color-text);
 	}
 </style>

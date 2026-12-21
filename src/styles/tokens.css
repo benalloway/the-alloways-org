@@ -144,6 +144,7 @@
 
 	/* Component rhythm */
 	--gap-hero: clamp(var(--space-6), 5vw, 4.5rem);
+	--gap-cta: clamp(var(--space-4), 3vw, var(--space-5));
 	--flow-paragraph: 1.45em;
 	--padding-dropcap: 0.1em 0.12em 0 0;
 	--space-stat-gap: 0.12em;
