@@ -4,19 +4,19 @@ Our 2026 Christmas letter and giving page for our $10,000 tuition and daycare go
 
 Built with [Astro](https://astro.build) and deployed to Cloudflare Workers (static assets via `@astrojs/cloudflare`). A mobile-first single page on one continuous paper background with a few painterly colour splotches down the sides and spacing-only section breaks (`--section-gap`: 64px mobile / 96px desktop, with `--section-gap-loose` adding 32px before the letter; no rules or alternating backgrounds). Styling follows the MD3-informed design standard in the workspace `AGENTS.md` (4px/8px grid, 48px touch targets, restrained 8–16px corners).
 
-1. **Sticky header** — wordmark plus plain-text Home, MAPS (`https://mapsglobal.org`, opens in a new tab), and Give links; Give carries a 2px blue underline (`--color-nav-underline`).
-2. **Opening giving section** — “Will you partner with us?” with the family photo from our Canva card, a concise ask (February start at MAPS Global School; $6,700 first-semester tuition due February 19; $10,000 goal covering that plus daycare; one-time gift of any amount), and the `GiveActions` **Give now** button as the **primary** CTA (ochre fill, ink text → MAPS Global giving portal). **Give monthly** is hidden until its link is set.
+1. **Sticky header** — wordmark plus plain-text Home, MAPS (`https://mapsglobal.org`, opens in a new tab), and **Give now** links; Give now carries a 2px blue underline (`--color-nav-underline`).
+2. **Opening giving section** — “Will you partner with us?” with the family photo from our Canva card, a concise ask (February start at MAPS Global School; $6,700 first-semester tuition due February 19; $10,000 goal covering that plus daycare; one-time gift of any amount), and the `GiveActions` **Give now** button as the **primary** CTA (ochre fill, ink text → MAPS Global giving portal) beside a matching-typography **See our progress** underline link. **Give monthly** is hidden until its link is set.
 3. **Partnership progress** — “Support Goal” (“Our $10,000 goal covers first-semester tuition and daycare costs before we begin at the end of February. Will you give toward it?”), with one progress bar:
    - **Tuition and daycare** — `$0 raised of $10,000`, `0% funded`, `$10,000 to go`, plus a milestone marker labeled “Tuition” at $6,700.
-   Below the bar the same **Give now** CTA (`GiveActions variant="secondary"`) appears as the **secondary** CTA in the brand’s purplish mauve fill with ink text (with **Give monthly** only once its link is set), before the extra-loose gap into the letter.
-4. **Letters from the Alloways** — the latest letter first in a quiet editorial carousel; older letters are one arrow/swipe away. Below the carousel/signature, a centered closing pair repeats **Give now** as the **tertiary** CTA (1px ink outline) alongside a tracked `See our progress ↑` link.
+   Below the bar the same **Give now** button (`GiveActions`) appears as a **primary** CTA (ochre fill, ink text; with **Give monthly** only once its link is set), before the extra-loose gap into the letter.
+4. **Letters from the Alloways** — the latest letter first in a quiet editorial carousel; older letters are one arrow/swipe away. Below the carousel/signature, a centered closing pair repeats **Give now** as the **tertiary** CTA (1px ink outline) alongside the matching-typography **See our progress** underline link (no arrow).
 5. **Footer** — four colored dots, Pinyon Script “the Alloways”, italic note, tracked copyright.
 
 The four boys’ portraits live on our printed Christmas card, not on the site.
 
 ## Giving & progress
 
-- **Give now** (hero primary, Support Goal secondary, letter-closing tertiary) and the header **Give** link open the MAPS Global portal in a new tab:
+- **Give now** (hero primary, Support Goal primary, letter-closing tertiary) and the header **Give now** link open the MAPS Global portal in a new tab:
   `https://mapsglobal.alignlearning.app/student_binders/6b1617f8a745a600028873e9/contributions/new`
 - **Give monthly** is driven by `GIVE_MONTHLY_URL` in `src/consts.ts`. Paste the monthly link there and the optional button appears alongside **Give now** in each CTA group. While empty, **Give monthly** is hidden entirely (no disabled placeholder).
 - **Progress tracker** is driven by `AMOUNT_RAISED`, `FUNDRAISING_GOAL`, and `TUITION_AMOUNT` in `src/consts.ts` — update `AMOUNT_RAISED` as gifts come in. The ask subline and single bar derive their figures from these constants.
@@ -48,11 +48,11 @@ The social card `public/og-cover.png` is static; regenerate it if the hero headl
 - **Semantic colour roles** (`--color-*`) — surfaces, text, border/track, hover state, focus, selection, actions, brand roles, header surface, and `--color-nav-underline` (blue; Give’s underline). Translucent roles derive from primitives with `color-mix(in srgb, ...)` so changing a primitive updates its roles. Primary action is ochre via `--color-action-primary`; focus is blue.
 - **Typography** — `--font-serif` (EB Garamond), `--font-sans` (Jost), `--font-script` (Pinyon Script), weights, role sizes (`--text-*`), line-height (`--leading-*`), and tracking (`--tracking-*`).
 - **Spacing/layout** — `--space-1..12` on a 4px baseline / 8px rhythm, `--gutter`, `--section-gap` (64px mobile → 96px desktop), `--section-gap-loose` (`--section-gap` + 32px, used before the letter), `--shell: 1120px`, `--touch-target: 48px`, plus component-rhythm tokens such as `--gap-hero` and `--flow-paragraph`.
-- **Shape/motion** — `--radius-sm` 8px, `--radius-md` 12px, `--radius-lg` 16px, `--radius-full` 999px; `--duration-fast`, `--duration-slow`, `--duration-ambient`, `--ease-standard`, `--ease-ambient`.
+- **Shape/motion** — `--radius-sm` 8px, `--radius-md` 12px, `--radius-lg` 16px, `--radius-full` 999px; `--duration-fast`, `--duration-slow`, `--ease-standard`.
 
 `src/styles/global.css` imports `tokens.css` and holds `@font-face`, base/reset, global typography role classes (`.type-display`, `.type-title`, `.type-subtitle`, `.type-lead`, `.type-body`, `.eyebrow` / `.type-eyebrow`, `.type-label`), layout utilities, skip-link/focus styles, and page-level paint-blob rules. Section/component styles are component-scoped.
 
-**Rules:** add new palette, typography, and layout-spacing values only to `tokens.css`; never hard-code colours, font sizes, or layout spacing in components. Compose the global typography roles with layout classes, override only component-specific details via tokens, and reuse `Button` / `GiveActions` for CTAs (`primary`: ochre fill; `secondary`: mauve fill with ink text; `tertiary`: 1px ink outline). Tiny graphic geometry (marker hairlines, shadows, dots) stays local. `npm run lint:tokens` mechanically enforces the colour/type/spacing/motion rules (and unknown `var(--token)` references) and runs inside both `npm run build` and `npm run check`.
+**Rules:** add new palette, typography, and layout-spacing values only to `tokens.css`; never hard-code colours, font sizes, or layout spacing in components. Compose the global typography roles with layout classes, override only component-specific details via tokens, and reuse `Button` / `GiveActions` for CTAs (`primary`: ochre fill with ink text; `tertiary`: 1px ink outline). Reuse `ProgressLink` for the underlined “See our progress” link (button-scale Jost caps with the nav-style 2px blue underline). Tiny graphic geometry (marker hairlines, shadows, dots) stays local. `npm run lint:tokens` mechanically enforces the colour/type/spacing/motion rules (and unknown `var(--token)` references) and runs inside both `npm run build` and `npm run check`.
 
 ## Iteration & hygiene
 
@@ -105,14 +105,15 @@ npm run deploy
 - `src/styles/global.css` — imports tokens; `@font-face`, base/reset, typography role classes, layout utilities, skip-link/focus, paint-blob layout
 - `astro.config.mjs` — production/preview `site`, production-only sitemap, Cloudflare adapter (`imageService: "passthrough"` because the site uses plain `public/` images and does not need `sharp`)
 - `src/components/BaseHead.astro` — metadata and theme-color derived from `--palette-paper`
-- `src/components/Header.astro` — sticky header; plain-text Home / MAPS / Give links; 2px blue underline on Give
+- `src/components/Header.astro` — sticky header; plain-text Home / MAPS / Give now links; 2px blue underline on Give now
 - `src/components/Footer.astro` — four colored dots, Pinyon Script ochre “the Alloways”, italic note, tracked copyright
 - `src/components/PaintBlob.astro` — reusable SVG paint splotch primitive (defaults to the brand blue token)
-- `src/components/Button.astro` — reusable CTA (`variant: primary | secondary | tertiary`, `href`, `external`, `disabled`, `ariaLabel`, `title`)
-- `src/components/GiveActions.astro` — reusable **Give now** CTA (`GIVE_URL`) with a `variant` prop, plus optional **Give monthly** CTA when `GIVE_MONTHLY_URL` is set (hidden while empty); used by `GivingHero` (primary), `SupportProgress` (secondary mauve), and `Letter` (tertiary ink outline)
-- `src/components/GivingHero.astro` — opening giving section: copy from `site.json`, family photo, primary `GiveActions`, scroll link
-- `src/components/SupportProgress.astro` — single-bar “Support Goal” tracker ($10,000 tuition + daycare, $6,700 “Tuition” marker) and closing secondary `GiveActions`; labels/ask from `site.json`, figures from `src/consts.ts`
-- `src/components/Letter.astro` — letters carousel: newest letter first, Markdown bodies + signoff, older/newer controls, swipe/keyboard support, mobile controls below and desktop arrows in the margins; centered closing tertiary `GiveActions` + `See our progress ↑` link below
+- `src/components/Button.astro` — reusable CTA (`variant: primary | tertiary`, `href`, `external`, `disabled`, `ariaLabel`, `title`)
+- `src/components/ProgressLink.astro` — underlined “See our progress” link matching CTA typography with the nav-style 2px blue underline, no arrow
+- `src/components/GiveActions.astro` — reusable **Give now** CTA (`GIVE_URL`) with a `variant` prop, plus optional **Give monthly** CTA when `GIVE_MONTHLY_URL` is set (hidden while empty); used by `GivingHero` (primary), `SupportProgress` (primary), and `Letter` (tertiary ink outline)
+- `src/components/GivingHero.astro` — opening giving section: copy from `site.json`, family photo, primary `GiveActions` beside `ProgressLink`
+- `src/components/SupportProgress.astro` — single-bar “Support Goal” tracker ($10,000 tuition + daycare, $6,700 “Tuition” marker) and closing primary `GiveActions`; labels/ask from `site.json`, figures from `src/consts.ts`
+- `src/components/Letter.astro` — letters carousel: newest letter first, Markdown bodies + signoff, older/newer controls, swipe/keyboard support, mobile controls below and desktop arrows in the margins; centered closing tertiary `GiveActions` + `ProgressLink` below
 - `src/consts.ts` — giving URLs (`GIVE_URL`, `GIVE_MONTHLY_URL`), MAPS URL, and progress figures (`FUNDRAISING_GOAL`, `AMOUNT_RAISED`, `TUITION_AMOUNT`)
 - `wrangler.json` — Worker name/assets/config plus empty `previews` block for `wrangler preview`
 - `public/images/` — family photo taken from our Canva card

@@ -3,14 +3,14 @@ import Button from './Button.astro';
 import { GIVE_URL, GIVE_MONTHLY_URL } from '../consts';
 import { getSiteCopy } from '../lib/site-copy';
 
-type ButtonVariant = 'primary' | 'secondary' | 'tertiary';
+type ButtonVariant = 'primary' | 'tertiary';
 
 interface Props {
 	variant?: ButtonVariant;
 }
 
 const { variant = 'primary' } = Astro.props;
-const monthlyVariant: ButtonVariant = variant === 'tertiary' ? 'secondary' : 'tertiary';
+const monthlyVariant: ButtonVariant = variant === 'tertiary' ? 'primary' : 'tertiary';
 const copy = await getSiteCopy();
 const hasMonthly = GIVE_MONTHLY_URL.trim().length > 0;
 ---

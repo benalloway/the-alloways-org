@@ -1,7 +1,7 @@
 ---
 interface Props {
 	href?: string;
-	variant?: 'primary' | 'secondary' | 'tertiary';
+	variant?: 'primary' | 'tertiary';
 	external?: boolean;
 	disabled?: boolean;
 	class?: string;
@@ -83,17 +83,6 @@ const classes = ['btn', `btn--${variant}`, className].filter(Boolean).join(' ');
 		background: var(--color-action-primary-hover);
 		border-color: var(--color-action-primary-hover);
 		transform: translateY(-1px);
-	}
-
-	.btn--secondary {
-		background: var(--color-action-secondary);
-		border-color: var(--color-action-secondary);
-		color: var(--color-on-action-secondary);
-	}
-
-	.btn--secondary:hover {
-		background: var(--color-action-secondary-hover);
-		border-color: var(--color-action-secondary-hover);
 	}
 
 	.btn--tertiary {

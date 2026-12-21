@@ -38,9 +38,6 @@
 	--color-action-primary: var(--palette-ochre);
 	--color-action-primary-hover: var(--palette-ochre-bright);
 	--color-on-action-primary: var(--palette-ink);
-	--color-action-secondary: var(--palette-mauve);
-	--color-action-secondary-hover: color-mix(in srgb, var(--palette-mauve) 88%, var(--palette-paper));
-	--color-on-action-secondary: var(--palette-ink);
 	--color-brand-blue: var(--palette-blue);
 	--color-brand-ochre: var(--palette-ochre);
 	--color-brand-teal: var(--palette-teal);
@@ -102,7 +99,6 @@
 	--leading-dropcap: 0.76;
 	--leading-nav: 1;
 	--leading-action: 1.1;
-	--leading-none: 1;
 	--leading-stat: 0.9;
 	--leading-signoff-love: 1.4;
 	--leading-signoff-names: 1.75;
@@ -161,7 +157,5 @@
 	--radius-full: 999px;
 	--duration-fast: 0.2s;
 	--duration-slow: 0.6s;
-	--duration-ambient: 2.6s;
 	--ease-standard: ease;
-	--ease-ambient: ease-in-out;
 }
