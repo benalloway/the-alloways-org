@@ -4,7 +4,7 @@ Our 2026 Christmas letter and giving page, live at [thealloways.org](https://the
 
 Built with [Astro](https://astro.build) and deployed to Cloudflare Workers (static assets via `@astrojs/cloudflare`). A mobile-first single page on one continuous paper background with a few painterly colour splotches down the sides and spacing-only section breaks (`--section-gap`: 64px mobile / 96px desktop; no rules or alternating backgrounds). Styling follows the MD3-informed design standard in the workspace `AGENTS.md` (4px/8px grid, 48px touch targets, restrained 8–16px corners).
 
-1. **Sticky header** — wordmark plus plain-text Home, MAPS (`https://mapsglobal.org`, opens in a new tab), and Give links; Give carries a 2px ochre underline.
+1. **Sticky header** — wordmark plus plain-text Home, MAPS (`https://mapsglobal.org`, opens in a new tab), and Give links; Give carries a 2px blue underline (`--color-nav-underline`).
 2. **Opening giving section** — “Will you partner with us?” with the family photo from our Canva card, a concise ask (February start at MAPS Global School; $6,700 first-semester tuition due February 19; $12,000 goal covering that plus daycare and school supplies; one-time or monthly gift of any amount), and two buttons: **Give once** (ochre fill with ink text → MAPS Global giving portal) and **Give monthly** (outlined; waiting on its link, disabled until set).
 3. **Partnership progress** — “School Support Goal” (“Our first step toward full-time, long-term ministry—and the monthly support that makes it possible.”), goal bar and stats (`$0 raised of $12,000`, `0% funded`, `$12,000 to go`, plus a milestone marker labeled “Tuition” at the $6,700 portion).
 4. **The letter** from the Alloways.
@@ -21,6 +21,20 @@ The four boys’ portraits live on our printed Christmas card, not on the site.
 - First semester tuition: **$6,700** (due February 19)
 - Overall fundraising goal: **$12,000**
 - Anything given beyond the $6,700 tuition portion goes toward daycare and school supplies.
+
+## Design system & tokens
+
+`src/styles/tokens.css` is the single source of truth for design values, organized in tiers:
+
+- **Palette primitives** (`--palette-*`) — raw hex lives only here: paper `#fbfaf7`, white, ink `#131312`, soft/muted neutrals, and the four brand colours blue `#2c4a70`, ochre `#b37b2e` (hover/bright `#c08a3e`), teal `#4c7a78`, mauve `#9a7480`.
+- **Semantic colour roles** (`--color-*`) — surfaces, text, border/track, hover state, focus, selection, actions, brand roles, header surface, and `--color-nav-underline` (blue; Give’s underline). Translucent roles derive from primitives with `color-mix(in srgb, ...)` so changing a primitive updates its roles. Primary action is ochre via `--color-action-primary`; focus is blue.
+- **Typography** — `--font-serif` (EB Garamond), `--font-sans` (Jost), `--font-script` (Pinyon Script), weights, role sizes (`--text-*`), line-height (`--leading-*`), and tracking (`--tracking-*`).
+- **Spacing/layout** — `--space-1..12` on a 4px baseline / 8px rhythm, `--gutter`, `--section-gap` (64px mobile → 96px desktop), `--shell: 1120px`, `--touch-target: 48px`.
+- **Shape/motion** — `--radius-sm` 8px, `--radius-md` 12px, `--radius-lg` 16px, `--radius-full` 999px; `--duration-fast`, `--duration-slow`, `--ease-standard`.
+
+`src/styles/global.css` imports `tokens.css` and holds `@font-face`, base/reset, global typography role classes (`.type-display`, `.type-title`, `.type-subtitle`, `.type-lead`, `.type-body`, `.eyebrow` / `.type-eyebrow`, `.type-label`), layout utilities, skip-link/focus styles, and page-level paint-blob rules. Section/component styles are component-scoped.
+
+**Rules:** add new raw values only to `tokens.css`; never hard-code colours, font sizes, or spacing in components. Compose the global typography roles with layout classes, override only component-specific details via tokens, and reuse `Button` for CTAs.
 
 ## Develop
 
@@ -42,10 +56,18 @@ npm run deploy
 
 ## Structure
 
-- `src/pages/index.astro` — opening giving section, progress tracker, and the letter
-- `src/styles/global.css` — typography, spacing/shape tokens, and layout (EB Garamond, Jost, Pinyon Script)
-- `src/consts.ts` — site title and description, giving URLs (once/monthly), MAPS URL, and progress figures
-- `src/components/` — `BaseHead`, `Header`, `Footer`, `PaintBlob`
+- `src/pages/index.astro` — page composition only: BaseHead, Header, `.page-paint` blob layers, GivingHero, SupportProgress, Letter, Footer
+- `src/styles/tokens.css` — design token source of truth: palette primitives, semantic colour roles, typography, spacing/layout, shape/motion
+- `src/styles/global.css` — imports tokens; `@font-face`, base/reset, typography role classes, layout utilities, skip-link/focus, paint-blob layout
+- `src/components/BaseHead.astro` — metadata and theme-color derived from `--palette-paper`
+- `src/components/Header.astro` — sticky header; plain-text Home / MAPS / Give links; 2px blue underline on Give
+- `src/components/Footer.astro` — four colored dots, Pinyon Script ochre “the Alloways”, italic note, tracked copyright
+- `src/components/PaintBlob.astro` — reusable SVG paint splotch primitive (defaults to the brand blue token)
+- `src/components/Button.astro` — reusable CTA (`variant: primary | secondary`, `href`, `external`, `disabled`, `ariaLabel`, `title`)
+- `src/components/GivingHero.astro` — opening giving section: copy, family photo, Give once / Give monthly, scroll link
+- `src/components/SupportProgress.astro` — progress tracker and calculations from `AMOUNT_RAISED`, `FUNDRAISING_GOAL`, and `TUITION_AMOUNT`
+- `src/components/Letter.astro` — the Alloways 2026 Christmas letter and signoff
+- `src/consts.ts` — site metadata, giving URLs (`GIVE_URL`, `GIVE_MONTHLY_URL`), MAPS URL, and progress figures
 - `public/images/` — family photo taken from our Canva card
 - `public/og-cover.png` — 1200×630 social preview card
 - `public/fonts/` — self-hosted open-source fonts
