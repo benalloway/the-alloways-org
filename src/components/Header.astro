@@ -50,7 +50,7 @@ import { SITE_TITLE, GIVE_URL } from '../consts';
 		font-family: var(--font-serif);
 		font-size: 0.98rem;
 		letter-spacing: 0.24em;
-		color: var(--ochre);
+		color: var(--accent-ochre);
 	}
 	.wordmark-name {
 		font-family: var(--font-serif);
@@ -90,7 +90,7 @@ import { SITE_TITLE, GIVE_URL } from '../consts';
 		align-items: center;
 		gap: 0.4rem;
 		padding: 0.68rem 1.15rem 0.66rem;
-		background: var(--ink);
+		background: transparent;
 		color: var(--paper);
 		font-family: var(--font-sans);
 		font-size: 0.72rem;
@@ -99,15 +99,17 @@ import { SITE_TITLE, GIVE_URL } from '../consts';
 		text-transform: uppercase;
 		text-decoration: none;
 		border-radius: 999px;
-		transition:
-			transform 0.25s ease,
-			background 0.25s ease;
+		transition: transform 0.25s ease;
 	}
-	.give-pill::before {
+	.give-pill::before,
+	.give-pill::after {
 		content: "";
 		position: absolute;
+		pointer-events: none;
+	}
+	.give-pill::before {
 		inset: -4px -7px -6px -6px;
-		z-index: -1;
+		z-index: -2;
 		border-radius: 58% 42% 55% 45% / 45% 55% 42% 58%;
 		background: conic-gradient(
 			from 210deg at 30% 40%,
@@ -124,8 +126,17 @@ import { SITE_TITLE, GIVE_URL } from '../consts';
 			opacity 0.25s ease,
 			transform 0.25s ease;
 	}
+	.give-pill::after {
+		inset: 0;
+		z-index: -1;
+		border-radius: inherit;
+		background: var(--ink);
+		transition: background 0.25s ease;
+	}
 	.give-pill:hover {
 		transform: translateY(-1px);
+	}
+	.give-pill:hover::after {
 		background: var(--ink-soft);
 	}
 	.give-pill:hover::before {

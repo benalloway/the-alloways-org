@@ -10,94 +10,68 @@ import { SITE_TITLE, SITE_DESCRIPTION, GIVE_URL } from '../consts';
 <html lang="en">
 	<head>
 		<BaseHead
-			title={`${SITE_TITLE} — Oh BOY, what joy!`}
+			title={`${SITE_TITLE} — Would you partner with us?`}
 			description={SITE_DESCRIPTION}
 			image="/og-cover.png"
 		/>
 	</head>
 	<body>
-		<a class="skip-link" href="#letter">Skip to our letter</a>
+		<a class="skip-link" href="#partner">Skip to content</a>
 		<Header />
 		<main>
-			<section class="cover" aria-labelledby="cover-heading">
-				<div class="cover-inner shell">
-					<div class="cover-art">
-						<figure class="head head--law">
-							<span class="head-media">
-								<PaintBlob
-									class="head-blob"
-									color="#2c4a70"
-									opacity={0.42}
-									variant={1}
-								/>
-								<img
-									src="/images/law.webp"
-									width="456"
-									height="720"
-									alt="Law"
-									fetchpriority="high"
-								/>
-							</span>
-						</figure>
+			<section class="partner" id="partner" aria-labelledby="partner-heading">
+				<PaintBlob
+					class="partner-blob partner-blob--1"
+					color="var(--accent-blue)"
+					opacity={0.34}
+					variant={1}
+				/>
+				<PaintBlob
+					class="partner-blob partner-blob--2"
+					color="var(--accent-ochre)"
+					opacity={0.36}
+					variant={2}
+				/>
+				<PaintBlob
+					class="partner-blob partner-blob--3"
+					color="var(--accent-mauve)"
+					opacity={0.3}
+					variant={3}
+				/>
+				<PaintBlob
+					class="partner-blob partner-blob--4"
+					color="var(--accent-teal)"
+					opacity={0.3}
+					variant={2}
+				/>
 
-						<figure class="head head--jasper">
-							<span class="head-media">
-								<PaintBlob
-									class="head-blob"
-									color="#c08a3e"
-									opacity={0.46}
-									variant={2}
-								/>
-								<img
-									src="/images/jasper.webp"
-									width="612"
-									height="720"
-									alt="Jasper"
-									fetchpriority="high"
-								/>
-							</span>
-						</figure>
+				<div class="shell partner-inner">
+					<p class="eyebrow">
+						<span class="eyebrow-dab" aria-hidden="true"></span>
+						Partner with us
+					</p>
+					<h1 id="partner-heading" class="partner-title">Would you partner with us?</h1>
+					<p class="partner-copy">
+						Our first semester&rsquo;s tuition and housing at MAPS Global School is
+						<strong>$6,700</strong>, due February 19. We&rsquo;ve set a <strong>$12,000</strong>
+						fundraising goal, and you&rsquo;re welcome to give any amount &mdash; including beyond
+						the $6,700 tuition portion. All additional funds will go toward daycare and school
+						supplies as we begin at the end of February.
+					</p>
 
-						<div class="cover-title">
-							<p class="cover-year">2026</p>
-							<h1 id="cover-heading">Oh BOY, what joy!</h1>
-							<p class="cover-script" aria-label="the Alloways">the Alloways</p>
-						</div>
-
-						<figure class="head head--august">
-							<span class="head-media">
-								<PaintBlob
-									class="head-blob"
-									color="#4c7a78"
-									opacity={0.42}
-									variant={3}
-								/>
-								<img
-									src="/images/august.webp"
-									width="536"
-									height="720"
-									alt="August"
-								/>
-							</span>
-						</figure>
-
-						<figure class="head head--ezra">
-							<span class="head-media">
-								<PaintBlob
-									class="head-blob"
-									color="#9a7480"
-									opacity={0.44}
-									variant={1}
-								/>
-								<img
-									src="/images/ezra.webp"
-									width="556"
-									height="720"
-									alt="Ezra"
-								/>
-							</span>
-						</figure>
+					<div class="partner-action">
+						<a
+							class="btn-give"
+							href={GIVE_URL}
+							target="_blank"
+							rel="noopener noreferrer"
+							aria-label="Give to the Alloways (opens in a new tab)"
+						>
+							Give to the Alloways
+							<span aria-hidden="true">↗</span>
+						</a>
 					</div>
+					<p class="give-note">Opens in a new tab &middot; Secure giving</p>
 
 					<a class="scroll-link" href="#letter">
 						Read our letter <span aria-hidden="true">↓</span>
@@ -108,13 +82,13 @@ import { SITE_TITLE, SITE_DESCRIPTION, GIVE_URL } from '../consts';
 			<section class="letter-section" id="letter" aria-labelledby="letter-heading">
 				<PaintBlob
 					class="letter-blob letter-blob--1"
-					color="#c08a3e"
+					color="var(--accent-ochre)"
 					opacity={0.14}
 					variant={2}
 				/>
 				<PaintBlob
 					class="letter-blob letter-blob--2"
-					color="#2c4a70"
+					color="var(--accent-blue)"
 					opacity={0.12}
 					variant={1}
 				/>
@@ -175,62 +149,6 @@ import { SITE_TITLE, SITE_DESCRIPTION, GIVE_URL } from '../consts';
 							</span>
 						</div>
 					</article>
-				</div>
-			</section>
-
-			<section class="give-section" id="give" aria-labelledby="give-heading">
-				<PaintBlob
-					class="give-blob give-blob--1"
-					color="#213f66"
-					opacity={0.7}
-					variant={1}
-				/>
-				<PaintBlob
-					class="give-blob give-blob--2"
-					color="#a56a2e"
-					opacity={0.58}
-					variant={2}
-				/>
-				<PaintBlob
-					class="give-blob give-blob--3"
-					color="#7a5863"
-					opacity={0.52}
-					variant={3}
-				/>
-				<PaintBlob
-					class="give-blob give-blob--4"
-					color="#356b69"
-					opacity={0.55}
-					variant={2}
-				/>
-
-				<div class="shell give-inner">
-					<p class="eyebrow">
-						<span class="eyebrow-dab" aria-hidden="true"></span>
-						Partner with us
-					</p>
-					<h2 id="give-heading" class="give-title">Would you partner with us?</h2>
-					<p class="give-copy">
-						Our first semester&rsquo;s tuition and housing at MAPS Global School is
-						<strong>$6,700</strong>, due February 19. We&rsquo;ve set a <strong>$12,000</strong>
-						fundraising goal, and you&rsquo;re welcome to give any amount &mdash; including beyond
-						the $6,700 tuition portion. All additional funds will go toward daycare and school
-						supplies as we begin at the end of February.
-					</p>
-
-					<div class="give-action">
-						<a
-							class="btn-give"
-							href={GIVE_URL}
-							target="_blank"
-							rel="noopener noreferrer"
-							aria-label="Give to the Alloways (opens in a new tab)"
-						>
-							Give to the Alloways
-							<span aria-hidden="true">↗</span>
-						</a>
-					</div>
-					<p class="give-note">Opens in a new tab &middot; Secure giving</p>
 				</div>
 			</section>
 		</main>

@@ -3,7 +3,7 @@
 
 export const SITE_TITLE = "The Alloways";
 export const SITE_DESCRIPTION =
-	"Merry Christmas and Happy New Year from the Alloway family. Read our 2026 letter and partner with us as we head to MAPS Global School.";
+	"Our 2026 Christmas letter and an invitation to partner with us as we head to MAPS Global School.";
 
 export const GIVE_URL =
 	"https://mapsglobal.alignlearning.app/student_binders/6b1617f8a745a600028873e9/contributions/new";
