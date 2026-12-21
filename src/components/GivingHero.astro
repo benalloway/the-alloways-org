@@ -1,5 +1,6 @@
 ---
 import GiveActions from './GiveActions.astro';
+import ProgressLink from './ProgressLink.astro';
 import { getSiteCopy } from '../lib/site-copy';
 import { fillTemplate } from '../lib/template';
 import { FUNDRAISING_GOAL, TUITION_AMOUNT } from '../consts';
@@ -24,11 +25,8 @@ const heroParagraph = fillTemplate(copy.hero.paragraph, {
 
 			<div class="partner-actions">
 				<GiveActions />
+				<ProgressLink label={copy.hero.scrollCue} />
 			</div>
-
-			<a class="scroll-link type-label" href="#progress">
-				{copy.hero.scrollCue} <span class="scroll-link-arrow" aria-hidden="true">↓</span>
-			</a>
 		</div>
 
 		<div class="partner-media">
@@ -88,59 +86,11 @@ const heroParagraph = fillTemplate(copy.hero.paragraph, {
 	}
 
 	.partner-actions {
-		margin-top: var(--space-6);
-	}
-
-	.scroll-link {
-		position: relative;
-		display: inline-flex;
+		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
-		gap: var(--space-2);
-		min-height: var(--touch-target);
-		margin-top: var(--space-5);
-		padding: 0 var(--space-1);
-		font-size: var(--text-eyebrow);
-		font-weight: var(--font-weight-regular);
-		letter-spacing: var(--tracking-eyebrow);
-		color: var(--color-text-soft);
-		text-decoration: none;
-		transition: color var(--duration-fast) var(--ease-standard);
-	}
-
-	.scroll-link::after {
-		content: "";
-		position: absolute;
-		left: var(--space-1);
-		right: var(--space-1);
-		bottom: var(--space-3);
-		height: 1px;
-		background: var(--color-border);
-		transition: background-color var(--duration-fast) var(--ease-standard);
-	}
-
-	.scroll-link:hover {
-		color: var(--color-text);
-	}
-
-	.scroll-link:hover::after {
-		background: var(--color-text);
-	}
-
-	.scroll-link-arrow {
-		display: inline-block;
-		font-size: var(--text-nav);
-		line-height: var(--leading-none);
-		animation: bob var(--duration-ambient) var(--ease-ambient) infinite;
-	}
-
-	@keyframes bob {
-		0%,
-		100% {
-			transform: translateY(0);
-		}
-		50% {
-			transform: translateY(var(--space-1));
-		}
+		gap: var(--gap-cta);
+		margin-top: var(--space-6);
 	}
 
 	.partner-media {

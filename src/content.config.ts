@@ -100,6 +100,7 @@ const site = defineCollection({
 					slideRoleDescription: text(),
 					olderLabel: text(),
 					newerLabel: text(),
+					progressCue: text(),
 					positionTemplate: text().refine(
 						(value) => hasPlaceholders(value, ["{current}", "{total}"]),
 						{
