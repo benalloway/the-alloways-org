@@ -1,0 +1,125 @@
+---
+---
+
+<section class="letter-section" id="letter" aria-labelledby="letter-heading">
+	<div class="shell">
+		<header class="letter-head">
+			<h2 id="letter-heading" class="sr-only">Our 2026 Christmas letter</h2>
+			<p class="eyebrow">A letter from the Alloways</p>
+		</header>
+
+		<article class="letter type-body">
+			<p>
+				Merry Christmas and Happy New Year from the Alloway family! As this year ends, our
+				hearts are filled with so much love and gratitude and joy and hope for this next year.
+				This year has had a lot of twists and turns, ups and downs, joys and sorrows. We added
+				a fourth boy to our crew this year, Ezra James Alloway, who the boys (and us) are all
+				obsessed with and give hundreds of kisses every day.
+			</p>
+
+			<p>
+				In September, Ben was laid off from CarMax, and we have been spending the last few
+				months asking the Lord what is next for our family. Through all this, the Lord in his
+				gracious mercy and in his loving kindness has chosen to end our year with a hopeful,
+				expectant, and focused vision for this next year. In the beginning of December, we
+				were accepted into the MAPS Global School here in Richmond, Virginia. At MGS, we will
+				be trained as leaders in prayer and worship and missions unto serving the body of
+				Christ here in Richmond and beyond.
+			</p>
+
+			<p>
+				To offset school costs and daycare costs before we begin at the end of February,
+				we&rsquo;ve set a $12,000 goal. We ask you to consider partnering with us and sowing
+				into what he&rsquo;s doing in our family and calling us to.
+			</p>
+
+			<div class="signoff">
+				<span class="signoff-love">With love,</span>
+				<span class="signoff-names">
+					Ben, Emily<br />
+					Law (5.5) &middot; Jasper (4) &middot; August (2)<br />
+					Ezra born (10/31)
+				</span>
+			</div>
+		</article>
+	</div>
+</section>
+
+<style>
+	.letter-section {
+		position: relative;
+		z-index: 1;
+		padding: var(--section-gap) 0 0;
+	}
+
+	.letter-section > .shell {
+		position: relative;
+		z-index: 1;
+	}
+
+	.letter-head {
+		max-width: 700px;
+		margin: 0 auto clamp(var(--space-6), 4.5vw, var(--space-9));
+		text-align: left;
+	}
+
+	.letter {
+		position: relative;
+		max-width: 700px;
+		margin-inline: auto;
+	}
+
+	.letter p {
+		margin-bottom: 1.45em;
+	}
+
+	.letter p:first-of-type::first-letter {
+		float: left;
+		padding: 0.1em 0.12em 0 0;
+		font-family: var(--font-serif);
+		font-size: var(--text-dropcap);
+		font-weight: var(--font-weight-medium);
+		line-height: var(--leading-dropcap);
+		color: var(--color-text);
+	}
+
+	.signoff {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		gap: var(--space-1);
+		margin-top: clamp(var(--space-6), 4vw, var(--space-8));
+		text-align: right;
+	}
+
+	.signoff-love {
+		font-family: var(--font-serif);
+		font-size: var(--text-signoff-love);
+		font-style: italic;
+		line-height: 1.4;
+		color: var(--color-text);
+	}
+
+	.signoff-names {
+		font-family: var(--font-serif);
+		font-size: var(--text-signoff-names);
+		line-height: 1.75;
+		color: var(--color-text-soft);
+	}
+
+	@media (max-width: 760px) {
+		.letter {
+			font-size: var(--text-body-mobile);
+			line-height: var(--leading-body-mobile);
+		}
+
+		.letter-head {
+			margin-bottom: var(--space-6);
+		}
+
+		.signoff {
+			align-items: flex-start;
+			text-align: left;
+		}
+	}
+</style>

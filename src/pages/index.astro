@@ -3,28 +3,10 @@ import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import PaintBlob from '../components/PaintBlob.astro';
-import {
-	SITE_TITLE,
-	SITE_DESCRIPTION,
-	GIVE_URL,
-	GIVE_MONTHLY_URL,
-	FUNDRAISING_GOAL,
-	AMOUNT_RAISED,
-	TUITION_AMOUNT,
-} from '../consts';
-
-const usd = new Intl.NumberFormat('en-US', {
-	style: 'currency',
-	currency: 'USD',
-	maximumFractionDigits: 0,
-});
-const raised = Math.max(0, AMOUNT_RAISED);
-const goal = Math.max(1, FUNDRAISING_GOAL);
-const progressValue = Math.min(raised, goal);
-const percent = Math.min(100, Math.round((raised / goal) * 100));
-const remaining = Math.max(0, goal - raised);
-const milestonePercent = Math.min(100, (TUITION_AMOUNT / goal) * 100);
-const hasMonthly = GIVE_MONTHLY_URL.trim().length > 0;
+import GivingHero from '../components/GivingHero.astro';
+import SupportProgress from '../components/SupportProgress.astro';
+import Letter from '../components/Letter.astro';
+import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
 ---
 
 <!doctype html>
@@ -43,188 +25,33 @@ const hasMonthly = GIVE_MONTHLY_URL.trim().length > 0;
 			<div class="page-paint" aria-hidden="true">
 				<PaintBlob
 					class="bg-blob bg-blob--1"
-					color="var(--accent-blue)"
+					color="var(--color-brand-blue)"
 					opacity={0.36}
 					variant={1}
 				/>
 				<PaintBlob
 					class="bg-blob bg-blob--2"
-					color="var(--accent-ochre)"
+					color="var(--color-brand-ochre)"
 					opacity={0.38}
 					variant={2}
 				/>
 				<PaintBlob
 					class="bg-blob bg-blob--3"
-					color="var(--accent-mauve)"
+					color="var(--color-brand-mauve)"
 					opacity={0.28}
 					variant={3}
 				/>
 				<PaintBlob
 					class="bg-blob bg-blob--4"
-					color="var(--accent-teal)"
+					color="var(--color-brand-teal)"
 					opacity={0.26}
 					variant={2}
 				/>
 			</div>
 
-			<section class="partner" id="partner" aria-labelledby="partner-heading">
-				<div class="shell partner-grid">
-					<div class="partner-copy-col">
-						<h1 id="partner-heading" class="partner-title">Will you partner with us?</h1>
-						<p class="partner-copy">
-							At the end of February, we begin at MAPS Global School. First-semester tuition is
-							<strong>$6,700</strong>, due February 19; our <strong>$12,000</strong> goal covers that
-							plus daycare and school supplies. Choose a one-time or monthly gift of any
-							amount&mdash;everything beyond $6,700 goes directly to daycare and school supplies.
-						</p>
-
-						<div class="partner-actions">
-							<a
-								class="btn-give"
-								href={GIVE_URL}
-								target="_blank"
-								rel="noopener noreferrer"
-								aria-label="Give once to the Alloways (opens in a new tab)"
-							>
-								Give once
-							</a>
-							{
-								hasMonthly ? (
-									<a
-										class="btn-give btn-give--secondary"
-										href={GIVE_MONTHLY_URL}
-										target="_blank"
-										rel="noopener noreferrer"
-										aria-label="Give monthly to the Alloways (opens in a new tab)"
-									>
-										Give monthly
-									</a>
-								) : (
-									<button
-										type="button"
-										class="btn-give btn-give--secondary"
-										disabled
-										title="Monthly giving link coming soon"
-									>
-										Give monthly
-									</button>
-								)
-							}
-						</div>
-
-						<a class="scroll-link" href="#progress">
-							See our progress <span aria-hidden="true">↓</span>
-						</a>
-					</div>
-
-					<div class="partner-media">
-						<figure class="partner-photo">
-							<img
-								src="/images/family-720.webp"
-								srcset="/images/family-720.webp 720w, /images/family-1200.webp 1200w"
-								sizes="(max-width: 900px) min(calc(100vw - 2.5rem), 342px), 370px"
-								width="1200"
-								height="1600"
-								alt="The Alloway family standing together outdoors: Ben, Emily, Law, Jasper, August, and baby Ezra."
-								fetchpriority="high"
-								decoding="async"
-							/>
-							<figcaption>The Alloways &middot; Richmond, Virginia</figcaption>
-						</figure>
-					</div>
-				</div>
-			</section>
-
-			<section class="progress" id="progress" aria-labelledby="progress-heading">
-				<div class="shell progress-inner">
-					<div class="progress-head">
-						<div>
-							<p class="eyebrow">Partnership progress</p>
-							<h2 id="progress-heading" class="progress-title">School Support Goal</h2>
-						</div>
-						<p class="progress-sub">
-							Our first step toward full-time, long-term ministry&mdash;and the monthly
-							support that makes it possible.
-						</p>
-					</div>
-
-					<div class="progress-topline">
-						<p class="progress-raised">
-							<strong>{usd.format(raised)}</strong> raised of {usd.format(goal)}
-						</p>
-						<p class="progress-funded">{percent}% funded</p>
-					</div>
-
-					<div
-						class="progress-track"
-						role="progressbar"
-						aria-label="Partnership progress toward our school support goal"
-						aria-valuemin="0"
-						aria-valuemax={goal}
-						aria-valuenow={progressValue}
-						aria-valuetext={`${usd.format(raised)} raised of ${usd.format(goal)}`}
-					>
-						<span class="progress-fill" style={`width: ${percent}%`}></span>
-						<span
-							class="progress-marker"
-							style={`left: ${milestonePercent}%`}
-							aria-hidden="true"
-						></span>
-					</div>
-
-					<div class="progress-meta">
-						<span class="progress-milestone">
-							<span class="progress-marker-key" aria-hidden="true"></span>
-							Tuition
-						</span>
-						<span class="progress-remaining">{usd.format(remaining)} to go</span>
-					</div>
-				</div>
-			</section>
-
-			<section class="letter-section" id="letter" aria-labelledby="letter-heading">
-				<div class="shell">
-					<header class="letter-head">
-						<h2 id="letter-heading" class="sr-only">Our 2026 Christmas letter</h2>
-						<p class="eyebrow">A letter from the Alloways</p>
-					</header>
-
-					<article class="letter">
-						<p>
-							Merry Christmas and Happy New Year from the Alloway family! As this year ends, our
-							hearts are filled with so much love and gratitude and joy and hope for this next year.
-							This year has had a lot of twists and turns, ups and downs, joys and sorrows. We added
-							a fourth boy to our crew this year, Ezra James Alloway, who the boys (and us) are all
-							obsessed with and give hundreds of kisses every day.
-						</p>
-
-						<p>
-							In September, Ben was laid off from CarMax, and we have been spending the last few
-							months asking the Lord what is next for our family. Through all this, the Lord in his
-							gracious mercy and in his loving kindness has chosen to end our year with a hopeful,
-							expectant, and focused vision for this next year. In the beginning of December, we
-							were accepted into the MAPS Global School here in Richmond, Virginia. At MGS, we will
-							be trained as leaders in prayer and worship and missions unto serving the body of
-							Christ here in Richmond and beyond.
-						</p>
-
-						<p>
-							To offset school costs and daycare costs before we begin at the end of February,
-							we&rsquo;ve set a $12,000 goal. We ask you to consider partnering with us and sowing
-							into what he&rsquo;s doing in our family and calling us to.
-						</p>
-
-						<div class="signoff">
-							<span class="signoff-love">With love,</span>
-							<span class="signoff-names">
-								Ben, Emily<br />
-								Law (5.5) &middot; Jasper (4) &middot; August (2)<br />
-								Ezra born (10/31)
-							</span>
-						</div>
-					</article>
-				</div>
-			</section>
+			<GivingHero />
+			<SupportProgress />
+			<Letter />
 		</main>
 		<Footer />
 	</body>

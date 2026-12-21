@@ -1,0 +1,211 @@
+---
+import { FUNDRAISING_GOAL, AMOUNT_RAISED, TUITION_AMOUNT } from '../consts';
+
+const usd = new Intl.NumberFormat('en-US', {
+	style: 'currency',
+	currency: 'USD',
+	maximumFractionDigits: 0,
+});
+const raised = Math.max(0, AMOUNT_RAISED);
+const goal = Math.max(1, FUNDRAISING_GOAL);
+const progressValue = Math.min(raised, goal);
+const percent = Math.min(100, Math.round((raised / goal) * 100));
+const remaining = Math.max(0, goal - raised);
+const milestonePercent = Math.min(100, (TUITION_AMOUNT / goal) * 100);
+---
+
+<section class="progress" id="progress" aria-labelledby="progress-heading">
+	<div class="shell progress-inner">
+		<div class="progress-head">
+			<div>
+				<p class="eyebrow">Partnership progress</p>
+				<h2 id="progress-heading" class="progress-title type-title">School Support Goal</h2>
+			</div>
+			<p class="progress-sub type-subtitle">
+				Our first step toward full-time, long-term ministry&mdash;and the monthly
+				support that makes it possible.
+			</p>
+		</div>
+
+		<div class="progress-topline">
+			<p class="progress-raised">
+				<strong>{usd.format(raised)}</strong> raised of {usd.format(goal)}
+			</p>
+			<p class="progress-funded">{percent}% funded</p>
+		</div>
+
+		<div
+			class="progress-track"
+			role="progressbar"
+			aria-label="Partnership progress toward our school support goal"
+			aria-valuemin="0"
+			aria-valuemax={goal}
+			aria-valuenow={progressValue}
+			aria-valuetext={`${usd.format(raised)} raised of ${usd.format(goal)}`}
+		>
+			<span class="progress-fill" style={`width: ${percent}%`}></span>
+			<span
+				class="progress-marker"
+				style={`left: ${milestonePercent}%`}
+				aria-hidden="true"
+			></span>
+		</div>
+
+		<div class="progress-meta">
+			<span class="progress-milestone">
+				<span class="progress-marker-key" aria-hidden="true"></span>
+				Tuition
+			</span>
+			<span class="progress-remaining">{usd.format(remaining)} to go</span>
+		</div>
+	</div>
+</section>
+
+<style>
+	.progress {
+		position: relative;
+		z-index: 1;
+		padding: var(--section-gap) 0 0;
+	}
+
+	.progress > .shell {
+		position: relative;
+		z-index: 2;
+	}
+
+	.progress-inner {
+		max-width: 880px;
+	}
+
+	.progress-head {
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: var(--space-3) var(--space-6);
+		flex-wrap: wrap;
+		margin-bottom: clamp(var(--space-5), 3vw, var(--space-6));
+	}
+
+	.progress-title {
+		margin: var(--space-3) 0 0;
+	}
+
+	.progress-sub {
+		max-width: 27ch;
+		text-align: right;
+	}
+
+	.progress-topline {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: var(--space-2) var(--space-4);
+		flex-wrap: wrap;
+	}
+
+	.progress-raised {
+		font-family: var(--font-serif);
+		font-size: var(--text-stat-label);
+		color: var(--color-text-soft);
+	}
+
+	.progress-raised strong {
+		margin-right: 0.12em;
+		font-size: var(--text-stat);
+		font-weight: var(--font-weight-medium);
+		line-height: 0.9;
+		letter-spacing: -0.02em;
+		color: var(--color-text);
+	}
+
+	.progress-funded {
+		font-family: var(--font-sans);
+		font-size: var(--text-eyebrow);
+		font-weight: var(--font-weight-medium);
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
+		color: var(--color-text);
+	}
+
+	.progress-track {
+		position: relative;
+		height: var(--space-3);
+		margin: var(--space-5) 0 var(--space-4);
+		border-radius: var(--radius-full);
+		background: var(--color-track);
+	}
+
+	.progress-fill {
+		display: block;
+		height: 100%;
+		border-radius: inherit;
+		background: linear-gradient(
+			90deg,
+			var(--color-brand-blue),
+			var(--color-brand-teal) 35%,
+			var(--color-brand-ochre) 70%,
+			var(--color-brand-mauve)
+		);
+		transition: width var(--duration-slow) var(--ease-standard);
+	}
+
+	.progress-marker {
+		position: absolute;
+		top: -5px;
+		bottom: -5px;
+		width: 2px;
+		border-radius: 2px;
+		background: var(--color-text);
+		opacity: 0.45;
+		transform: translateX(-1px);
+	}
+
+	.progress-meta {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-2) var(--space-5);
+		flex-wrap: wrap;
+		font-family: var(--font-sans);
+		font-size: var(--text-meta);
+		font-weight: var(--font-weight-medium);
+		line-height: var(--leading-body-sm);
+		letter-spacing: var(--tracking-action);
+		text-transform: uppercase;
+		color: var(--color-text-muted);
+	}
+
+	.progress-milestone {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+	}
+
+	.progress-marker-key {
+		display: inline-block;
+		width: 2px;
+		height: var(--space-3);
+		border-radius: 2px;
+		background: var(--color-text);
+		opacity: 0.45;
+		flex: none;
+	}
+
+	@media (max-width: 900px) {
+		.progress-sub {
+			max-width: 40ch;
+			text-align: left;
+		}
+	}
+
+	@media (max-width: 480px) {
+		.progress-topline {
+			flex-direction: column;
+			gap: var(--space-1);
+		}
+
+		.progress-title {
+			font-size: var(--text-title-compact);
+		}
+	}
+</style>
