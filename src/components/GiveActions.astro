@@ -10,7 +10,6 @@ interface Props {
 }
 
 const { variant = 'primary' } = Astro.props;
-const monthlyVariant: ButtonVariant = variant === 'tertiary' ? 'primary' : 'tertiary';
 const copy = await getSiteCopy();
 const hasMonthly = GIVE_MONTHLY_URL.trim().length > 0;
 ---
@@ -24,7 +23,7 @@ const hasMonthly = GIVE_MONTHLY_URL.trim().length > 0;
 			<Button
 				href={GIVE_MONTHLY_URL}
 				external
-				variant={monthlyVariant}
+				variant="tertiary"
 				ariaLabel={copy.actions.giveMonthlyAria}
 			>
 				{copy.actions.giveMonthly}
