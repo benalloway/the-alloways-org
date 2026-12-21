@@ -4,9 +4,6 @@ import {
 	FUNDRAISING_GOAL,
 	AMOUNT_RAISED,
 	TUITION_AMOUNT,
-	MONTHLY_SUPPORT_GOAL,
-	MONTHLY_SUPPORT_RAISED,
-	MONTHLY_MILESTONE_AMOUNT,
 } from '../consts';
 
 const usd = new Intl.NumberFormat('en-US', {
@@ -15,10 +12,9 @@ const usd = new Intl.NumberFormat('en-US', {
 	maximumFractionDigits: 0,
 });
 
-const oneTimeGoal = Math.max(1, FUNDRAISING_GOAL);
-const monthlyGoal = Math.max(1, MONTHLY_SUPPORT_GOAL);
+const goalAmount = Math.max(1, FUNDRAISING_GOAL);
 
-const askSubline = `Two goals: ${usd.format(oneTimeGoal)} for one-time school costs and ${usd.format(monthlyGoal)}/month for full-time vocational ministry. Will you give toward one or both?`;
+const askSubline = `Our ${usd.format(goalAmount)} goal covers first-semester tuition and daycare costs before we begin at the end of February. Will you give toward it?`;
 
 interface GoalConfig {
 	label: string;
@@ -27,7 +23,6 @@ interface GoalConfig {
 	goal: number;
 	milestone: number;
 	milestoneLabel?: string;
-	monthly?: boolean;
 }
 
 function buildGoal({
@@ -37,7 +32,6 @@ function buildGoal({
 	goal,
 	milestone,
 	milestoneLabel = '',
-	monthly = false,
 }: GoalConfig) {
 	const safeGoal = Math.max(1, goal);
 	const safeRaised = Math.max(0, raised);
@@ -45,8 +39,6 @@ function buildGoal({
 	const percent = Math.min(100, Math.round((safeRaised / safeGoal) * 100));
 	const remaining = Math.max(0, safeGoal - safeRaised);
 	const milestonePercent = Math.min(100, (milestone / safeGoal) * 100);
-	const suffix = monthly ? '/month' : '';
-	const per = monthly ? ' per month' : '';
 
 	return {
 		label,
@@ -55,32 +47,22 @@ function buildGoal({
 		value,
 		percent,
 		milestonePercent,
-		milestoneLabel: monthly ? `${usd.format(milestone)}/month` : milestoneLabel,
+		milestoneLabel,
 		raisedAmount: usd.format(safeRaised),
-		goalAmount: `${usd.format(safeGoal)}${suffix}`,
-		remainingLabel: `${usd.format(remaining)}${suffix} to go`,
-		ariaValueText: `${usd.format(safeRaised)}${per} raised of ${usd.format(safeGoal)}${per}`,
+		goalAmount: usd.format(safeGoal),
+		remainingLabel: `${usd.format(remaining)} to go`,
+		ariaValueText: `${usd.format(safeRaised)} raised of ${usd.format(safeGoal)}`,
 	};
 }
 
-const goals = [
-	buildGoal({
-		label: 'One-time school costs',
-		ariaLabel: 'Progress toward one-time school costs',
-		raised: AMOUNT_RAISED,
-		goal: oneTimeGoal,
-		milestone: TUITION_AMOUNT,
-		milestoneLabel: 'Tuition',
-	}),
-	buildGoal({
-		label: 'Monthly support',
-		ariaLabel: 'Progress toward monthly support',
-		raised: MONTHLY_SUPPORT_RAISED,
-		goal: monthlyGoal,
-		milestone: MONTHLY_MILESTONE_AMOUNT,
-		monthly: true,
-	}),
-];
+const goal = buildGoal({
+	label: 'Tuition and daycare',
+	ariaLabel: 'Progress toward tuition and daycare costs',
+	raised: AMOUNT_RAISED,
+	goal: goalAmount,
+	milestone: TUITION_AMOUNT,
+	milestoneLabel: 'Tuition',
+});
 ---
 
 <section class="progress" id="progress" aria-labelledby="progress-heading">
@@ -91,43 +73,39 @@ const goals = [
 			<p class="progress-sub type-subtitle">{askSubline}</p>
 		</div>
 
-		{
-			goals.map((goal) => (
-				<div class="goal">
-					<div class="goal-head">
-						<h3 class="goal-label type-label">{goal.label}</h3>
-						<p class="goal-funded type-label">{goal.percent}% funded</p>
-					</div>
-					<p class="goal-raised">
-						<strong>{goal.raisedAmount}</strong> raised of
-						<span class="goal-amount">{goal.goalAmount}</span>
-					</p>
-					<div
-						class="goal-track"
-						role="progressbar"
-						aria-label={goal.ariaLabel}
-						aria-valuemin="0"
-						aria-valuemax={goal.goal}
-						aria-valuenow={goal.value}
-						aria-valuetext={goal.ariaValueText}
-					>
-						<span class="goal-fill" style={`width: ${goal.percent}%`} />
-						<span
-							class="goal-marker"
-							style={`left: ${goal.milestonePercent}%`}
-							aria-hidden="true"
-						/>
-					</div>
-					<div class="goal-meta type-label">
-						<span class="goal-milestone">
-							<span class="goal-marker-key" aria-hidden="true" />
-							<span class="goal-amount">{goal.milestoneLabel}</span>
-						</span>
-						<span class="goal-remaining">{goal.remainingLabel}</span>
-					</div>
-				</div>
-			))
-		}
+		<div class="goal">
+			<div class="goal-head">
+				<h3 class="goal-label type-label">{goal.label}</h3>
+				<p class="goal-funded type-label">{goal.percent}% funded</p>
+			</div>
+			<p class="goal-raised">
+				<strong>{goal.raisedAmount}</strong> raised of
+				<span class="goal-amount">{goal.goalAmount}</span>
+			</p>
+			<div
+				class="goal-track"
+				role="progressbar"
+				aria-label={goal.ariaLabel}
+				aria-valuemin="0"
+				aria-valuemax={goal.goal}
+				aria-valuenow={goal.value}
+				aria-valuetext={goal.ariaValueText}
+			>
+				<span class="goal-fill" style={`width: ${goal.percent}%`} />
+				<span
+					class="goal-marker"
+					style={`left: ${goal.milestonePercent}%`}
+					aria-hidden="true"
+				/>
+			</div>
+			<div class="goal-meta type-label">
+				<span class="goal-milestone">
+					<span class="goal-marker-key" aria-hidden="true" />
+					<span class="goal-amount">{goal.milestoneLabel}</span>
+				</span>
+				<span class="goal-remaining">{goal.remainingLabel}</span>
+			</div>
+		</div>
 
 		<div class="progress-actions">
 			<GiveActions />
@@ -167,10 +145,6 @@ const goals = [
 
 	.progress-actions {
 		margin-top: clamp(var(--space-7), 4.5vw, var(--space-9));
-	}
-
-	.goal + .goal {
-		margin-top: clamp(var(--space-7), 4.5vw, var(--space-10));
 	}
 
 	.goal-head {
