@@ -191,7 +191,7 @@ figure {
 
 .bg-blob--1 {
 	width: clamp(260px, 36vw, 540px);
-	top: -90px;
+	top: 65px;
 	left: -10vw;
 	transform: rotate(16deg);
 }
@@ -205,15 +205,15 @@ figure {
 
 .bg-blob--3 {
 	width: clamp(220px, 27vw, 400px);
-	top: 41%;
-	right: -11vw;
+	top: 30%;
+	right: -20vw;
 	transform: rotate(22deg);
 }
 
 .bg-blob--4 {
 	width: clamp(200px, 24vw, 350px);
-	top: 57%;
-	left: -9vw;
+	top: 27%;
+	left: -14vw;
 	transform: rotate(-16deg);
 }
 
@@ -745,7 +745,7 @@ figure {
 	.bg-blob--1 {
 		width: clamp(210px, 58vw, 340px);
 		left: -26vw;
-		top: -70px;
+		top: 45px;
 	}
 	.bg-blob--2 {
 		width: clamp(200px, 54vw, 320px);
@@ -759,8 +759,8 @@ figure {
 	}
 	.bg-blob--4 {
 		width: clamp(160px, 42vw, 240px);
-		left: -22vw;
-		top: 55%;
+		left: -26vw;
+		top: 42%;
 	}
 	.progress-sub {
 		max-width: 40ch;
