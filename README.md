@@ -6,7 +6,7 @@ Built with [Astro](https://astro.build) and deployed to Cloudflare Workers (stat
 
 1. **Sticky header** — wordmark plus plain-text Home, MAPS (`https://mapsglobal.org`, opens in a new tab), and Give links; Give carries a 2px ochre underline.
 2. **Opening giving section** — “Will you partner with us?” with the family photo from our Canva card, a concise ask (February start at MAPS Global School; $6,700 first-semester tuition + housing due February 19; $12,000 goal covering that plus daycare and school supplies; one-time or monthly gift of any amount), and two buttons: **Give once** (ochre fill with ink text → MAPS Global giving portal) and **Give monthly** (outlined; waiting on its link, disabled until set).
-3. **Partnership progress** — goal bar and stats (`$0 raised of $12,000`, `0% funded`, `$12,000 to go`, plus a milestone marker for the $6,700 tuition + housing portion).
+3. **Partnership progress** — goal bar and stats (`$0 raised of $12,000`, `0% funded`, `$12,000 to go`, plus a milestone marker labeled “Tuition” at the $6,700 portion).
 4. **The letter** from the Alloways.
 5. **Footer** — four colored dots, Pinyon Script “the Alloways”, italic note, tracked copyright.
 
