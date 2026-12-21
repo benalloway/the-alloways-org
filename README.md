@@ -37,16 +37,24 @@ The four boys’ portraits live on our printed Christmas card, not on the site.
 
 `src/styles/global.css` imports `tokens.css` and holds `@font-face`, base/reset, global typography role classes (`.type-display`, `.type-title`, `.type-subtitle`, `.type-lead`, `.type-body`, `.eyebrow` / `.type-eyebrow`, `.type-label`), layout utilities, skip-link/focus styles, and page-level paint-blob rules. Section/component styles are component-scoped.
 
-**Rules:** add new palette, typography, and layout-spacing values only to `tokens.css`; never hard-code colours, font sizes, or layout spacing in components. Compose the global typography roles with layout classes, override only component-specific details via tokens, and reuse `Button` / `GiveActions` for CTAs. Tiny graphic geometry (marker hairlines, shadows, dots) stays local.
+**Rules:** add new palette, typography, and layout-spacing values only to `tokens.css`; never hard-code colours, font sizes, or layout spacing in components. Compose the global typography roles with layout classes, override only component-specific details via tokens, and reuse `Button` / `GiveActions` for CTAs. Tiny graphic geometry (marker hairlines, shadows, dots) stays local. `npm run lint:tokens` mechanically enforces the colour/type/spacing/motion rules (and unknown `var(--token)` references) and runs inside both `npm run build` and `npm run check`.
+
+## Iteration & hygiene
+
+- **Per idea (fast lane):** implement, run `npm run check` (includes `lint:tokens`), sanity-check affected viewports and copy, and push. No full multi-agent review per tweak.
+- **Milestone / checkpoint:** at natural boundaries, end of a session, or on request, run one independent Standards + Spec review over the cumulative diff since the last checkpoint; fix real findings, re-verify, and push.
+- **Weekly hygiene:** a low-frequency automation audits token drift, docs/code consistency, and live health; it reports or makes only small safe cleanups, never redesigns. If drift or a guardrail failure appears, call it out rather than silently accepting it.
+- `npm run lint:tokens` — design-token guardrail (raw colours/type/spacing/motion/unknown vars); exits non-zero on violations.
 
 ## Develop
 
 ```sh
 npm ci
-npm run dev        # http://localhost:4321
-npm run build      # static build + Cloudflare worker in dist/
-npm run preview    # build + wrangler dev
-npm run check      # build + tsc + wrangler dry-run
+npm run dev          # http://localhost:4321
+npm run lint:tokens  # token guardrail (also runs in build/check)
+npm run build        # lint + static build + Cloudflare worker in dist/
+npm run preview      # build + wrangler dev
+npm run check        # lint + build + tsc + wrangler dry-run
 ```
 
 ## Deploy
@@ -60,6 +68,7 @@ npm run deploy
 ## Structure
 
 - `src/pages/index.astro` — page composition only: BaseHead, Header, `.page-paint` blob layers, GivingHero, SupportProgress, Letter, Footer
+- `scripts/lint-tokens.mjs` — token guardrail run by `lint:tokens`, `build`, and `check`
 - `src/styles/tokens.css` — design token source of truth: palette primitives, semantic colour roles, typography, spacing/layout, shape/motion
 - `src/styles/global.css` — imports tokens; `@font-face`, base/reset, typography role classes, layout utilities, skip-link/focus, paint-blob layout
 - `src/components/BaseHead.astro` — metadata and theme-color derived from `--palette-paper`

@@ -10,10 +10,11 @@
 	"scripts": {
 		"astro": "astro",
 		"dev": "astro dev",
-		"build": "astro build",
-		"preview": "astro build && wrangler dev",
-		"check": "astro build && tsc && wrangler deploy --dry-run",
-		"deploy": "astro build && wrangler deploy",
+		"lint:tokens": "node scripts/lint-tokens.mjs",
+		"build": "npm run lint:tokens && astro build",
+		"preview": "npm run build && wrangler dev",
+		"check": "npm run lint:tokens && astro build && tsc && wrangler deploy --dry-run",
+		"deploy": "npm run build && wrangler deploy",
 		"cf-typegen": "wrangler types"
 	},
 	"dependencies": {
