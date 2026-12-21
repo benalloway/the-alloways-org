@@ -1,5 +1,4 @@
 ---
-import HeaderLink from './HeaderLink.astro';
 import { SITE_TITLE, GIVE_URL, MAPS_URL } from '../consts';
 ---
 
@@ -10,7 +9,7 @@ import { SITE_TITLE, GIVE_URL, MAPS_URL } from '../consts';
 			<span class="wordmark-name">The Alloways</span>
 		</a>
 		<nav class="site-nav" aria-label="Primary">
-			<HeaderLink href="/">Home</HeaderLink>
+			<a class="nav-link" href="/">Home</a>
 			<a
 				class="nav-link"
 				href={MAPS_URL}
@@ -18,17 +17,16 @@ import { SITE_TITLE, GIVE_URL, MAPS_URL } from '../consts';
 				rel="noopener noreferrer"
 				aria-label="MAPS Global (opens in a new tab)"
 			>
-				MAPS<span class="ext-arrow" aria-hidden="true">↗</span>
+				MAPS
 			</a>
 			<a
-				class="give-pill"
+				class="nav-link nav-link--give"
 				href={GIVE_URL}
 				target="_blank"
 				rel="noopener noreferrer"
 				aria-label="Give to the Alloways (opens in a new tab)"
 			>
 				Give
-				<span aria-hidden="true">↗</span>
 			</a>
 		</nav>
 	</div>
@@ -47,7 +45,7 @@ import { SITE_TITLE, GIVE_URL, MAPS_URL } from '../consts';
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 1rem;
+		gap: 0.75rem;
 		min-height: 4.5rem;
 	}
 	.wordmark {
@@ -56,6 +54,7 @@ import { SITE_TITLE, GIVE_URL, MAPS_URL } from '../consts';
 		gap: 0.65rem;
 		color: var(--ink);
 		text-decoration: none;
+		flex: none;
 	}
 	.wordmark-year {
 		font-family: var(--font-serif);
@@ -72,101 +71,36 @@ import { SITE_TITLE, GIVE_URL, MAPS_URL } from '../consts';
 	.site-nav {
 		display: flex;
 		align-items: center;
-		gap: clamp(0.9rem, 2.5vw, 1.9rem);
+		gap: clamp(0.9rem, 2.4vw, 1.8rem);
 	}
-	.site-nav :global(.nav-link) {
+	.nav-link {
 		display: inline-flex;
 		align-items: center;
+		padding: 0.4rem 0 0.25rem;
 		font-family: var(--font-sans);
-		font-size: 0.74rem;
-		font-weight: 500;
-		letter-spacing: 0.2em;
+		font-size: 0.88rem;
+		font-weight: 400;
+		line-height: 1;
+		letter-spacing: 0.16em;
 		text-transform: uppercase;
 		color: var(--ink-soft);
-		padding: 0.4rem 0;
-		border-bottom: 1px solid transparent;
+		text-decoration: none;
+		border-bottom: 2px solid transparent;
+		white-space: nowrap;
 		transition:
 			color 0.2s ease,
 			border-color 0.2s ease;
-		white-space: nowrap;
 	}
-	.site-nav :global(.nav-link:hover) {
-		color: var(--ink);
-		border-bottom-color: var(--ink);
-	}
-	.site-nav :global(.nav-link.active) {
+	.nav-link:hover {
 		color: var(--ink);
 	}
-	.ext-arrow {
-		margin-left: 0.25rem;
-		font-size: 0.82em;
-		line-height: 1;
-		transform: translateY(-0.04em);
+	.nav-link--give {
+		color: var(--ink);
+		border-bottom-color: var(--accent-ochre);
 	}
-	.give-pill {
-		position: relative;
-		isolation: isolate;
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4rem;
-		padding: 0.68rem 1.15rem 0.66rem;
-		background: transparent;
-		color: var(--paper);
-		font-family: var(--font-sans);
-		font-size: 0.72rem;
-		font-weight: 500;
-		letter-spacing: 0.18em;
-		text-transform: uppercase;
-		text-decoration: none;
-		border-radius: 999px;
-		transition: transform 0.25s ease;
-	}
-	.give-pill::before,
-	.give-pill::after {
-		content: "";
-		position: absolute;
-		pointer-events: none;
-	}
-	.give-pill::before {
-		inset: -4px -7px -6px -6px;
-		z-index: -2;
-		border-radius: 58% 42% 55% 45% / 45% 55% 42% 58%;
-		background: conic-gradient(
-			from 210deg at 30% 40%,
-			var(--accent-blue),
-			var(--accent-teal),
-			var(--accent-ochre),
-			var(--accent-mauve),
-			var(--accent-blue)
-		);
-		filter: blur(6px) saturate(1.05);
-		opacity: 0.76;
-		transform: rotate(-2deg) scale(0.97);
-		transition:
-			opacity 0.25s ease,
-			transform 0.25s ease;
-	}
-	.give-pill::after {
-		inset: 0;
-		z-index: -1;
-		border-radius: inherit;
-		background: var(--ink);
-		transition: background 0.25s ease;
-	}
-	.give-pill:hover {
-		transform: translateY(-1px);
-	}
-	.give-pill:hover::after {
-		background: var(--ink-soft);
-	}
-	.give-pill:hover::before {
-		opacity: 0.95;
-		transform: rotate(0deg) scale(1.04);
-	}
-	.give-pill span {
-		font-size: 0.82em;
-		line-height: 1;
-		transform: translateY(-0.04em);
+	.nav-link--give:hover {
+		color: var(--ink);
+		border-bottom-color: var(--accent-ochre);
 	}
 	@media (max-width: 560px) {
 		.wordmark-year {
@@ -176,19 +110,13 @@ import { SITE_TITLE, GIVE_URL, MAPS_URL } from '../consts';
 			font-size: 1.12rem;
 		}
 		.header-inner {
-			gap: 0.5rem;
 			min-height: 4rem;
 		}
 		.site-nav {
-			gap: 0.7rem;
+			gap: 0.75rem;
 		}
-		.site-nav :global(.nav-link) {
-			font-size: 0.66rem;
-			letter-spacing: 0.14em;
-		}
-		.give-pill {
-			padding: 0.58rem 0.85rem 0.56rem;
-			font-size: 0.66rem;
+		.nav-link {
+			font-size: 0.82rem;
 			letter-spacing: 0.14em;
 		}
 	}
@@ -197,7 +125,11 @@ import { SITE_TITLE, GIVE_URL, MAPS_URL } from '../consts';
 			font-size: 1rem;
 		}
 		.site-nav {
-			gap: 0.55rem;
+			gap: 0.5rem;
+		}
+		.nav-link {
+			font-size: 0.76rem;
+			letter-spacing: 0.1em;
 		}
 	}
 </style>

@@ -35,7 +35,6 @@
 :root {
 	/* Paper & ink */
 	--paper: #fbfaf7;
-	--paper-bright: #fffefc;
 	--ink: #131312;
 	--ink-soft: #34322f;
 	--muted: #6f6a62;
@@ -52,9 +51,29 @@
 	--font-sans: "Jost", "Avenir Next", "Helvetica Neue", Arial, sans-serif;
 	--font-script: "Pinyon Script", "Snell Roundhand", "Apple Chancery", cursive;
 
+	/* Spacing — 4px baseline grid / 8px rhythm (MD3-inspired) */
+	--space-1: 4px;
+	--space-2: 8px;
+	--space-3: 12px;
+	--space-4: 16px;
+	--space-5: 24px;
+	--space-6: 32px;
+	--space-7: 40px;
+	--space-8: 48px;
+	--space-9: 56px;
+	--space-10: 64px;
+	--space-11: 80px;
+	--space-12: 96px;
+
+	/* Shape — restrained corners, no pill buttons */
+	--radius-sm: 8px;
+	--radius-md: 12px;
+	--radius-lg: 16px;
+
 	/* Layout */
 	--shell: 1120px;
-	--gutter: clamp(1.25rem, 4vw, 2.5rem);
+	--gutter: clamp(1rem, 4.5vw, 2.5rem);
+	--section-gap: clamp(var(--space-10), 9vw, var(--space-12));
 }
 
 /* --------------------------------------------------------------------------
@@ -246,7 +265,7 @@ figure {
 .partner {
 	position: relative;
 	z-index: 1;
-	padding: clamp(2.6rem, 5.5vw, 4.8rem) 0 clamp(1.8rem, 4vw, 3rem);
+	padding: clamp(2rem, 4.5vw, 3.5rem) 0 0;
 }
 
 .partner > .shell {
@@ -295,131 +314,90 @@ figure {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 0.85rem;
-	margin-top: clamp(1.7rem, 3vw, 2.2rem);
+	gap: var(--space-2);
+	margin-top: var(--space-6);
 }
 
 .btn-give {
-	position: relative;
-	isolation: isolate;
 	display: inline-flex;
 	align-items: center;
-	gap: 0.6rem;
-	padding: 1.02rem 1.8rem 1rem;
-	background: transparent;
-	color: var(--paper);
+	justify-content: center;
+	gap: var(--space-2);
+	min-height: 48px;
+	padding: var(--space-3) var(--space-5);
+	background: var(--accent-ochre);
+	color: var(--ink);
+	border: 1px solid var(--accent-ochre);
+	border-radius: var(--radius-md);
 	font-family: var(--font-sans);
-	font-size: 0.75rem;
+	font-size: 0.78rem;
 	font-weight: 500;
-	line-height: 1;
-	letter-spacing: 0.18em;
+	line-height: 1.1;
+	letter-spacing: 0.16em;
 	text-transform: uppercase;
 	text-decoration: none;
-	border: 0;
-	border-radius: 999px;
 	appearance: none;
 	cursor: pointer;
-	transition: transform 0.25s ease;
-}
-
-.btn-give:disabled {
-	cursor: default;
-}
-
-.btn-give::before,
-.btn-give::after {
-	content: "";
-	position: absolute;
-	pointer-events: none;
-}
-
-.btn-give::before {
-	inset: -5px -8px -6px -6px;
-	z-index: -2;
-	border-radius: 58% 42% 55% 45% / 45% 55% 42% 58%;
-	background: conic-gradient(
-		from 200deg at 35% 45%,
-		#3d6394,
-		var(--accent-teal),
-		var(--accent-ochre),
-		var(--accent-mauve),
-		#3d6394
-	);
-	filter: blur(7px) saturate(1.1);
-	opacity: 0.86;
-	transform: rotate(-1.5deg);
 	transition:
-		transform 0.3s ease,
-		opacity 0.3s ease;
-}
-
-.btn-give::after {
-	inset: 0;
-	z-index: -1;
-	border-radius: inherit;
-	background: var(--ink);
-	transition: background 0.25s ease;
+		background-color 0.2s ease,
+		border-color 0.2s ease,
+		color 0.2s ease,
+		transform 0.2s ease;
 }
 
 .btn-give:hover {
-	transform: translateY(-2px);
+	background: #c08a3e;
+	border-color: #c08a3e;
+	transform: translateY(-1px);
 }
-.btn-give:hover::after {
-	background: var(--ink-soft);
+
+.btn-give:active {
+	transform: translateY(0);
 }
-.btn-give:hover::before {
-	transform: rotate(1deg) scale(1.04);
-	opacity: 1;
-}
+
 .btn-give:focus-visible {
 	outline: 2px solid var(--accent-blue);
-	outline-offset: 6px;
-}
-.btn-give span[aria-hidden] {
-	font-size: 0.95em;
-	line-height: 1;
+	outline-offset: 3px;
 }
 
 .btn-give--secondary {
+	background: transparent;
 	color: var(--ink);
-}
-.btn-give--secondary::before {
-	display: none;
-}
-.btn-give--secondary::after {
-	background: var(--paper-bright);
-	border: 1px solid var(--ink);
-}
-.btn-give--secondary:hover::after {
-	background: #fff;
+	border-color: rgba(19, 19, 18, 0.28);
 }
 
-.btn-give--disabled {
-	color: var(--ink-soft);
+.btn-give--secondary:hover {
+	background: rgba(19, 19, 18, 0.04);
+	border-color: var(--ink);
 }
-.btn-give--disabled::after {
+
+.btn-give--disabled,
+.btn-give:disabled {
+	background: transparent;
+	color: var(--muted);
+	border-color: var(--line);
+	cursor: default;
+}
+
+.btn-give--disabled:hover,
+.btn-give--disabled:active {
 	background: transparent;
 	border-color: var(--line);
-}
-.btn-give--disabled:hover {
 	transform: none;
-}
-.btn-give--disabled:hover::after {
-	background: transparent;
 }
 
 .btn-tag {
 	display: inline-block;
 	padding: 0.22rem 0.46rem;
 	font-family: var(--font-sans);
-	font-size: 0.55rem;
+	font-size: 0.58rem;
 	font-weight: 500;
-	line-height: 1.1;
-	letter-spacing: 0.16em;
+	line-height: 1;
+	letter-spacing: 0.14em;
 	text-transform: uppercase;
 	color: var(--ink);
 	background: var(--accent-ochre);
-	border-radius: 999px;
+	border-radius: var(--radius-sm);
 }
 
 .give-note {
@@ -517,7 +495,7 @@ figure {
 .progress {
 	position: relative;
 	z-index: 1;
-	padding: clamp(1.6rem, 3.5vw, 2.8rem) 0 clamp(1.8rem, 4vw, 3rem);
+	padding: var(--section-gap) 0 0;
 }
 
 .progress > .shell {
@@ -661,7 +639,7 @@ figure {
 .letter-section {
 	position: relative;
 	z-index: 1;
-	padding: clamp(2.4rem, 5vw, 4.2rem) 0 clamp(4rem, 8vw, 7rem);
+	padding: var(--section-gap) 0 0;
 }
 
 .letter-section > .shell {
@@ -708,13 +686,11 @@ figure {
 }
 
 .signoff-love {
-	font-family: var(--font-script);
-	font-size: clamp(2.15rem, 3.4vw, 2.7rem);
-	font-weight: 400;
-	line-height: 1;
-	color: var(--accent-ochre);
-	transform: rotate(-2deg);
-	transform-origin: right center;
+	font-family: var(--font-serif);
+	font-size: 1.45rem;
+	font-style: italic;
+	line-height: 1.4;
+	color: var(--ink);
 }
 
 .signoff-names {
@@ -769,21 +745,12 @@ figure {
 }
 
 @media (max-width: 760px) {
-	.partner {
-		padding: clamp(2.4rem, 7vw, 3.5rem) 0 clamp(1.5rem, 4vw, 2.2rem);
-	}
-	.progress {
-		padding: clamp(1.4rem, 4vw, 2.2rem) 0 clamp(1.6rem, 4vw, 2.4rem);
-	}
-	.letter-section {
-		padding: clamp(2rem, 5vw, 3rem) 0 clamp(3.5rem, 8vw, 5.5rem);
-	}
 	.letter {
 		font-size: 1.2rem;
 		line-height: 1.78;
 	}
 	.letter-head {
-		margin-bottom: 1.9rem;
+		margin-bottom: var(--space-6);
 	}
 	.signoff {
 		align-items: flex-start;
@@ -796,15 +763,14 @@ figure {
 		white-space: normal;
 	}
 	.partner-actions {
-		align-items: flex-start;
-		gap: 0.7rem;
+		gap: var(--space-2);
 	}
 	.btn-give {
-		padding: 0.95rem 1.45rem 0.93rem;
+		padding: var(--space-3) var(--space-4);
 	}
 	.progress-topline {
 		flex-direction: column;
-		gap: 0.4rem;
+		gap: var(--space-1);
 	}
 	.progress-title {
 		font-size: 2.15rem;
