@@ -7,3 +7,14 @@ export const SITE_DESCRIPTION =
 
 export const GIVE_URL =
 	"https://mapsglobal.alignlearning.app/student_binders/6b1617f8a745a600028873e9/contributions/new";
+
+// Paste the monthly giving link here when it is ready; the Give monthly
+// button stays visibly "Soon" and disabled while this is empty.
+export const GIVE_MONTHLY_URL = "";
+
+export const MAPS_URL = "https://mapsglobal.org";
+
+// Progress tracker inputs — update AMOUNT_RAISED as gifts come in.
+export const FUNDRAISING_GOAL = 12000;
+export const AMOUNT_RAISED = 0;
+export const TUITION_AND_HOUSING = 6700;

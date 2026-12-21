@@ -55,6 +55,7 @@
 	/* Layout */
 	--shell: 1120px;
 	--gutter: clamp(1.25rem, 4vw, 2.5rem);
+	--header-h: 4.5rem;
 }
 
 /* --------------------------------------------------------------------------
@@ -116,6 +117,12 @@ figure {
 	margin-inline: auto;
 }
 
+#partner,
+#progress,
+#letter {
+	scroll-margin-top: 5.5rem;
+}
+
 .sr-only {
 	position: absolute !important;
 	width: 1px;
@@ -145,7 +152,7 @@ figure {
 	transition: top 0.2s ease;
 }
 .skip-link:focus {
-	top: 1rem;
+	top: 0.75rem;
 }
 
 :focus-visible {
@@ -162,6 +169,13 @@ figure {
 	opacity: var(--blob-opacity);
 	height: auto;
 	pointer-events: none;
+}
+
+.partner-blob,
+.progress-blob,
+.letter-blob {
+	position: absolute;
+	z-index: 0;
 }
 
 .eyebrow {
@@ -193,7 +207,7 @@ figure {
 .partner {
 	position: relative;
 	overflow: hidden;
-	padding: clamp(4rem, 9vw, 7rem) 0 clamp(3.5rem, 7vw, 5.5rem);
+	padding: clamp(2.6rem, 5.5vw, 4.8rem) 0 clamp(2.8rem, 5.5vw, 4.8rem);
 	background:
 		radial-gradient(46% 42% at 6% 4%, rgba(44, 74, 112, 0.08), transparent 70%),
 		radial-gradient(44% 40% at 96% 6%, rgba(192, 138, 62, 0.11), transparent 70%),
@@ -207,67 +221,66 @@ figure {
 	z-index: 2;
 }
 
-.partner-blob,
-.letter-blob {
-	position: absolute;
-	z-index: 0;
-}
-
 .partner-blob {
 	filter: blur(10px);
 	mix-blend-mode: multiply;
 }
 
 .partner-blob--1 {
-	width: clamp(240px, 38vw, 520px);
-	left: -13%;
-	top: -22%;
+	width: clamp(220px, 34vw, 480px);
+	left: -12%;
+	top: -20%;
 	transform: rotate(18deg);
 }
 
 .partner-blob--2 {
-	width: clamp(220px, 34vw, 460px);
-	right: -12%;
+	width: clamp(210px, 30vw, 430px);
+	right: -10%;
 	bottom: -24%;
 	transform: rotate(-14deg);
 }
 
 .partner-blob--3 {
-	width: clamp(180px, 25vw, 340px);
-	right: 7%;
-	top: -14%;
+	width: clamp(170px, 23vw, 320px);
+	right: 8%;
+	top: -18%;
 	transform: rotate(34deg);
 }
 
 .partner-blob--4 {
-	width: clamp(180px, 24vw, 330px);
-	left: 5%;
-	bottom: -18%;
+	width: clamp(170px, 22vw, 310px);
+	left: 6%;
+	bottom: -20%;
 	transform: rotate(-24deg);
 }
 
-.partner-inner {
-	max-width: 740px;
-	text-align: center;
+.partner-grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.82fr);
+	align-items: center;
+	gap: clamp(2rem, 5vw, 4.5rem);
+}
+
+.partner-copy-col {
+	max-width: 610px;
 }
 
 .partner-title {
 	max-width: 14ch;
-	margin: 1.15rem auto 1.35rem;
+	margin: 1rem 0 1.25rem;
 	font-family: var(--font-serif);
-	font-size: clamp(2.3rem, 5.4vw, 4.5rem);
+	font-size: clamp(2.4rem, 4.7vw, 4.15rem);
 	font-weight: 400;
-	line-height: 1.06;
+	line-height: 1.04;
 	letter-spacing: -0.015em;
 	color: var(--ink);
 	text-wrap: balance;
 }
 
 .partner-copy {
-	max-width: 610px;
-	margin-inline: auto;
+	max-width: 565px;
 	font-family: var(--font-serif);
-	font-size: clamp(1.16rem, 0.9rem + 0.35vw, 1.34rem);
+	font-size: clamp(1.16rem, 0.85rem + 0.34vw, 1.36rem);
 	line-height: 1.78;
 	color: var(--ink-soft);
 }
@@ -278,8 +291,12 @@ figure {
 	white-space: nowrap;
 }
 
-.partner-action {
-	margin-top: clamp(2rem, 4vw, 2.6rem);
+.partner-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.85rem;
+	margin-top: clamp(1.7rem, 3vw, 2.2rem);
 }
 
 .btn-give {
@@ -288,7 +305,7 @@ figure {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.6rem;
-	padding: 1.02rem 1.85rem 1rem;
+	padding: 1.02rem 1.8rem 1rem;
 	background: transparent;
 	color: var(--paper);
 	font-family: var(--font-sans);
@@ -300,6 +317,10 @@ figure {
 	text-decoration: none;
 	border-radius: 999px;
 	transition: transform 0.25s ease;
+}
+
+a.btn-give {
+	cursor: pointer;
 }
 
 .btn-give::before,
@@ -356,12 +377,55 @@ figure {
 	line-height: 1;
 }
 
+.btn-give--secondary {
+	color: var(--ink);
+}
+.btn-give--secondary::before {
+	display: none;
+}
+.btn-give--secondary::after {
+	background: var(--paper-bright);
+	border: 1px solid var(--ink);
+}
+.btn-give--secondary:hover::after {
+	background: #fff;
+}
+
+.btn-give--disabled {
+	color: var(--ink-soft);
+}
+.btn-give--disabled::after {
+	background: transparent;
+	border-color: var(--line);
+}
+.btn-give--disabled:hover {
+	transform: none;
+}
+.btn-give--disabled:hover::after {
+	background: transparent;
+}
+
+.btn-tag {
+	display: inline-block;
+	padding: 0.22rem 0.46rem;
+	font-family: var(--font-sans);
+	font-size: 0.55rem;
+	font-weight: 500;
+	line-height: 1.1;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	color: var(--ink);
+	background: var(--accent-ochre);
+	border-radius: 999px;
+}
+
 .give-note {
-	margin-top: 1.15rem;
+	margin-top: 0.95rem;
 	font-family: var(--font-sans);
 	font-size: 0.63rem;
 	font-weight: 400;
-	letter-spacing: 0.18em;
+	line-height: 1.5;
+	letter-spacing: 0.16em;
 	text-transform: uppercase;
 	color: var(--muted);
 }
@@ -370,7 +434,7 @@ figure {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.55rem;
-	margin-top: clamp(1.75rem, 3.2vw, 2.5rem);
+	margin-top: clamp(1.5rem, 2.8vw, 2rem);
 	padding: 0.35rem 0.15rem;
 	font-family: var(--font-sans);
 	font-size: 0.68rem;
@@ -405,6 +469,233 @@ figure {
 	}
 }
 
+.partner-media {
+	position: relative;
+	display: flex;
+	justify-content: center;
+	width: 100%;
+	max-width: 392px;
+	margin-inline: auto;
+}
+
+.partner-photo-blob {
+	position: absolute;
+	z-index: 0;
+	height: auto;
+	filter: blur(8px);
+	mix-blend-mode: multiply;
+	pointer-events: none;
+}
+
+.partner-photo-blob--1 {
+	width: 118%;
+	left: -30%;
+	top: -8%;
+	transform: rotate(-18deg);
+}
+
+.partner-photo-blob--2 {
+	width: 100%;
+	right: -28%;
+	bottom: -10%;
+	transform: rotate(24deg);
+}
+
+.partner-photo {
+	position: relative;
+	z-index: 1;
+	width: 100%;
+	padding: 10px 10px 0;
+	background: #fff;
+	border: 1px solid var(--line);
+	box-shadow: 0 26px 52px -32px rgba(19, 19, 18, 0.55);
+}
+
+.partner-photo img {
+	width: 100%;
+	height: auto;
+	aspect-ratio: 3 / 4;
+	object-fit: cover;
+}
+
+.partner-photo figcaption {
+	padding: 0.72rem 0.2rem 0.85rem;
+	font-family: var(--font-sans);
+	font-size: 0.61rem;
+	font-weight: 500;
+	line-height: 1.6;
+	letter-spacing: 0.19em;
+	text-transform: uppercase;
+	text-align: center;
+	color: var(--muted);
+}
+
+/* --------------------------------------------------------------------------
+   Partnership progress
+   -------------------------------------------------------------------------- */
+
+.progress {
+	position: relative;
+	overflow: hidden;
+	padding: clamp(2.8rem, 5.5vw, 4.6rem) 0;
+	background: var(--paper-bright);
+	border-top: 1px solid var(--line);
+	border-bottom: 1px solid var(--line);
+}
+
+.progress > .shell {
+	position: relative;
+	z-index: 2;
+}
+
+.progress-inner {
+	max-width: 880px;
+}
+
+.progress-blob {
+	filter: blur(9px);
+	mix-blend-mode: multiply;
+}
+
+.progress-blob--1 {
+	width: clamp(200px, 25vw, 340px);
+	right: -8%;
+	top: -42%;
+	transform: rotate(22deg);
+}
+
+.progress-blob--2 {
+	width: clamp(190px, 23vw, 310px);
+	left: -7%;
+	bottom: -46%;
+	transform: rotate(-18deg);
+}
+
+.progress-head {
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 0.8rem 2rem;
+	flex-wrap: wrap;
+	margin-bottom: clamp(1.6rem, 3vw, 2.2rem);
+}
+
+.progress-title {
+	margin: 0.8rem 0 0;
+	font-family: var(--font-serif);
+	font-size: clamp(2.1rem, 3.6vw, 3rem);
+	font-weight: 400;
+	line-height: 1.06;
+	letter-spacing: -0.012em;
+	color: var(--ink);
+}
+
+.progress-sub {
+	max-width: 27ch;
+	font-family: var(--font-serif);
+	font-size: clamp(1.02rem, 0.92rem + 0.25vw, 1.16rem);
+	font-style: italic;
+	line-height: 1.55;
+	color: var(--ink-soft);
+	text-align: right;
+}
+
+.progress-topline {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.5rem 1rem;
+	flex-wrap: wrap;
+}
+
+.progress-raised {
+	font-family: var(--font-serif);
+	font-size: clamp(1.25rem, 1rem + 0.6vw, 1.55rem);
+	color: var(--ink-soft);
+}
+
+.progress-raised strong {
+	margin-right: 0.12em;
+	font-size: clamp(2.4rem, 4.2vw, 3.6rem);
+	font-weight: 500;
+	line-height: 0.9;
+	letter-spacing: -0.02em;
+	color: var(--ink);
+}
+
+.progress-funded {
+	font-family: var(--font-sans);
+	font-size: 0.72rem;
+	font-weight: 500;
+	letter-spacing: 0.2em;
+	text-transform: uppercase;
+	color: var(--ink);
+}
+
+.progress-track {
+	position: relative;
+	height: 12px;
+	margin: 1.35rem 0 1rem;
+	border-radius: 999px;
+	background: rgba(19, 19, 18, 0.08);
+}
+
+.progress-fill {
+	display: block;
+	height: 100%;
+	border-radius: inherit;
+	background: linear-gradient(
+		90deg,
+		var(--accent-blue),
+		var(--accent-teal) 35%,
+		var(--accent-ochre) 70%,
+		var(--accent-mauve)
+	);
+	transition: width 0.6s ease;
+}
+
+.progress-marker {
+	position: absolute;
+	top: -5px;
+	bottom: -5px;
+	width: 2px;
+	border-radius: 2px;
+	background: var(--ink);
+	opacity: 0.45;
+	transform: translateX(-1px);
+}
+
+.progress-meta {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.4rem 1.25rem;
+	flex-wrap: wrap;
+	font-family: var(--font-sans);
+	font-size: 0.64rem;
+	font-weight: 500;
+	line-height: 1.5;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	color: var(--muted);
+}
+
+.progress-milestone {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.progress-marker-key {
+	display: inline-block;
+	width: 2px;
+	height: 12px;
+	border-radius: 2px;
+	background: var(--ink);
+	opacity: 0.45;
+	flex: none;
+}
+
 /* --------------------------------------------------------------------------
    The letter
    -------------------------------------------------------------------------- */
@@ -413,8 +704,7 @@ figure {
 	position: relative;
 	overflow: hidden;
 	padding: clamp(3.4rem, 7vw, 6.2rem) 0 clamp(4rem, 8vw, 7rem);
-	background: var(--paper-bright);
-	border-top: 1px solid var(--line);
+	background: var(--paper);
 }
 
 .letter-section > .shell {
@@ -469,37 +759,7 @@ figure {
 	color: var(--ink);
 }
 
-.family-photo {
-	float: right;
-	width: min(40%, 264px);
-	margin: 0.4rem 0 1.5rem 2.2rem;
-	padding: 9px 9px 0;
-	background: #fff;
-	border: 1px solid var(--line);
-	box-shadow: 0 24px 46px -30px rgba(19, 19, 18, 0.5);
-}
-
-.family-photo img {
-	width: 100%;
-	height: auto;
-	aspect-ratio: 3 / 4;
-	object-fit: cover;
-}
-
-.family-photo figcaption {
-	padding: 0.72rem 0.2rem 0.85rem;
-	font-family: var(--font-sans);
-	font-size: 0.61rem;
-	font-weight: 500;
-	line-height: 1.6;
-	letter-spacing: 0.19em;
-	text-transform: uppercase;
-	text-align: center;
-	color: var(--muted);
-}
-
 .signoff {
-	clear: both;
 	display: flex;
 	flex-direction: column;
 	align-items: flex-end;
@@ -529,29 +789,52 @@ figure {
    Responsive
    -------------------------------------------------------------------------- */
 
-@media (max-width: 760px) {
-	.partner {
-		padding: clamp(3.2rem, 8vw, 4.5rem) 0 clamp(3rem, 7vw, 4rem);
+@media (max-width: 900px) {
+	.partner-grid {
+		grid-template-columns: 1fr;
+		gap: clamp(2rem, 5vw, 3rem);
+	}
+	.partner-copy-col {
+		max-width: 620px;
+	}
+	.partner-title {
+		max-width: 15ch;
+	}
+	.partner-media {
+		max-width: 364px;
 	}
 	.partner-blob--1 {
 		width: clamp(190px, 46vw, 300px);
 		left: -22%;
-		top: -8%;
+		top: -6%;
 	}
 	.partner-blob--2 {
 		width: clamp(180px, 44vw, 300px);
 		right: -20%;
-		bottom: -10%;
+		bottom: -4%;
 	}
 	.partner-blob--3 {
 		width: clamp(140px, 34vw, 230px);
-		right: -12%;
-		top: -6%;
+		right: -10%;
+		top: -4%;
 	}
 	.partner-blob--4 {
 		width: clamp(140px, 34vw, 230px);
-		left: -12%;
-		bottom: -8%;
+		left: -10%;
+		bottom: 16%;
+	}
+	.progress-sub {
+		max-width: 40ch;
+		text-align: left;
+	}
+}
+
+@media (max-width: 760px) {
+	.partner {
+		padding: clamp(2.4rem, 7vw, 3.5rem) 0 clamp(2.6rem, 7vw, 3.6rem);
+	}
+	.progress {
+		padding: clamp(2.5rem, 7vw, 3.6rem) 0;
 	}
 	.letter {
 		font-size: 1.2rem;
@@ -568,11 +851,6 @@ figure {
 	.letter-blob--2 {
 		display: none;
 	}
-	.family-photo {
-		float: none;
-		width: min(100%, 310px);
-		margin: 0 auto 2rem;
-	}
 	.signoff {
 		align-items: flex-start;
 		text-align: left;
@@ -583,11 +861,19 @@ figure {
 	.partner-copy strong {
 		white-space: normal;
 	}
-	.partner-title {
-		max-width: 11ch;
+	.partner-actions {
+		align-items: flex-start;
+		gap: 0.7rem;
 	}
 	.btn-give {
-		padding: 0.95rem 1.5rem 0.93rem;
+		padding: 0.95rem 1.45rem 0.93rem;
+	}
+	.progress-topline {
+		flex-direction: column;
+		gap: 0.4rem;
+	}
+	.progress-title {
+		font-size: 2.15rem;
 	}
 }
 

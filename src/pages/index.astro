@@ -3,7 +3,27 @@ import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import PaintBlob from '../components/PaintBlob.astro';
-import { SITE_TITLE, SITE_DESCRIPTION, GIVE_URL } from '../consts';
+import {
+	SITE_TITLE,
+	SITE_DESCRIPTION,
+	GIVE_URL,
+	GIVE_MONTHLY_URL,
+	FUNDRAISING_GOAL,
+	AMOUNT_RAISED,
+	TUITION_AND_HOUSING,
+} from '../consts';
+
+const usd = new Intl.NumberFormat('en-US', {
+	style: 'currency',
+	currency: 'USD',
+	maximumFractionDigits: 0,
+});
+const raised = Math.max(0, AMOUNT_RAISED);
+const goal = Math.max(1, FUNDRAISING_GOAL);
+const percent = Math.min(100, Math.round((raised / goal) * 100));
+const remaining = Math.max(0, goal - raised);
+const milestonePercent = Math.min(100, (TUITION_AND_HOUSING / goal) * 100);
+const hasMonthly = GIVE_MONTHLY_URL.trim().length > 0;
 ---
 
 <!doctype html>
@@ -45,37 +65,156 @@ import { SITE_TITLE, SITE_DESCRIPTION, GIVE_URL } from '../consts';
 					variant={2}
 				/>
 
-				<div class="shell partner-inner">
-					<p class="eyebrow">
-						<span class="eyebrow-dab" aria-hidden="true"></span>
-						Partner with us
-					</p>
-					<h1 id="partner-heading" class="partner-title">Would you partner with us?</h1>
-					<p class="partner-copy">
-						Our first semester&rsquo;s tuition and housing at MAPS Global School is
-						<strong>$6,700</strong>, due February 19. We&rsquo;ve set a <strong>$12,000</strong>
-						fundraising goal, and you&rsquo;re welcome to give any amount &mdash; including beyond
-						the $6,700 tuition portion. All additional funds will go toward daycare and school
-						supplies as we begin at the end of February.
-					</p>
+				<div class="shell partner-grid">
+					<div class="partner-copy-col">
+						<p class="eyebrow">
+							<span class="eyebrow-dab" aria-hidden="true"></span>
+							Partner with us
+						</p>
+						<h1 id="partner-heading" class="partner-title">Would you partner with us?</h1>
+						<p class="partner-copy">
+							Our first semester&rsquo;s tuition and housing at MAPS Global School is
+							<strong>$6,700</strong>, due February 19. We&rsquo;ve set a <strong>$12,000</strong>
+							fundraising goal, and you&rsquo;re welcome to give any amount &mdash; including beyond
+							the $6,700 tuition portion. All additional funds will go toward daycare and school
+							supplies as we begin at the end of February.
+						</p>
 
-					<div class="partner-action">
-						<a
-							class="btn-give"
-							href={GIVE_URL}
-							target="_blank"
-							rel="noopener noreferrer"
-							aria-label="Give to the Alloways (opens in a new tab)"
-						>
-							Give to the Alloways
-							<span aria-hidden="true">↗</span>
+						<div class="partner-actions">
+							<a
+								class="btn-give"
+								href={GIVE_URL}
+								target="_blank"
+								rel="noopener noreferrer"
+								aria-label="Give once to the Alloways (opens in a new tab)"
+							>
+								Give once
+								<span aria-hidden="true">↗</span>
+							</a>
+							{
+								hasMonthly ? (
+									<a
+										class="btn-give btn-give--secondary"
+										href={GIVE_MONTHLY_URL}
+										target="_blank"
+										rel="noopener noreferrer"
+										aria-label="Give monthly to the Alloways (opens in a new tab)"
+									>
+										Give monthly
+										<span aria-hidden="true">↗</span>
+									</a>
+								) : (
+									<span
+										class="btn-give btn-give--secondary btn-give--disabled"
+										aria-disabled="true"
+										title="Monthly giving link coming soon"
+									>
+										Give monthly
+										<span class="btn-tag">Soon</span>
+									</span>
+								)
+							}
+						</div>
+						<p class="give-note">
+							{
+								hasMonthly
+									? 'Opens in a new tab · Secure giving'
+									: 'Give once opens in a new tab · Monthly giving coming soon'
+							}
+						</p>
+
+						<a class="scroll-link" href="#progress">
+							See our progress <span aria-hidden="true">↓</span>
 						</a>
 					</div>
-					<p class="give-note">Opens in a new tab &middot; Secure giving</p>
 
-					<a class="scroll-link" href="#letter">
-						Read our letter <span aria-hidden="true">↓</span>
-					</a>
+					<div class="partner-media">
+						<PaintBlob
+							class="partner-photo-blob partner-photo-blob--1"
+							color="var(--accent-teal)"
+							opacity={0.36}
+							variant={1}
+						/>
+						<PaintBlob
+							class="partner-photo-blob partner-photo-blob--2"
+							color="var(--accent-ochre)"
+							opacity={0.36}
+							variant={3}
+						/>
+						<figure class="partner-photo">
+							<img
+								src="/images/family-720.webp"
+								srcset="/images/family-720.webp 720w, /images/family-1200.webp 1200w"
+								sizes="(max-width: 900px) calc(100vw - 2.5rem), 400px"
+								width="1200"
+								height="1600"
+								alt="The Alloway family standing together outdoors: Ben, Emily, Law, Jasper, August, and baby Ezra."
+								fetchpriority="high"
+								decoding="async"
+							/>
+							<figcaption>The Alloways &middot; Richmond, Virginia</figcaption>
+						</figure>
+					</div>
+				</div>
+			</section>
+
+			<section class="progress" id="progress" aria-labelledby="progress-heading">
+				<PaintBlob
+					class="progress-blob progress-blob--1"
+					color="var(--accent-mauve)"
+					opacity={0.26}
+					variant={2}
+				/>
+				<PaintBlob
+					class="progress-blob progress-blob--2"
+					color="var(--accent-ochre)"
+					opacity={0.28}
+					variant={1}
+				/>
+
+				<div class="shell progress-inner">
+					<div class="progress-head">
+						<div class="progress-title-group">
+							<p class="eyebrow">
+								<span class="eyebrow-dab" aria-hidden="true"></span>
+								Partnership progress
+							</p>
+							<h2 id="progress-heading" class="progress-title">Our support goal</h2>
+						</div>
+						<p class="progress-sub">What we&rsquo;re aiming to raise for this season of ministry.</p>
+					</div>
+
+					<div class="progress-topline">
+						<p class="progress-raised">
+							<strong>{usd.format(raised)}</strong> raised of {usd.format(goal)}
+						</p>
+						<p class="progress-funded">{percent}% funded</p>
+					</div>
+
+					<div
+						class="progress-track"
+						role="progressbar"
+						aria-label="Partnership progress toward our support goal"
+						aria-valuemin="0"
+						aria-valuemax={goal}
+						aria-valuenow={raised}
+						aria-valuetext={`${usd.format(raised)} raised of ${usd.format(goal)}`}
+					>
+						<span class="progress-fill" style={`width: ${percent}%`}></span>
+						<span
+							class="progress-marker"
+							style={`left: ${milestonePercent}%`}
+							aria-hidden="true"
+						></span>
+					</div>
+
+					<div class="progress-meta">
+						<span class="progress-milestone">
+							<span class="progress-marker-key" aria-hidden="true"></span>
+							Tuition + housing &middot; {usd.format(TUITION_AND_HOUSING)}
+						</span>
+						<span class="progress-remaining">{usd.format(remaining)} to go</span>
+					</div>
 				</div>
 			</section>
 
@@ -102,20 +241,6 @@ import { SITE_TITLE, SITE_DESCRIPTION, GIVE_URL } from '../consts';
 					</header>
 
 					<article class="letter">
-						<figure class="family-photo">
-							<img
-								src="/images/family-720.webp"
-								srcset="/images/family-720.webp 720w, /images/family-1200.webp 1200w"
-								sizes="(max-width: 760px) 310px, 264px"
-								width="1200"
-								height="1600"
-								alt="The Alloway family standing together outdoors: Ben, Emily, Law, Jasper, August, and baby Ezra."
-								loading="lazy"
-								decoding="async"
-							/>
-							<figcaption>The Alloways<br />Richmond, Virginia</figcaption>
-						</figure>
-
 						<p>
 							Merry Christmas and Happy New Year from the Alloway family! As this year ends, our
 							hearts are filled with so much love and gratitude and joy and hope for this next year.
