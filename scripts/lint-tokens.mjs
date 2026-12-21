@@ -126,7 +126,7 @@ if (findings.length > 0) {
 	}
 	console.error(
 		'\nUse tokens from src/styles/tokens.css (add new tokens there if needed). ' +
-			'See README.md and ~/opencode-config/work/AGENTS.md.\n',
+			'See README.md.\n',
 	);
 	process.exit(1);
 }

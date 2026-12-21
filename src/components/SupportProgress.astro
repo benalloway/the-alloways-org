@@ -2,27 +2,22 @@
 import GiveActions from './GiveActions.astro';
 import { getSiteCopy } from '../lib/site-copy';
 import { fillTemplate } from '../lib/template';
+import { formatUsd } from '../lib/format';
 import { FUNDRAISING_GOAL, AMOUNT_RAISED, TUITION_AMOUNT } from '../consts';
 
 const copy = await getSiteCopy();
 const progressCopy = copy.progress;
 
-const usd = new Intl.NumberFormat('en-US', {
-	style: 'currency',
-	currency: 'USD',
-	maximumFractionDigits: 0,
-});
-
 const goal = Math.max(1, FUNDRAISING_GOAL);
 const raised = Math.max(0, AMOUNT_RAISED);
 const value = Math.min(raised, goal);
-const percent = Math.min(100, Math.round((raised / goal) * 100));
+const percent = raised >= goal ? 100 : Math.min(99, Math.round((raised / goal) * 100));
 const remaining = Math.max(0, goal - raised);
 const milestonePercent = Math.min(100, (TUITION_AMOUNT / goal) * 100);
 
-const raisedAmount = usd.format(raised);
-const goalAmount = usd.format(goal);
-const remainingAmount = usd.format(remaining);
+const raisedAmount = formatUsd(raised);
+const goalAmount = formatUsd(goal);
+const remainingAmount = formatUsd(remaining);
 const askSubline = fillTemplate(progressCopy.askTemplate, { goal: goalAmount });
 const ariaValueText = fillTemplate(progressCopy.ariaValueTemplate, {
 	raised: raisedAmount,

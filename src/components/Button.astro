@@ -1,51 +1,24 @@
 ---
 interface Props {
-	href?: string;
+	href: string;
 	variant?: 'primary' | 'tertiary';
 	external?: boolean;
-	disabled?: boolean;
-	class?: string;
 	ariaLabel?: string;
-	title?: string;
 }
 
-const {
-	href,
-	variant = 'primary',
-	external = false,
-	disabled = false,
-	class: className = '',
-	ariaLabel,
-	title,
-} = Astro.props;
-
-const classes = ['btn', `btn--${variant}`, className].filter(Boolean).join(' ');
+const { href, variant = 'primary', external = false, ariaLabel } = Astro.props;
+const classes = ['btn', `btn--${variant}`].join(' ');
 ---
 
-{
-	!disabled && href ? (
-		<a
-			class={classes}
-			href={href}
-			target={external ? '_blank' : undefined}
-			rel={external ? 'noopener noreferrer' : undefined}
-			aria-label={ariaLabel}
-			title={title}
-		>
-			<slot />
-		</a>
-	) : (
-		<button
-			type="button"
-			class={classes}
-			disabled={disabled}
-			aria-label={ariaLabel}
-			title={title}
-		>
-			<slot />
-		</button>
-	)
-}
+<a
+	class={classes}
+	href={href}
+	target={external ? '_blank' : undefined}
+	rel={external ? 'noopener noreferrer' : undefined}
+	aria-label={ariaLabel}
+>
+	<slot />
+</a>
 
 <style>
 	.btn {
@@ -98,20 +71,6 @@ const classes = ['btn', `btn--${variant}`, className].filter(Boolean).join(' ');
 
 	.btn:active {
 		transform: translateY(0);
-	}
-
-	.btn:disabled {
-		background: transparent;
-		border-color: var(--color-border);
-		color: var(--color-text-muted);
-		cursor: default;
-	}
-
-	.btn:disabled:hover,
-	.btn:disabled:active {
-		background: transparent;
-		border-color: var(--color-border);
-		transform: none;
 	}
 
 	.btn:focus-visible {
