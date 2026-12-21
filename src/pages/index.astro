@@ -10,7 +10,7 @@ import {
 	GIVE_MONTHLY_URL,
 	FUNDRAISING_GOAL,
 	AMOUNT_RAISED,
-	TUITION_AND_HOUSING,
+	TUITION_AMOUNT,
 } from '../consts';
 
 const usd = new Intl.NumberFormat('en-US', {
@@ -23,7 +23,7 @@ const goal = Math.max(1, FUNDRAISING_GOAL);
 const progressValue = Math.min(raised, goal);
 const percent = Math.min(100, Math.round((raised / goal) * 100));
 const remaining = Math.max(0, goal - raised);
-const milestonePercent = Math.min(100, (TUITION_AND_HOUSING / goal) * 100);
+const milestonePercent = Math.min(100, (TUITION_AMOUNT / goal) * 100);
 const hasMonthly = GIVE_MONTHLY_URL.trim().length > 0;
 ---
 
@@ -72,11 +72,10 @@ const hasMonthly = GIVE_MONTHLY_URL.trim().length > 0;
 					<div class="partner-copy-col">
 						<h1 id="partner-heading" class="partner-title">Will you partner with us?</h1>
 						<p class="partner-copy">
-							At the end of February, we begin at MAPS Global School. First-semester tuition
-							and housing is <strong>$6,700</strong>, due February 19; our
-							<strong>$12,000</strong> goal covers that plus daycare and school supplies. Choose a
-							one-time or monthly gift of any amount&mdash;everything beyond $6,700 goes directly
-							to daycare and school supplies.
+							At the end of February, we begin at MAPS Global School. First-semester tuition is
+							<strong>$6,700</strong>, due February 19; our <strong>$12,000</strong> goal covers that
+							plus daycare and school supplies. Choose a one-time or monthly gift of any
+							amount&mdash;everything beyond $6,700 goes directly to daycare and school supplies.
 						</p>
 
 						<div class="partner-actions">

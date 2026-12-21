@@ -17,4 +17,4 @@ export const MAPS_URL = "https://mapsglobal.org";
 // Progress tracker inputs — update AMOUNT_RAISED as gifts come in.
 export const FUNDRAISING_GOAL = 12000;
 export const AMOUNT_RAISED = 0;
-export const TUITION_AND_HOUSING = 6700;
+export const TUITION_AMOUNT = 6700;
