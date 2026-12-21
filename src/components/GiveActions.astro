@@ -14,17 +14,13 @@ const hasMonthly = GIVE_MONTHLY_URL.trim().length > 0;
 		Give once
 	</Button>
 	{
-		hasMonthly ? (
+		hasMonthly && (
 			<Button
 				href={GIVE_MONTHLY_URL}
 				external
 				variant="secondary"
 				ariaLabel="Give monthly to the Alloways (opens in a new tab)"
 			>
-				Give monthly
-			</Button>
-		) : (
-			<Button variant="secondary" disabled title="Monthly giving link coming soon">
 				Give monthly
 			</Button>
 		)

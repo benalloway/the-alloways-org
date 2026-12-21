@@ -1,15 +1,14 @@
 # The Alloways
 
-Our 2026 Christmas letter and giving page, live at [thealloways.org](https://thealloways.org).
+Our 2026 Christmas letter and giving page for our $10,000 tuition and daycare goal, live at [thealloways.org](https://thealloways.org).
 
 Built with [Astro](https://astro.build) and deployed to Cloudflare Workers (static assets via `@astrojs/cloudflare`). A mobile-first single page on one continuous paper background with a few painterly colour splotches down the sides and spacing-only section breaks (`--section-gap`: 64px mobile / 96px desktop, with `--section-gap-loose` adding 32px before the letter; no rules or alternating backgrounds). Styling follows the MD3-informed design standard in the workspace `AGENTS.md` (4px/8px grid, 48px touch targets, restrained 8–16px corners).
 
 1. **Sticky header** — wordmark plus plain-text Home, MAPS (`https://mapsglobal.org`, opens in a new tab), and Give links; Give carries a 2px blue underline (`--color-nav-underline`).
-2. **Opening giving section** — “Will you partner with us?” with the family photo from our Canva card, a concise ask (February start at MAPS Global School; $6,700 first-semester tuition due February 19; $12,000 goal covering that plus daycare and school supplies; one-time or monthly gift of any amount), and two buttons from `GiveActions`: **Give once** (ochre fill with ink text → MAPS Global giving portal) and **Give monthly** (outlined; waiting on its link, disabled until set).
-3. **Partnership progress** — “Support Goal” (“Two goals: $12,000 for one-time school costs and $8,500/month for full-time vocational ministry. Will you give toward one or both?”), with two stacked progress bars:
-   - **One-time school costs** — `$0 raised of $12,000`, `0% funded`, `$12,000 to go`, plus a milestone marker labeled “Tuition” at $6,700.
-   - **Monthly support** — `$0 raised of $8,500/month`, `0% funded`, `$8,500/month to go`, plus a milestone marker labeled “$5,000/month” at $5,000.
-   Below the bars the same **Give once** / **Give monthly** pair (`GiveActions`) appears again, before the extra-loose gap into the letter.
+2. **Opening giving section** — “Will you partner with us?” with the family photo from our Canva card, a concise ask (February start at MAPS Global School; $6,700 first-semester tuition due February 19; $10,000 goal covering that plus daycare; one-time gift of any amount), and the `GiveActions` **Give once** button (ochre fill with ink text → MAPS Global giving portal). **Give monthly** is hidden until its link is set.
+3. **Partnership progress** — “Support Goal” (“Our $10,000 goal covers first-semester tuition and daycare costs before we begin at the end of February. Will you give toward it?”), with one progress bar:
+   - **Tuition and daycare** — `$0 raised of $10,000`, `0% funded`, `$10,000 to go`, plus a milestone marker labeled “Tuition” at $6,700.
+   Below the bar the same **Give once** button (`GiveActions`) appears again (with **Give monthly** only once its link is set), before the extra-loose gap into the letter.
 4. **The letter** from the Alloways.
 5. **Footer** — four colored dots, Pinyon Script “the Alloways”, italic note, tracked copyright.
 
@@ -19,11 +18,10 @@ The four boys’ portraits live on our printed Christmas card, not on the site.
 
 - **Give once** and the header **Give** link open the MAPS Global portal in a new tab:
   `https://mapsglobal.alignlearning.app/student_binders/6b1617f8a745a600028873e9/contributions/new`
-- **Give monthly** is driven by `GIVE_MONTHLY_URL` in `src/consts.ts`. Paste the monthly link there and the button becomes active. While empty it renders as a disabled outlined button.
-- **Progress tracker** is driven by `AMOUNT_RAISED`, `FUNDRAISING_GOAL`, `TUITION_AMOUNT`, `MONTHLY_SUPPORT_RAISED`, `MONTHLY_SUPPORT_GOAL`, and `MONTHLY_MILESTONE_AMOUNT` in `src/consts.ts` — update `AMOUNT_RAISED` as one-time gifts come in and `MONTHLY_SUPPORT_RAISED` as monthly commitments come in. The ask subline and both bars derive their figures from these constants.
-- One-time school-costs goal: **$12,000** (first-semester tuition milestone: **$6,700**, due February 19)
-- Monthly support goal: **$8,500/month** (milestone: **$5,000/month**)
-- Anything given beyond the $6,700 tuition portion goes toward daycare and school supplies.
+- **Give monthly** is driven by `GIVE_MONTHLY_URL` in `src/consts.ts`. Paste the monthly link there and the secondary button appears alongside **Give once** in both CTA locations. While empty, **Give monthly** is hidden entirely (no disabled placeholder).
+- **Progress tracker** is driven by `AMOUNT_RAISED`, `FUNDRAISING_GOAL`, and `TUITION_AMOUNT` in `src/consts.ts` — update `AMOUNT_RAISED` as gifts come in. The ask subline and single bar derive their figures from these constants.
+- Support goal: **$10,000** for first-semester tuition and daycare costs (tuition milestone: **$6,700**, due February 19)
+- Anything given beyond the $6,700 tuition portion goes toward daycare costs.
 
 ## Design system & tokens
 
@@ -76,11 +74,11 @@ npm run deploy
 - `src/components/Footer.astro` — four colored dots, Pinyon Script ochre “the Alloways”, italic note, tracked copyright
 - `src/components/PaintBlob.astro` — reusable SVG paint splotch primitive (defaults to the brand blue token)
 - `src/components/Button.astro` — reusable CTA (`variant: primary | secondary`, `href`, `external`, `disabled`, `ariaLabel`, `title`)
-- `src/components/GiveActions.astro` — reusable Give once / Give monthly CTA pair (`GIVE_URL`, `GIVE_MONTHLY_URL`; disabled monthly fallback), shared by the opening section and below the Support Goal bars
+- `src/components/GiveActions.astro` — reusable **Give once** CTA (`GIVE_URL`) plus optional secondary **Give monthly** CTA when `GIVE_MONTHLY_URL` is set (hidden while empty), shared by the opening section and below the Support Goal bar
 - `src/components/GivingHero.astro` — opening giving section: copy, family photo, `GiveActions`, scroll link
-- `src/components/SupportProgress.astro` — two-bar “Support Goal” progress tracker and closing `GiveActions`; ask subline and calculations derive from the one-time and monthly figures in `src/consts.ts`
+- `src/components/SupportProgress.astro` — single-bar “Support Goal” progress tracker (tuition and daycare, $10,000 goal, $6,700 “Tuition” marker) and closing `GiveActions`; ask subline and calculations derive from `FUNDRAISING_GOAL`, `AMOUNT_RAISED`, and `TUITION_AMOUNT` in `src/consts.ts`
 - `src/components/Letter.astro` — the Alloways 2026 Christmas letter and signoff
-- `src/consts.ts` — site metadata, giving URLs (`GIVE_URL`, `GIVE_MONTHLY_URL`), MAPS URL, and progress figures
+- `src/consts.ts` — site metadata, giving URLs (`GIVE_URL`, `GIVE_MONTHLY_URL`), MAPS URL, and progress figures (`FUNDRAISING_GOAL`, `AMOUNT_RAISED`, `TUITION_AMOUNT`)
 - `public/images/` — family photo taken from our Canva card
 - `public/og-cover.png` — 1200×630 social preview card
 - `public/fonts/` — self-hosted open-source fonts
