@@ -11,11 +11,11 @@
 		"wordmark": "The Alloways",
 		"home": "Home",
 		"maps": "MAPS",
-		"give": "Give",
+		"give": "Give now",
 		"navLabel": "Primary",
 		"homeAria": "The Alloways — Home",
 		"mapsAria": "MAPS Global (opens in a new tab)",
-		"giveAria": "Give to the Alloways (opens in a new tab)"
+		"giveAria": "Give now to the Alloways (opens in a new tab)"
 	},
 	"hero": {
 		"title": "Will you partner with us?",
@@ -25,9 +25,9 @@
 		"scrollCue": "See our progress"
 	},
 	"actions": {
-		"giveOnce": "Give once",
+		"giveOnce": "Give now",
 		"giveMonthly": "Give monthly",
-		"giveOnceAria": "Give once to the Alloways (opens in a new tab)",
+		"giveOnceAria": "Give now to the Alloways (opens in a new tab)",
 		"giveMonthlyAria": "Give monthly to the Alloways (opens in a new tab)"
 	},
 	"progress": {
@@ -50,6 +50,7 @@
 		"slideRoleDescription": "slide",
 		"olderLabel": "Older letter",
 		"newerLabel": "Newer letter",
+		"progressCue": "See our progress",
 		"positionTemplate": "{current} of {total}",
 		"slideLabelTemplate": "{current} of {total}: {title}"
 	},
