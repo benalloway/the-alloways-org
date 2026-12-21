@@ -1,4 +1,5 @@
 ---
+import GiveActions from './GiveActions.astro';
 import {
 	FUNDRAISING_GOAL,
 	AMOUNT_RAISED,
@@ -127,6 +128,10 @@ const goals = [
 				</div>
 			))
 		}
+
+		<div class="progress-actions">
+			<GiveActions />
+		</div>
 	</div>
 </section>
 
@@ -158,6 +163,10 @@ const goals = [
 		max-width: 48ch;
 		margin-top: var(--space-4);
 		text-align: left;
+	}
+
+	.progress-actions {
+		margin-top: clamp(var(--space-7), 4.5vw, var(--space-9));
 	}
 
 	.goal + .goal {

@@ -140,6 +140,7 @@
 	--shell: 1120px;
 	--gutter: clamp(1rem, 4.5vw, 2.5rem);
 	--section-gap: clamp(var(--space-10), 9vw, var(--space-12));
+	--section-gap-loose: calc(var(--section-gap) + var(--space-6));
 	--touch-target: 48px;
 
 	/* Component rhythm */

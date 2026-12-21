@@ -1,8 +1,5 @@
 ---
-import Button from './Button.astro';
-import { GIVE_URL, GIVE_MONTHLY_URL } from '../consts';
-
-const hasMonthly = GIVE_MONTHLY_URL.trim().length > 0;
+import GiveActions from './GiveActions.astro';
 ---
 
 <section class="partner" id="partner" aria-labelledby="partner-heading">
@@ -17,29 +14,7 @@ const hasMonthly = GIVE_MONTHLY_URL.trim().length > 0;
 			</p>
 
 			<div class="partner-actions">
-				<Button
-					href={GIVE_URL}
-					external
-					ariaLabel="Give once to the Alloways (opens in a new tab)"
-				>
-					Give once
-				</Button>
-				{
-					hasMonthly ? (
-						<Button
-							href={GIVE_MONTHLY_URL}
-							external
-							variant="secondary"
-							ariaLabel="Give monthly to the Alloways (opens in a new tab)"
-						>
-							Give monthly
-						</Button>
-					) : (
-						<Button variant="secondary" disabled title="Monthly giving link coming soon">
-							Give monthly
-						</Button>
-					)
-				}
+				<GiveActions />
 			</div>
 
 			<a class="scroll-link type-label" href="#progress">
@@ -104,10 +79,6 @@ const hasMonthly = GIVE_MONTHLY_URL.trim().length > 0;
 	}
 
 	.partner-actions {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--space-2);
 		margin-top: var(--space-6);
 	}
 
@@ -219,10 +190,6 @@ const hasMonthly = GIVE_MONTHLY_URL.trim().length > 0;
 	@media (max-width: 480px) {
 		.partner-copy strong {
 			white-space: normal;
-		}
-
-		.partner-actions {
-			gap: var(--space-2);
 		}
 	}
 </style>

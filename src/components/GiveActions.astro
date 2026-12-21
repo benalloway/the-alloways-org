@@ -1,0 +1,41 @@
+---
+import Button from './Button.astro';
+import { GIVE_URL, GIVE_MONTHLY_URL } from '../consts';
+
+const hasMonthly = GIVE_MONTHLY_URL.trim().length > 0;
+---
+
+<div class="give-actions">
+	<Button
+		href={GIVE_URL}
+		external
+		ariaLabel="Give once to the Alloways (opens in a new tab)"
+	>
+		Give once
+	</Button>
+	{
+		hasMonthly ? (
+			<Button
+				href={GIVE_MONTHLY_URL}
+				external
+				variant="secondary"
+				ariaLabel="Give monthly to the Alloways (opens in a new tab)"
+			>
+				Give monthly
+			</Button>
+		) : (
+			<Button variant="secondary" disabled title="Monthly giving link coming soon">
+				Give monthly
+			</Button>
+		)
+	}
+</div>
+
+<style>
+	.give-actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-2);
+	}
+</style>
