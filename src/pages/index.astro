@@ -6,20 +6,22 @@ import PaintBlob from '../components/PaintBlob.astro';
 import GivingHero from '../components/GivingHero.astro';
 import SupportProgress from '../components/SupportProgress.astro';
 import Letter from '../components/Letter.astro';
-import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
+import { getSiteCopy } from '../lib/site-copy';
+
+const copy = await getSiteCopy();
 ---
 
 <!doctype html>
 <html lang="en">
 	<head>
 		<BaseHead
-			title={`${SITE_TITLE} — Will you partner with us?`}
-			description={SITE_DESCRIPTION}
+			title={copy.meta.homeTitle}
+			description={copy.meta.description}
 			image="/og-cover.png"
 		/>
 	</head>
 	<body>
-		<a class="skip-link" href="#partner">Skip to content</a>
+		<a class="skip-link" href="#partner">{copy.accessibility.skipLink}</a>
 		<Header />
 		<main class="page">
 			<div class="page-paint" aria-hidden="true">

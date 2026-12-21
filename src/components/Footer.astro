@@ -1,4 +1,7 @@
 ---
+import { getSiteCopy } from '../lib/site-copy';
+
+const copy = await getSiteCopy();
 const today = new Date();
 ---
 
@@ -10,9 +13,9 @@ const today = new Date();
 			<span class="dot dot--teal"></span>
 			<span class="dot dot--mauve"></span>
 		</div>
-		<p class="footer-script">the Alloways</p>
-		<p class="footer-note">With love, from Richmond, Virginia</p>
-		<p class="footer-copy">&copy; {today.getFullYear()} The Alloways</p>
+		<p class="footer-script">{copy.footer.script}</p>
+		<p class="footer-note">{copy.footer.note}</p>
+		<p class="footer-copy">&copy; {today.getFullYear()} {copy.footer.copyrightName}</p>
 	</div>
 </footer>
 

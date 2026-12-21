@@ -1,32 +1,35 @@
 ---
-import { SITE_TITLE, GIVE_URL, MAPS_URL } from '../consts';
+import { GIVE_URL, MAPS_URL } from '../consts';
+import { getSiteCopy } from '../lib/site-copy';
+
+const copy = await getSiteCopy();
 ---
 
 <header class="site-header">
 	<div class="shell header-inner">
-		<a class="wordmark" href="/" aria-label={`${SITE_TITLE} — Home`}>
-			<span class="wordmark-year">2026</span>
-			<span class="wordmark-name">The Alloways</span>
+		<a class="wordmark" href="/" aria-label={copy.header.homeAria}>
+			<span class="wordmark-year">{copy.header.year}</span>
+			<span class="wordmark-name">{copy.header.wordmark}</span>
 		</a>
-		<nav class="site-nav" aria-label="Primary">
-			<a class="nav-link" href="/">Home</a>
+		<nav class="site-nav" aria-label={copy.header.navLabel}>
+			<a class="nav-link" href="/">{copy.header.home}</a>
 			<a
 				class="nav-link"
 				href={MAPS_URL}
 				target="_blank"
 				rel="noopener noreferrer"
-				aria-label="MAPS Global (opens in a new tab)"
+				aria-label={copy.header.mapsAria}
 			>
-				MAPS
+				{copy.header.maps}
 			</a>
 			<a
 				class="nav-link nav-link--give"
 				href={GIVE_URL}
 				target="_blank"
 				rel="noopener noreferrer"
-				aria-label="Give to the Alloways (opens in a new tab)"
+				aria-label={copy.header.giveAria}
 			>
-				Give
+				{copy.header.give}
 			</a>
 		</nav>
 	</div>
