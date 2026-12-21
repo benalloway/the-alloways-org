@@ -432,29 +432,30 @@ const allSlideIds = slides.map((slide) => `letter-${slide.id}`).join(" ");
 			};
 
 			if (slides.length > 1) {
-				if (controls instanceof HTMLElement) controls.hidden = false;
-
 				olderBtn?.addEventListener("click", () => show(current + 1));
 				newerBtn?.addEventListener("click", () => show(current - 1));
 
-				controls.addEventListener("keydown", (event) => {
-					if (
-						event.defaultPrevented ||
-						event.altKey ||
-						event.ctrlKey ||
-						event.metaKey ||
-						event.shiftKey
-					) {
-						return;
-					}
-					let handled = true;
-					if (event.key === "ArrowRight") show(current + 1);
-					else if (event.key === "ArrowLeft") show(current - 1);
-					else if (event.key === "Home") show(0);
-					else if (event.key === "End") show(slides.length - 1);
-					else handled = false;
-					if (handled) event.preventDefault();
-				});
+				if (controls instanceof HTMLElement) {
+					controls.hidden = false;
+					controls.addEventListener("keydown", (event) => {
+						if (
+							event.defaultPrevented ||
+							event.altKey ||
+							event.ctrlKey ||
+							event.metaKey ||
+							event.shiftKey
+						) {
+							return;
+						}
+						let handled = true;
+						if (event.key === "ArrowRight") show(current + 1);
+						else if (event.key === "ArrowLeft") show(current - 1);
+						else if (event.key === "Home") show(0);
+						else if (event.key === "End") show(slides.length - 1);
+						else handled = false;
+						if (handled) event.preventDefault();
+					});
+				}
 
 				let touchStartX = 0;
 				let touchStartY = 0;
