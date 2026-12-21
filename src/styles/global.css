@@ -43,8 +43,12 @@
 	/* Painterly accents, after Karpinsky's ochre, teal, mauve & deep blue */
 	--accent-blue: #2c4a70;
 	--accent-ochre: #b37b2e;
+	--accent-ochre-hover: #c08a3e;
 	--accent-teal: #4c7a78;
 	--accent-mauve: #9a7480;
+
+	/* Interaction state layer */
+	--state-hover: rgba(19, 19, 18, 0.05);
 
 	/* Type */
 	--font-serif: "EB Garamond", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
@@ -350,8 +354,8 @@ figure {
 }
 
 .btn-give:hover {
-	background: #c08a3e;
-	border-color: #c08a3e;
+	background: var(--accent-ochre-hover);
+	border-color: var(--accent-ochre-hover);
 	transform: translateY(-1px);
 }
 
@@ -371,11 +375,10 @@ figure {
 }
 
 .btn-give--secondary:hover {
-	background: rgba(19, 19, 18, 0.04);
+	background: var(--state-hover);
 	border-color: var(--ink);
 }
 
-.btn-give--disabled,
 .btn-give:disabled {
 	background: transparent;
 	color: var(--muted);
@@ -383,8 +386,8 @@ figure {
 	cursor: default;
 }
 
-.btn-give--disabled:hover,
-.btn-give--disabled:active {
+.btn-give:disabled:hover,
+.btn-give:disabled:active {
 	background: transparent;
 	border-color: var(--line);
 	transform: none;
