@@ -1,0 +1,31 @@
+name: Open staging promotion PR
+
+on:
+  push:
+    branches:
+      - staging
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  open-pr:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ensure staging → main PR exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          existing=$(gh pr list --base main --head staging --state open --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            echo "Open staging → main PR already exists: #$existing"
+          else
+            gh pr create \
+              --base main \
+              --head staging \
+              --title "Promote staging to main" \
+              --body "Automated promotion PR from \`staging\` to \`main\`. Review the preview at https://preview.thealloways.org, then approve and merge once ready."
+          fi
