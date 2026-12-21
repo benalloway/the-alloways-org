@@ -14,6 +14,10 @@ jobs:
   open-pr:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
       - name: Ensure staging → main PR exists
         env:
           GH_TOKEN: ${{ github.token }}
@@ -22,10 +26,14 @@ jobs:
           existing=$(gh pr list --base main --head staging --state open --json number --jq '.[0].number // empty')
           if [ -n "$existing" ]; then
             echo "Open staging → main PR already exists: #$existing"
-          else
-            gh pr create \
-              --base main \
-              --head staging \
-              --title "Promote staging to main" \
-              --body "Automated promotion PR from \`staging\` to \`main\`. Review the preview at https://preview.thealloways.org, then approve and merge once ready."
+            exit 0
           fi
+          if git diff --quiet origin/main...HEAD; then
+            echo "No changes between staging and main"
+            exit 0
+          fi
+          gh pr create \
+            --base main \
+            --head staging \
+            --title "Promote staging to main" \
+            --body "Automated promotion PR from \`staging\` to \`main\`. Review the preview at https://preview.thealloways.org, then approve and merge once ready."
