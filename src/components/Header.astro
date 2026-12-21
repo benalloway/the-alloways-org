@@ -52,6 +52,8 @@ import { SITE_TITLE, GIVE_URL, MAPS_URL } from '../consts';
 		display: inline-flex;
 		align-items: baseline;
 		gap: 0.65rem;
+		min-height: 48px;
+		padding-block: 0.65rem;
 		color: var(--ink);
 		text-decoration: none;
 		flex: none;
@@ -74,9 +76,11 @@ import { SITE_TITLE, GIVE_URL, MAPS_URL } from '../consts';
 		gap: clamp(0.9rem, 2.4vw, 1.8rem);
 	}
 	.nav-link {
+		position: relative;
 		display: inline-flex;
 		align-items: center;
-		padding: 0.4rem 0 0.25rem;
+		min-height: 48px;
+		padding: 0;
 		font-family: var(--font-sans);
 		font-size: 0.88rem;
 		font-weight: 400;
@@ -85,22 +89,28 @@ import { SITE_TITLE, GIVE_URL, MAPS_URL } from '../consts';
 		text-transform: uppercase;
 		color: var(--ink-soft);
 		text-decoration: none;
-		border-bottom: 2px solid transparent;
 		white-space: nowrap;
-		transition:
-			color 0.2s ease,
-			border-color 0.2s ease;
+		transition: color 0.2s ease;
+	}
+	.nav-link::after {
+		content: "";
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: 0.7rem;
+		height: 2px;
+		background: transparent;
+		transition: background-color 0.2s ease;
 	}
 	.nav-link:hover {
 		color: var(--ink);
 	}
 	.nav-link--give {
 		color: var(--ink);
-		border-bottom-color: var(--accent-ochre);
 	}
-	.nav-link--give:hover {
-		color: var(--ink);
-		border-bottom-color: var(--accent-ochre);
+	.nav-link--give::after,
+	.nav-link--give:hover::after {
+		background: var(--accent-ochre);
 	}
 	@media (max-width: 560px) {
 		.wordmark-year {

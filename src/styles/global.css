@@ -156,17 +156,21 @@ figure {
 .skip-link {
 	position: absolute;
 	left: 1rem;
-	top: -4rem;
+	top: -5rem;
 	z-index: 100;
-	padding: 0.75rem 1.25rem;
-	background: var(--ink);
-	color: var(--paper);
+	display: inline-flex;
+	align-items: center;
+	min-height: 48px;
+	padding: var(--space-3) var(--space-5);
+	background: var(--paper);
+	color: var(--ink);
+	border: 1px solid var(--ink);
 	font-family: var(--font-sans);
 	font-size: 0.75rem;
 	letter-spacing: 0.12em;
 	text-transform: uppercase;
 	text-decoration: none;
-	border-radius: 999px;
+	border-radius: var(--radius-sm);
 	transition: top 0.2s ease;
 }
 .skip-link:focus {
@@ -363,7 +367,7 @@ figure {
 .btn-give--secondary {
 	background: transparent;
 	color: var(--ink);
-	border-color: rgba(19, 19, 18, 0.28);
+	border-color: var(--ink);
 }
 
 .btn-give--secondary:hover {
@@ -412,26 +416,37 @@ figure {
 }
 
 .scroll-link {
+	position: relative;
 	display: inline-flex;
 	align-items: center;
 	gap: 0.55rem;
-	margin-top: clamp(1.5rem, 2.8vw, 2rem);
-	padding: 0.35rem 0.15rem;
+	min-height: 48px;
+	margin-top: calc(var(--space-5) - var(--space-2));
+	padding: 0 0.15rem;
 	font-family: var(--font-sans);
 	font-size: 0.68rem;
-	font-weight: 500;
+	font-weight: 400;
 	letter-spacing: 0.22em;
 	text-transform: uppercase;
 	color: var(--ink-soft);
 	text-decoration: none;
-	border-bottom: 1px solid var(--line);
-	transition:
-		color 0.2s ease,
-		border-color 0.2s ease;
+	transition: color 0.2s ease;
+}
+.scroll-link::after {
+	content: "";
+	position: absolute;
+	left: 0.15rem;
+	right: 0.15rem;
+	bottom: 0.7rem;
+	height: 1px;
+	background: var(--line);
+	transition: background-color 0.2s ease;
 }
 .scroll-link:hover {
 	color: var(--ink);
-	border-bottom-color: var(--ink);
+}
+.scroll-link:hover::after {
+	background: var(--ink);
 }
 .scroll-link span {
 	display: inline-block;
