@@ -1,62 +1,114 @@
 ---
-import { FUNDRAISING_GOAL, AMOUNT_RAISED, TUITION_AMOUNT } from '../consts';
+import {
+	FUNDRAISING_GOAL,
+	AMOUNT_RAISED,
+	TUITION_AMOUNT,
+	MONTHLY_SUPPORT_GOAL,
+	MONTHLY_SUPPORT_RAISED,
+	MONTHLY_MILESTONE_AMOUNT,
+} from '../consts';
 
 const usd = new Intl.NumberFormat('en-US', {
 	style: 'currency',
 	currency: 'USD',
 	maximumFractionDigits: 0,
 });
-const raised = Math.max(0, AMOUNT_RAISED);
-const goal = Math.max(1, FUNDRAISING_GOAL);
-const progressValue = Math.min(raised, goal);
-const percent = Math.min(100, Math.round((raised / goal) * 100));
-const remaining = Math.max(0, goal - raised);
-const milestonePercent = Math.min(100, (TUITION_AMOUNT / goal) * 100);
+
+// One-time school costs goal.
+const oneTimeRaised = Math.max(0, AMOUNT_RAISED);
+const oneTimeGoal = Math.max(1, FUNDRAISING_GOAL);
+const oneTimeValue = Math.min(oneTimeRaised, oneTimeGoal);
+const oneTimePercent = Math.min(100, Math.round((oneTimeRaised / oneTimeGoal) * 100));
+const oneTimeRemaining = Math.max(0, oneTimeGoal - oneTimeRaised);
+const tuitionPercent = Math.min(100, (TUITION_AMOUNT / oneTimeGoal) * 100);
+
+// Monthly support goal.
+const monthlyRaised = Math.max(0, MONTHLY_SUPPORT_RAISED);
+const monthlyGoal = Math.max(1, MONTHLY_SUPPORT_GOAL);
+const monthlyValue = Math.min(monthlyRaised, monthlyGoal);
+const monthlyPercent = Math.min(100, Math.round((monthlyRaised / monthlyGoal) * 100));
+const monthlyRemaining = Math.max(0, monthlyGoal - monthlyRaised);
+const monthlyMilestonePercent = Math.min(100, (MONTHLY_MILESTONE_AMOUNT / monthlyGoal) * 100);
 ---
 
 <section class="progress" id="progress" aria-labelledby="progress-heading">
 	<div class="shell progress-inner">
 		<div class="progress-head">
-			<div>
-				<p class="eyebrow">Partnership progress</p>
-				<h2 id="progress-heading" class="progress-title type-title">School Support Goal</h2>
-			</div>
+			<p class="eyebrow">Partnership progress</p>
+			<h2 id="progress-heading" class="progress-title type-title">Support Goal</h2>
 			<p class="progress-sub type-subtitle">
-				Our first step toward full-time, long-term ministry&mdash;and the monthly
-				support that makes it possible.
+				Two goals: $12,000 for one-time school costs and $8,500/month for
+				full-time vocational ministry. Will you give toward one or both?
 			</p>
 		</div>
 
-		<div class="progress-topline">
-			<p class="progress-raised">
-				<strong>{usd.format(raised)}</strong> raised of {usd.format(goal)}
+		<div class="goal">
+			<div class="goal-head">
+				<p class="goal-label">One-time school costs</p>
+				<p class="goal-funded">{oneTimePercent}% funded</p>
+			</div>
+			<p class="goal-raised">
+				<strong>{usd.format(oneTimeRaised)}</strong> raised of {usd.format(oneTimeGoal)}
 			</p>
-			<p class="progress-funded">{percent}% funded</p>
+			<div
+				class="goal-track"
+				role="progressbar"
+				aria-label="Progress toward one-time school costs"
+				aria-valuemin="0"
+				aria-valuemax={oneTimeGoal}
+				aria-valuenow={oneTimeValue}
+				aria-valuetext={`${usd.format(oneTimeRaised)} raised of ${usd.format(oneTimeGoal)}`}
+			>
+				<span class="goal-fill" style={`width: ${oneTimePercent}%`}></span>
+				<span
+					class="goal-marker"
+					style={`left: ${tuitionPercent}%`}
+					aria-hidden="true"
+				></span>
+			</div>
+			<div class="goal-meta">
+				<span class="goal-milestone">
+					<span class="goal-marker-key" aria-hidden="true"></span>
+					Tuition
+				</span>
+				<span class="goal-remaining">{usd.format(oneTimeRemaining)} to go</span>
+			</div>
 		</div>
 
-		<div
-			class="progress-track"
-			role="progressbar"
-			aria-label="Partnership progress toward our school support goal"
-			aria-valuemin="0"
-			aria-valuemax={goal}
-			aria-valuenow={progressValue}
-			aria-valuetext={`${usd.format(raised)} raised of ${usd.format(goal)}`}
-		>
-			<span class="progress-fill" style={`width: ${percent}%`}></span>
-			<span
-				class="progress-marker"
-				style={`left: ${milestonePercent}%`}
-				aria-hidden="true"
-			></span>
-		</div>
-
-		<div class="progress-meta">
-			<span class="progress-milestone">
-				<span class="progress-marker-key" aria-hidden="true"></span>
-				Tuition
-			</span>
-			<span class="progress-remaining">{usd.format(remaining)} to go</span>
+		<div class="goal">
+			<div class="goal-head">
+				<p class="goal-label">Monthly support</p>
+				<p class="goal-funded">{monthlyPercent}% funded</p>
+			</div>
+			<p class="goal-raised">
+				<strong>{usd.format(monthlyRaised)}</strong> raised of
+				<span class="goal-amount">{usd.format(monthlyGoal)}/month</span>
+			</p>
+			<div
+				class="goal-track"
+				role="progressbar"
+				aria-label="Progress toward monthly support"
+				aria-valuemin="0"
+				aria-valuemax={monthlyGoal}
+				aria-valuenow={monthlyValue}
+				aria-valuetext={`${usd.format(monthlyRaised)} per month raised of ${usd.format(monthlyGoal)} per month`}
+			>
+				<span class="goal-fill" style={`width: ${monthlyPercent}%`}></span>
+				<span
+					class="goal-marker"
+					style={`left: ${monthlyMilestonePercent}%`}
+					aria-hidden="true"
+				></span>
+			</div>
+			<div class="goal-meta">
+				<span class="goal-milestone">
+					<span class="goal-marker-key" aria-hidden="true"></span>
+					<span class="goal-amount">{usd.format(MONTHLY_MILESTONE_AMOUNT)}/month</span>
+				</span>
+				<span class="goal-remaining">
+					<span class="goal-amount">{usd.format(monthlyRemaining)}/month</span> to go
+				</span>
+			</div>
 		</div>
 	</div>
 </section>
@@ -78,38 +130,59 @@ const milestonePercent = Math.min(100, (TUITION_AMOUNT / goal) * 100);
 	}
 
 	.progress-head {
-		display: flex;
-		align-items: flex-end;
-		justify-content: space-between;
-		gap: var(--space-3) var(--space-6);
-		flex-wrap: wrap;
-		margin-bottom: clamp(var(--space-5), 3vw, var(--space-6));
+		margin-bottom: clamp(var(--space-10), 7vw, var(--space-12));
 	}
 
 	.progress-title {
-		margin: var(--space-3) 0 0;
+		margin-top: var(--space-3);
 	}
 
 	.progress-sub {
-		max-width: 27ch;
-		text-align: right;
+		max-width: 48ch;
+		margin-top: var(--space-4);
+		text-align: left;
 	}
 
-	.progress-topline {
+	.goal + .goal {
+		margin-top: clamp(var(--space-7), 4.5vw, var(--space-10));
+	}
+
+	.goal-head {
 		display: flex;
 		align-items: baseline;
 		justify-content: space-between;
-		gap: var(--space-2) var(--space-4);
 		flex-wrap: wrap;
+		gap: var(--space-2) var(--space-5);
 	}
 
-	.progress-raised {
+	.goal-label {
+		font-family: var(--font-sans);
+		font-size: var(--text-action);
+		font-weight: var(--font-weight-medium);
+		line-height: var(--leading-label);
+		letter-spacing: var(--tracking-action);
+		text-transform: uppercase;
+		color: var(--color-text);
+	}
+
+	.goal-funded {
+		font-family: var(--font-sans);
+		font-size: var(--text-meta);
+		font-weight: var(--font-weight-medium);
+		line-height: var(--leading-label);
+		letter-spacing: var(--tracking-action);
+		text-transform: uppercase;
+		color: var(--color-text-muted);
+	}
+
+	.goal-raised {
+		margin-top: var(--space-3);
 		font-family: var(--font-serif);
 		font-size: var(--text-stat-label);
 		color: var(--color-text-soft);
 	}
 
-	.progress-raised strong {
+	.goal-raised strong {
 		margin-right: 0.12em;
 		font-size: var(--text-stat);
 		font-weight: var(--font-weight-medium);
@@ -118,24 +191,19 @@ const milestonePercent = Math.min(100, (TUITION_AMOUNT / goal) * 100);
 		color: var(--color-text);
 	}
 
-	.progress-funded {
-		font-family: var(--font-sans);
-		font-size: var(--text-eyebrow);
-		font-weight: var(--font-weight-medium);
-		letter-spacing: var(--tracking-label);
-		text-transform: uppercase;
-		color: var(--color-text);
+	.goal-amount {
+		white-space: nowrap;
 	}
 
-	.progress-track {
+	.goal-track {
 		position: relative;
 		height: var(--space-3);
-		margin: var(--space-5) 0 var(--space-4);
+		margin: var(--space-4) 0;
 		border-radius: var(--radius-full);
 		background: var(--color-track);
 	}
 
-	.progress-fill {
+	.goal-fill {
 		display: block;
 		height: 100%;
 		border-radius: inherit;
@@ -149,7 +217,7 @@ const milestonePercent = Math.min(100, (TUITION_AMOUNT / goal) * 100);
 		transition: width var(--duration-slow) var(--ease-standard);
 	}
 
-	.progress-marker {
+	.goal-marker {
 		position: absolute;
 		top: -5px;
 		bottom: -5px;
@@ -160,12 +228,12 @@ const milestonePercent = Math.min(100, (TUITION_AMOUNT / goal) * 100);
 		transform: translateX(-1px);
 	}
 
-	.progress-meta {
+	.goal-meta {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: var(--space-2) var(--space-5);
 		flex-wrap: wrap;
+		gap: var(--space-2) var(--space-5);
 		font-family: var(--font-sans);
 		font-size: var(--text-meta);
 		font-weight: var(--font-weight-medium);
@@ -175,13 +243,13 @@ const milestonePercent = Math.min(100, (TUITION_AMOUNT / goal) * 100);
 		color: var(--color-text-muted);
 	}
 
-	.progress-milestone {
+	.goal-milestone {
 		display: inline-flex;
 		align-items: center;
 		gap: var(--space-2);
 	}
 
-	.progress-marker-key {
+	.goal-marker-key {
 		display: inline-block;
 		width: 2px;
 		height: var(--space-3);
@@ -191,21 +259,13 @@ const milestonePercent = Math.min(100, (TUITION_AMOUNT / goal) * 100);
 		flex: none;
 	}
 
-	@media (max-width: 900px) {
-		.progress-sub {
-			max-width: 40ch;
-			text-align: left;
-		}
-	}
-
 	@media (max-width: 480px) {
-		.progress-topline {
-			flex-direction: column;
-			gap: var(--space-1);
-		}
-
 		.progress-title {
 			font-size: var(--text-title-compact);
+		}
+
+		.goal-head {
+			gap: var(--space-1) var(--space-4);
 		}
 	}
 </style>

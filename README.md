@@ -6,7 +6,9 @@ Built with [Astro](https://astro.build) and deployed to Cloudflare Workers (stat
 
 1. **Sticky header** — wordmark plus plain-text Home, MAPS (`https://mapsglobal.org`, opens in a new tab), and Give links; Give carries a 2px blue underline (`--color-nav-underline`).
 2. **Opening giving section** — “Will you partner with us?” with the family photo from our Canva card, a concise ask (February start at MAPS Global School; $6,700 first-semester tuition due February 19; $12,000 goal covering that plus daycare and school supplies; one-time or monthly gift of any amount), and two buttons: **Give once** (ochre fill with ink text → MAPS Global giving portal) and **Give monthly** (outlined; waiting on its link, disabled until set).
-3. **Partnership progress** — “School Support Goal” (“Our first step toward full-time, long-term ministry—and the monthly support that makes it possible.”), goal bar and stats (`$0 raised of $12,000`, `0% funded`, `$12,000 to go`, plus a milestone marker labeled “Tuition” at the $6,700 portion).
+3. **Partnership progress** — “Support Goal” (“Two goals: $12,000 for one-time school costs and $8,500/month for full-time vocational ministry. Will you give toward one or both?”), with two stacked progress bars:
+   - **One-time school costs** — `$0 raised of $12,000`, `0% funded`, `$12,000 to go`, plus a milestone marker labeled “Tuition” at $6,700.
+   - **Monthly support** — `$0 raised of $8,500/month`, `0% funded`, `$8,500/month to go`, plus a milestone marker labeled “$5,000/month” at $5,000.
 4. **The letter** from the Alloways.
 5. **Footer** — four colored dots, Pinyon Script “the Alloways”, italic note, tracked copyright.
 
@@ -17,9 +19,9 @@ The four boys’ portraits live on our printed Christmas card, not on the site.
 - **Give once** and the header **Give** link open the MAPS Global portal in a new tab:
   `https://mapsglobal.alignlearning.app/student_binders/6b1617f8a745a600028873e9/contributions/new`
 - **Give monthly** is driven by `GIVE_MONTHLY_URL` in `src/consts.ts`. Paste the monthly link there and the button becomes active. While empty it renders as a disabled outlined button.
-- **Progress tracker** is driven by `AMOUNT_RAISED`, `FUNDRAISING_GOAL`, and `TUITION_AMOUNT` in `src/consts.ts` — update `AMOUNT_RAISED` as gifts come in.
-- First semester tuition: **$6,700** (due February 19)
-- Overall fundraising goal: **$12,000**
+- **Progress tracker** is driven by `AMOUNT_RAISED`, `FUNDRAISING_GOAL`, `TUITION_AMOUNT`, `MONTHLY_SUPPORT_RAISED`, `MONTHLY_SUPPORT_GOAL`, and `MONTHLY_MILESTONE_AMOUNT` in `src/consts.ts` — update `AMOUNT_RAISED` as one-time gifts come in and `MONTHLY_SUPPORT_RAISED` as monthly commitments come in.
+- One-time school-costs goal: **$12,000** (first-semester tuition milestone: **$6,700**, due February 19)
+- Monthly support goal: **$8,500/month** (milestone: **$5,000/month**)
 - Anything given beyond the $6,700 tuition portion goes toward daycare and school supplies.
 
 ## Design system & tokens
@@ -65,7 +67,7 @@ npm run deploy
 - `src/components/PaintBlob.astro` — reusable SVG paint splotch primitive (defaults to the brand blue token)
 - `src/components/Button.astro` — reusable CTA (`variant: primary | secondary`, `href`, `external`, `disabled`, `ariaLabel`, `title`)
 - `src/components/GivingHero.astro` — opening giving section: copy, family photo, Give once / Give monthly, scroll link
-- `src/components/SupportProgress.astro` — progress tracker and calculations from `AMOUNT_RAISED`, `FUNDRAISING_GOAL`, and `TUITION_AMOUNT`
+- `src/components/SupportProgress.astro` — two-bar “Support Goal” progress tracker and calculations from the one-time and monthly figures in `src/consts.ts`
 - `src/components/Letter.astro` — the Alloways 2026 Christmas letter and signoff
 - `src/consts.ts` — site metadata, giving URLs (`GIVE_URL`, `GIVE_MONTHLY_URL`), MAPS URL, and progress figures
 - `public/images/` — family photo taken from our Canva card

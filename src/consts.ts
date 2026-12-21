@@ -14,7 +14,11 @@ export const GIVE_MONTHLY_URL = "";
 
 export const MAPS_URL = "https://mapsglobal.org";
 
-// Progress tracker inputs — update AMOUNT_RAISED as gifts come in.
-export const FUNDRAISING_GOAL = 12000;
-export const AMOUNT_RAISED = 0;
-export const TUITION_AMOUNT = 6700;
+// Progress tracker inputs — update AMOUNT_RAISED as one-time gifts come in
+// and MONTHLY_SUPPORT_RAISED as monthly commitments come in.
+export const FUNDRAISING_GOAL = 12000; // One-time school costs goal
+export const AMOUNT_RAISED = 0; // One-time gifts raised
+export const TUITION_AMOUNT = 6700; // One-time milestone (first-semester tuition)
+export const MONTHLY_SUPPORT_GOAL = 8500; // Monthly support goal
+export const MONTHLY_SUPPORT_RAISED = 0; // Monthly commitments raised
+export const MONTHLY_MILESTONE_AMOUNT = 5000; // Monthly milestone
