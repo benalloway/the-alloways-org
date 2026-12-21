@@ -23,7 +23,7 @@ Also available: `npm run build`, `npm run preview`, `npm run deploy`, `npm run l
 
 ## Design
 
-Design values live in `src/styles/tokens.css`: palette primitives, semantic color roles, typography, spacing/layout, and motion. Component styles are scoped and consume those tokens. `npm run lint:tokens` fails on raw colors, font sizes, spacing, motion, or unknown tokens outside `tokens.css`. Global typography roles and base styles live in `src/styles/global.css`.
+Design values live in `src/styles/tokens.css`: palette primitives, semantic color roles, typography, spacing/layout, and motion. Component styles are scoped and consume those tokens. `npm run lint:tokens` fails on raw colors or font sizes outside `tokens.css`, raw spacing or motion in components, or unknown tokens. Global typography roles and base styles live in `src/styles/global.css`.
 
 ## Deploy & preview
 
