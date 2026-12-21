@@ -19,7 +19,7 @@ The four boys’ portraits live on our printed Christmas card, not on the site.
 - **Give once** and the header **Give** link open the MAPS Global portal in a new tab:
   `https://mapsglobal.alignlearning.app/student_binders/6b1617f8a745a600028873e9/contributions/new`
 - **Give monthly** is driven by `GIVE_MONTHLY_URL` in `src/consts.ts`. Paste the monthly link there and the button becomes active. While empty it renders as a disabled outlined button.
-- **Progress tracker** is driven by `AMOUNT_RAISED`, `FUNDRAISING_GOAL`, `TUITION_AMOUNT`, `MONTHLY_SUPPORT_RAISED`, `MONTHLY_SUPPORT_GOAL`, and `MONTHLY_MILESTONE_AMOUNT` in `src/consts.ts` — update `AMOUNT_RAISED` as one-time gifts come in and `MONTHLY_SUPPORT_RAISED` as monthly commitments come in.
+- **Progress tracker** is driven by `AMOUNT_RAISED`, `FUNDRAISING_GOAL`, `TUITION_AMOUNT`, `MONTHLY_SUPPORT_RAISED`, `MONTHLY_SUPPORT_GOAL`, and `MONTHLY_MILESTONE_AMOUNT` in `src/consts.ts` — update `AMOUNT_RAISED` as one-time gifts come in and `MONTHLY_SUPPORT_RAISED` as monthly commitments come in. The ask subline and both bars derive their figures from these constants.
 - One-time school-costs goal: **$12,000** (first-semester tuition milestone: **$6,700**, due February 19)
 - Monthly support goal: **$8,500/month** (milestone: **$5,000/month**)
 - Anything given beyond the $6,700 tuition portion goes toward daycare and school supplies.
@@ -28,15 +28,15 @@ The four boys’ portraits live on our printed Christmas card, not on the site.
 
 `src/styles/tokens.css` is the single source of truth for design values, organized in tiers:
 
-- **Palette primitives** (`--palette-*`) — raw hex lives only here: paper `#fbfaf7`, white, ink `#131312`, soft/muted neutrals, and the four brand colours blue `#2c4a70`, ochre `#b37b2e` (hover/bright `#c08a3e`), teal `#4c7a78`, mauve `#9a7480`.
+- **Palette primitives** (`--palette-*`) — raw hex in `src/` lives only here (static `public/favicon.svg` keeps its own colors): paper `#fbfaf7`, white, ink `#131312`, soft/muted neutrals, and the four brand colours blue `#2c4a70`, ochre `#b37b2e` (hover/bright `#c08a3e`), teal `#4c7a78`, mauve `#9a7480`.
 - **Semantic colour roles** (`--color-*`) — surfaces, text, border/track, hover state, focus, selection, actions, brand roles, header surface, and `--color-nav-underline` (blue; Give’s underline). Translucent roles derive from primitives with `color-mix(in srgb, ...)` so changing a primitive updates its roles. Primary action is ochre via `--color-action-primary`; focus is blue.
 - **Typography** — `--font-serif` (EB Garamond), `--font-sans` (Jost), `--font-script` (Pinyon Script), weights, role sizes (`--text-*`), line-height (`--leading-*`), and tracking (`--tracking-*`).
-- **Spacing/layout** — `--space-1..12` on a 4px baseline / 8px rhythm, `--gutter`, `--section-gap` (64px mobile → 96px desktop), `--shell: 1120px`, `--touch-target: 48px`.
-- **Shape/motion** — `--radius-sm` 8px, `--radius-md` 12px, `--radius-lg` 16px, `--radius-full` 999px; `--duration-fast`, `--duration-slow`, `--ease-standard`.
+- **Spacing/layout** — `--space-1..12` on a 4px baseline / 8px rhythm, `--gutter`, `--section-gap` (64px mobile → 96px desktop), `--shell: 1120px`, `--touch-target: 48px`, plus component-rhythm tokens such as `--gap-hero` and `--flow-paragraph`.
+- **Shape/motion** — `--radius-sm` 8px, `--radius-md` 12px, `--radius-lg` 16px, `--radius-full` 999px; `--duration-fast`, `--duration-slow`, `--duration-ambient`, `--ease-standard`, `--ease-ambient`.
 
 `src/styles/global.css` imports `tokens.css` and holds `@font-face`, base/reset, global typography role classes (`.type-display`, `.type-title`, `.type-subtitle`, `.type-lead`, `.type-body`, `.eyebrow` / `.type-eyebrow`, `.type-label`), layout utilities, skip-link/focus styles, and page-level paint-blob rules. Section/component styles are component-scoped.
 
-**Rules:** add new raw values only to `tokens.css`; never hard-code colours, font sizes, or spacing in components. Compose the global typography roles with layout classes, override only component-specific details via tokens, and reuse `Button` for CTAs.
+**Rules:** add new palette, typography, and layout-spacing values only to `tokens.css`; never hard-code colours, font sizes, or layout spacing in components. Compose the global typography roles with layout classes, override only component-specific details via tokens, and reuse `Button` for CTAs. Tiny graphic geometry (marker hairlines, shadows, dots) stays local.
 
 ## Develop
 
@@ -67,7 +67,7 @@ npm run deploy
 - `src/components/PaintBlob.astro` — reusable SVG paint splotch primitive (defaults to the brand blue token)
 - `src/components/Button.astro` — reusable CTA (`variant: primary | secondary`, `href`, `external`, `disabled`, `ariaLabel`, `title`)
 - `src/components/GivingHero.astro` — opening giving section: copy, family photo, Give once / Give monthly, scroll link
-- `src/components/SupportProgress.astro` — two-bar “Support Goal” progress tracker and calculations from the one-time and monthly figures in `src/consts.ts`
+- `src/components/SupportProgress.astro` — two-bar “Support Goal” progress tracker; ask subline and calculations derive from the one-time and monthly figures in `src/consts.ts`
 - `src/components/Letter.astro` — the Alloways 2026 Christmas letter and signoff
 - `src/consts.ts` — site metadata, giving URLs (`GIVE_URL`, `GIVE_MONTHLY_URL`), MAPS URL, and progress figures
 - `public/images/` — family photo taken from our Canva card

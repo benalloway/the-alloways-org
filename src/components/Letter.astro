@@ -70,12 +70,12 @@
 	}
 
 	.letter p {
-		margin-bottom: 1.45em;
+		margin-bottom: var(--flow-paragraph);
 	}
 
 	.letter p:first-of-type::first-letter {
 		float: left;
-		padding: 0.1em 0.12em 0 0;
+		padding: var(--padding-dropcap);
 		font-family: var(--font-serif);
 		font-size: var(--text-dropcap);
 		font-weight: var(--font-weight-medium);
@@ -96,14 +96,14 @@
 		font-family: var(--font-serif);
 		font-size: var(--text-signoff-love);
 		font-style: italic;
-		line-height: 1.4;
+		line-height: var(--leading-signoff-love);
 		color: var(--color-text);
 	}
 
 	.signoff-names {
 		font-family: var(--font-serif);
 		font-size: var(--text-signoff-names);
-		line-height: 1.75;
+		line-height: var(--leading-signoff-names);
 		color: var(--color-text-soft);
 	}
 

@@ -98,10 +98,16 @@
 	--leading-script: 1;
 	--leading-dropcap: 0.76;
 	--leading-nav: 1;
+	--leading-action: 1.1;
+	--leading-none: 1;
+	--leading-stat: 0.9;
+	--leading-signoff-love: 1.4;
+	--leading-signoff-names: 1.75;
 
 	/* Tracking */
 	--tracking-display: -0.015em;
 	--tracking-title: -0.012em;
+	--tracking-stat: -0.02em;
 	--tracking-eyebrow: 0.24em;
 	--tracking-label: 0.2em;
 	--tracking-action: 0.16em;
@@ -113,7 +119,6 @@
 	--tracking-year: 0.24em;
 	--tracking-wordmark: 0.01em;
 	--tracking-skip-link: 0.12em;
-	--tracking-signoff: 0;
 
 	/* ----------------------------------------------------------------------
 	   4. Spacing & layout
@@ -137,6 +142,12 @@
 	--section-gap: clamp(var(--space-10), 9vw, var(--space-12));
 	--touch-target: 48px;
 
+	/* Component rhythm */
+	--gap-hero: clamp(var(--space-6), 5vw, 4.5rem);
+	--flow-paragraph: 1.45em;
+	--padding-dropcap: 0.1em 0.12em 0 0;
+	--space-stat-gap: 0.12em;
+
 	/* ----------------------------------------------------------------------
 	   5. Shape & motion
 	   ---------------------------------------------------------------------- */
@@ -146,5 +157,7 @@
 	--radius-full: 999px;
 	--duration-fast: 0.2s;
 	--duration-slow: 0.6s;
+	--duration-ambient: 2.6s;
 	--ease-standard: ease;
+	--ease-ambient: ease-in-out;
 }

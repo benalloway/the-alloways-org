@@ -42,7 +42,7 @@ const hasMonthly = GIVE_MONTHLY_URL.trim().length > 0;
 				}
 			</div>
 
-			<a class="scroll-link" href="#progress">
+			<a class="scroll-link type-label" href="#progress">
 				See our progress <span aria-hidden="true">↓</span>
 			</a>
 		</div>
@@ -59,7 +59,7 @@ const hasMonthly = GIVE_MONTHLY_URL.trim().length > 0;
 					fetchpriority="high"
 					decoding="async"
 				/>
-				<figcaption>The Alloways &middot; Richmond, Virginia</figcaption>
+				<figcaption class="type-label">The Alloways &middot; Richmond, Virginia</figcaption>
 			</figure>
 		</div>
 	</div>
@@ -81,7 +81,7 @@ const hasMonthly = GIVE_MONTHLY_URL.trim().length > 0;
 		display: grid;
 		grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.82fr);
 		align-items: center;
-		gap: clamp(2rem, 5vw, 4.5rem);
+		gap: var(--gap-hero);
 	}
 
 	.partner-copy-col {
@@ -119,11 +119,9 @@ const hasMonthly = GIVE_MONTHLY_URL.trim().length > 0;
 		min-height: var(--touch-target);
 		margin-top: var(--space-5);
 		padding: 0 var(--space-1);
-		font-family: var(--font-sans);
 		font-size: var(--text-eyebrow);
 		font-weight: var(--font-weight-regular);
 		letter-spacing: var(--tracking-eyebrow);
-		text-transform: uppercase;
 		color: var(--color-text-soft);
 		text-decoration: none;
 		transition: color var(--duration-fast) var(--ease-standard);
@@ -151,8 +149,8 @@ const hasMonthly = GIVE_MONTHLY_URL.trim().length > 0;
 	.scroll-link span {
 		display: inline-block;
 		font-size: var(--text-nav);
-		line-height: 1;
-		animation: bob 2.6s ease-in-out infinite;
+		line-height: var(--leading-none);
+		animation: bob var(--duration-ambient) var(--ease-ambient) infinite;
 	}
 
 	@keyframes bob {
@@ -193,14 +191,10 @@ const hasMonthly = GIVE_MONTHLY_URL.trim().length > 0;
 
 	.partner-photo figcaption {
 		padding: var(--space-3) var(--space-1) var(--space-3);
-		font-family: var(--font-sans);
 		font-size: var(--text-photo-caption);
-		font-weight: var(--font-weight-medium);
 		line-height: var(--leading-body-sm);
-		letter-spacing: var(--tracking-label);
-		text-transform: uppercase;
+		letter-spacing: var(--tracking-caption);
 		text-align: center;
-		color: var(--color-text-muted);
 	}
 
 	@media (max-width: 900px) {

@@ -14,21 +14,72 @@ const usd = new Intl.NumberFormat('en-US', {
 	maximumFractionDigits: 0,
 });
 
-// One-time school costs goal.
-const oneTimeRaised = Math.max(0, AMOUNT_RAISED);
 const oneTimeGoal = Math.max(1, FUNDRAISING_GOAL);
-const oneTimeValue = Math.min(oneTimeRaised, oneTimeGoal);
-const oneTimePercent = Math.min(100, Math.round((oneTimeRaised / oneTimeGoal) * 100));
-const oneTimeRemaining = Math.max(0, oneTimeGoal - oneTimeRaised);
-const tuitionPercent = Math.min(100, (TUITION_AMOUNT / oneTimeGoal) * 100);
-
-// Monthly support goal.
-const monthlyRaised = Math.max(0, MONTHLY_SUPPORT_RAISED);
 const monthlyGoal = Math.max(1, MONTHLY_SUPPORT_GOAL);
-const monthlyValue = Math.min(monthlyRaised, monthlyGoal);
-const monthlyPercent = Math.min(100, Math.round((monthlyRaised / monthlyGoal) * 100));
-const monthlyRemaining = Math.max(0, monthlyGoal - monthlyRaised);
-const monthlyMilestonePercent = Math.min(100, (MONTHLY_MILESTONE_AMOUNT / monthlyGoal) * 100);
+
+const askSubline = `Two goals: ${usd.format(oneTimeGoal)} for one-time school costs and ${usd.format(monthlyGoal)}/month for full-time vocational ministry. Will you give toward one or both?`;
+
+interface GoalConfig {
+	label: string;
+	ariaLabel: string;
+	raised: number;
+	goal: number;
+	milestone: number;
+	milestoneLabel?: string;
+	monthly?: boolean;
+}
+
+function buildGoal({
+	label,
+	ariaLabel,
+	raised,
+	goal,
+	milestone,
+	milestoneLabel = '',
+	monthly = false,
+}: GoalConfig) {
+	const safeGoal = Math.max(1, goal);
+	const safeRaised = Math.max(0, raised);
+	const value = Math.min(safeRaised, safeGoal);
+	const percent = Math.min(100, Math.round((safeRaised / safeGoal) * 100));
+	const remaining = Math.max(0, safeGoal - safeRaised);
+	const milestonePercent = Math.min(100, (milestone / safeGoal) * 100);
+	const suffix = monthly ? '/month' : '';
+	const per = monthly ? ' per month' : '';
+
+	return {
+		label,
+		ariaLabel,
+		goal: safeGoal,
+		value,
+		percent,
+		milestonePercent,
+		milestoneLabel: monthly ? `${usd.format(milestone)}/month` : milestoneLabel,
+		raisedAmount: usd.format(safeRaised),
+		goalAmount: `${usd.format(safeGoal)}${suffix}`,
+		remainingLabel: `${usd.format(remaining)}${suffix} to go`,
+		ariaValueText: `${usd.format(safeRaised)}${per} raised of ${usd.format(safeGoal)}${per}`,
+	};
+}
+
+const goals = [
+	buildGoal({
+		label: 'One-time school costs',
+		ariaLabel: 'Progress toward one-time school costs',
+		raised: AMOUNT_RAISED,
+		goal: oneTimeGoal,
+		milestone: TUITION_AMOUNT,
+		milestoneLabel: 'Tuition',
+	}),
+	buildGoal({
+		label: 'Monthly support',
+		ariaLabel: 'Progress toward monthly support',
+		raised: MONTHLY_SUPPORT_RAISED,
+		goal: monthlyGoal,
+		milestone: MONTHLY_MILESTONE_AMOUNT,
+		monthly: true,
+	}),
+];
 ---
 
 <section class="progress" id="progress" aria-labelledby="progress-heading">
@@ -36,80 +87,46 @@ const monthlyMilestonePercent = Math.min(100, (MONTHLY_MILESTONE_AMOUNT / monthl
 		<div class="progress-head">
 			<p class="eyebrow">Partnership progress</p>
 			<h2 id="progress-heading" class="progress-title type-title">Support Goal</h2>
-			<p class="progress-sub type-subtitle">
-				Two goals: $12,000 for one-time school costs and $8,500/month for
-				full-time vocational ministry. Will you give toward one or both?
-			</p>
+			<p class="progress-sub type-subtitle">{askSubline}</p>
 		</div>
 
-		<div class="goal">
-			<div class="goal-head">
-				<p class="goal-label">One-time school costs</p>
-				<p class="goal-funded">{oneTimePercent}% funded</p>
-			</div>
-			<p class="goal-raised">
-				<strong>{usd.format(oneTimeRaised)}</strong> raised of {usd.format(oneTimeGoal)}
-			</p>
-			<div
-				class="goal-track"
-				role="progressbar"
-				aria-label="Progress toward one-time school costs"
-				aria-valuemin="0"
-				aria-valuemax={oneTimeGoal}
-				aria-valuenow={oneTimeValue}
-				aria-valuetext={`${usd.format(oneTimeRaised)} raised of ${usd.format(oneTimeGoal)}`}
-			>
-				<span class="goal-fill" style={`width: ${oneTimePercent}%`}></span>
-				<span
-					class="goal-marker"
-					style={`left: ${tuitionPercent}%`}
-					aria-hidden="true"
-				></span>
-			</div>
-			<div class="goal-meta">
-				<span class="goal-milestone">
-					<span class="goal-marker-key" aria-hidden="true"></span>
-					Tuition
-				</span>
-				<span class="goal-remaining">{usd.format(oneTimeRemaining)} to go</span>
-			</div>
-		</div>
-
-		<div class="goal">
-			<div class="goal-head">
-				<p class="goal-label">Monthly support</p>
-				<p class="goal-funded">{monthlyPercent}% funded</p>
-			</div>
-			<p class="goal-raised">
-				<strong>{usd.format(monthlyRaised)}</strong> raised of
-				<span class="goal-amount">{usd.format(monthlyGoal)}/month</span>
-			</p>
-			<div
-				class="goal-track"
-				role="progressbar"
-				aria-label="Progress toward monthly support"
-				aria-valuemin="0"
-				aria-valuemax={monthlyGoal}
-				aria-valuenow={monthlyValue}
-				aria-valuetext={`${usd.format(monthlyRaised)} per month raised of ${usd.format(monthlyGoal)} per month`}
-			>
-				<span class="goal-fill" style={`width: ${monthlyPercent}%`}></span>
-				<span
-					class="goal-marker"
-					style={`left: ${monthlyMilestonePercent}%`}
-					aria-hidden="true"
-				></span>
-			</div>
-			<div class="goal-meta">
-				<span class="goal-milestone">
-					<span class="goal-marker-key" aria-hidden="true"></span>
-					<span class="goal-amount">{usd.format(MONTHLY_MILESTONE_AMOUNT)}/month</span>
-				</span>
-				<span class="goal-remaining">
-					<span class="goal-amount">{usd.format(monthlyRemaining)}/month</span> to go
-				</span>
-			</div>
-		</div>
+		{
+			goals.map((goal) => (
+				<div class="goal">
+					<div class="goal-head">
+						<h3 class="goal-label type-label">{goal.label}</h3>
+						<p class="goal-funded type-label">{goal.percent}% funded</p>
+					</div>
+					<p class="goal-raised">
+						<strong>{goal.raisedAmount}</strong> raised of
+						<span class="goal-amount">{goal.goalAmount}</span>
+					</p>
+					<div
+						class="goal-track"
+						role="progressbar"
+						aria-label={goal.ariaLabel}
+						aria-valuemin="0"
+						aria-valuemax={goal.goal}
+						aria-valuenow={goal.value}
+						aria-valuetext={goal.ariaValueText}
+					>
+						<span class="goal-fill" style={`width: ${goal.percent}%`} />
+						<span
+							class="goal-marker"
+							style={`left: ${goal.milestonePercent}%`}
+							aria-hidden="true"
+						/>
+					</div>
+					<div class="goal-meta type-label">
+						<span class="goal-milestone">
+							<span class="goal-marker-key" aria-hidden="true" />
+							<span class="goal-amount">{goal.milestoneLabel}</span>
+						</span>
+						<span class="goal-remaining">{goal.remainingLabel}</span>
+					</div>
+				</div>
+			))
+		}
 	</div>
 </section>
 
@@ -156,23 +173,14 @@ const monthlyMilestonePercent = Math.min(100, (MONTHLY_MILESTONE_AMOUNT / monthl
 	}
 
 	.goal-label {
-		font-family: var(--font-sans);
 		font-size: var(--text-action);
-		font-weight: var(--font-weight-medium);
-		line-height: var(--leading-label);
 		letter-spacing: var(--tracking-action);
-		text-transform: uppercase;
 		color: var(--color-text);
 	}
 
 	.goal-funded {
-		font-family: var(--font-sans);
 		font-size: var(--text-meta);
-		font-weight: var(--font-weight-medium);
-		line-height: var(--leading-label);
 		letter-spacing: var(--tracking-action);
-		text-transform: uppercase;
-		color: var(--color-text-muted);
 	}
 
 	.goal-raised {
@@ -183,11 +191,11 @@ const monthlyMilestonePercent = Math.min(100, (MONTHLY_MILESTONE_AMOUNT / monthl
 	}
 
 	.goal-raised strong {
-		margin-right: 0.12em;
+		margin-right: var(--space-stat-gap);
 		font-size: var(--text-stat);
 		font-weight: var(--font-weight-medium);
-		line-height: 0.9;
-		letter-spacing: -0.02em;
+		line-height: var(--leading-stat);
+		letter-spacing: var(--tracking-stat);
 		color: var(--color-text);
 	}
 
@@ -234,19 +242,20 @@ const monthlyMilestonePercent = Math.min(100, (MONTHLY_MILESTONE_AMOUNT / monthl
 		justify-content: space-between;
 		flex-wrap: wrap;
 		gap: var(--space-2) var(--space-5);
-		font-family: var(--font-sans);
 		font-size: var(--text-meta);
-		font-weight: var(--font-weight-medium);
 		line-height: var(--leading-body-sm);
 		letter-spacing: var(--tracking-action);
-		text-transform: uppercase;
-		color: var(--color-text-muted);
 	}
 
 	.goal-milestone {
 		display: inline-flex;
 		align-items: center;
 		gap: var(--space-2);
+		white-space: nowrap;
+	}
+
+	.goal-remaining {
+		white-space: nowrap;
 	}
 
 	.goal-marker-key {
