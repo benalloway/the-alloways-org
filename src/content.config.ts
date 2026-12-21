@@ -5,7 +5,8 @@ import { z } from "astro/zod";
 const text = () => z.string().trim().min(1);
 const hasPlaceholders = (value: string, required: string[]) =>
 	required.every((placeholder) => value.includes(placeholder));
-const inlineHtml = (value: string) => !/<(?!\/?(?:strong|em|br)\b)[^>]*>/i.test(value);
+const inlineHtml = (value: string) =>
+	!value.replace(/<\/?(?:strong|em)\s*>|<br\s*\/?>/gi, "").includes("<");
 
 const letters = defineCollection({
 	loader: glob({ base: "./src/content/letters", pattern: "**/[^_]*.md" }),

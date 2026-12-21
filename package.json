@@ -8,14 +8,12 @@
 		"node": ">=22"
 	},
 	"scripts": {
-		"astro": "astro",
 		"dev": "astro dev",
 		"lint:tokens": "node scripts/lint-tokens.mjs",
 		"build": "npm run lint:tokens && astro build",
 		"preview": "npm run build && wrangler dev",
 		"check": "npm run lint:tokens && astro build && tsc && wrangler deploy --dry-run",
-		"deploy": "npm run build && wrangler deploy",
-		"cf-typegen": "wrangler types"
+		"deploy": "npm run build && wrangler deploy"
 	},
 	"dependencies": {
 		"@astrojs/cloudflare": "12.6.12",

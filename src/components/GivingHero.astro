@@ -3,17 +3,13 @@ import GiveActions from './GiveActions.astro';
 import ProgressLink from './ProgressLink.astro';
 import { getSiteCopy } from '../lib/site-copy';
 import { fillTemplate } from '../lib/template';
+import { formatUsd } from '../lib/format';
 import { FUNDRAISING_GOAL, TUITION_AMOUNT } from '../consts';
 
 const copy = await getSiteCopy();
-const usd = new Intl.NumberFormat('en-US', {
-	style: 'currency',
-	currency: 'USD',
-	maximumFractionDigits: 0,
-});
 const heroParagraph = fillTemplate(copy.hero.paragraph, {
-	tuition: usd.format(Math.max(0, TUITION_AMOUNT)),
-	goal: usd.format(Math.max(1, FUNDRAISING_GOAL)),
+	tuition: formatUsd(Math.max(0, TUITION_AMOUNT)),
+	goal: formatUsd(Math.max(1, FUNDRAISING_GOAL)),
 });
 ---
 

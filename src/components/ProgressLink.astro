@@ -1,13 +1,12 @@
 ---
 interface Props {
-	href?: string;
 	label: string;
 }
 
-const { href = "#progress", label } = Astro.props;
+const { label } = Astro.props;
 ---
 
-<a class="progress-link" href={href}>
+<a class="progress-link" href="#progress">
 	<span class="progress-link-label">{label}</span>
 </a>
 

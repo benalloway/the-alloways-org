@@ -35,6 +35,7 @@
 	--color-nav-underline: var(--palette-blue);
 	--color-selection-bg: var(--palette-ochre);
 	--color-selection-text: var(--palette-ink);
+	--color-accent-ochre-text: color-mix(in srgb, var(--palette-ochre) 80%, var(--palette-ink));
 	--color-action-primary: var(--palette-ochre);
 	--color-action-primary-hover: var(--palette-ochre-bright);
 	--color-on-action-primary: var(--palette-ink);
@@ -154,7 +155,6 @@
 	   ---------------------------------------------------------------------- */
 	--radius-sm: 8px;
 	--radius-md: 12px;
-	--radius-lg: 16px;
 	--radius-full: 999px;
 	--duration-fast: 0.2s;
 	--duration-slow: 0.6s;

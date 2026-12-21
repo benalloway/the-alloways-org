@@ -24,8 +24,5 @@ export default defineConfig({
 	// passthrough avoids requiring sharp to build content-collection Markdown.
 	adapter: cloudflare({
 		imageService: "passthrough",
-		platformProxy: {
-			enabled: true,
-		},
 	}),
 });
