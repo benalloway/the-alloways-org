@@ -4,12 +4,6 @@ const today = new Date();
 
 <footer class="site-footer">
 	<div class="shell footer-inner">
-		<div class="paint-dots" aria-hidden="true">
-			<span class="dot dot--blue"></span>
-			<span class="dot dot--ochre"></span>
-			<span class="dot dot--teal"></span>
-			<span class="dot dot--mauve"></span>
-		</div>
 		<p class="footer-script">the Alloways</p>
 		<p class="footer-note">With love, from Richmond, Virginia</p>
 		<p class="footer-copy">&copy; {today.getFullYear()} The Alloways</p>
@@ -18,44 +12,15 @@ const today = new Date();
 
 <style>
 	.site-footer {
-		background: var(--paper);
-		border-top: 1px solid var(--line);
-		padding: clamp(2.75rem, 5vw, 4rem) 0 clamp(2.5rem, 4vw, 3.25rem);
+		position: relative;
+		z-index: 1;
+		padding: clamp(2.25rem, 4.5vw, 3.5rem) 0 clamp(2.5rem, 4vw, 3.25rem);
 		text-align: center;
 	}
 	.footer-inner {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-	}
-	.paint-dots {
-		display: flex;
-		align-items: center;
-		gap: 0.42rem;
-		margin-bottom: 0.85rem;
-	}
-	.dot {
-		display: block;
-		width: 7px;
-		height: 7px;
-	}
-	.dot--blue {
-		background: var(--accent-blue);
-		border-radius: 62% 38% 55% 45% / 48% 58% 42% 52%;
-	}
-	.dot--ochre {
-		background: var(--accent-ochre);
-		border-radius: 43% 57% 48% 52% / 55% 42% 58% 45%;
-		transform: translateY(1px);
-	}
-	.dot--teal {
-		background: var(--accent-teal);
-		border-radius: 55% 45% 62% 38% / 42% 58% 42% 58%;
-	}
-	.dot--mauve {
-		background: var(--accent-mauve);
-		border-radius: 48% 52% 40% 60% / 58% 45% 55% 42%;
-		transform: translateY(-1px);
 	}
 	.footer-script {
 		margin: 0;

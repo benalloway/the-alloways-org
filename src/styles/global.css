@@ -55,7 +55,6 @@
 	/* Layout */
 	--shell: 1120px;
 	--gutter: clamp(1.25rem, 4vw, 2.5rem);
-	--header-h: 4.5rem;
 }
 
 /* --------------------------------------------------------------------------
@@ -171,11 +170,51 @@ figure {
 	pointer-events: none;
 }
 
-.partner-blob,
-.progress-blob,
-.letter-blob {
+.page {
+	position: relative;
+	overflow: hidden;
+}
+
+.page-paint {
 	position: absolute;
+	inset: 0;
 	z-index: 0;
+	pointer-events: none;
+}
+
+.bg-blob {
+	position: absolute;
+	height: auto;
+	filter: blur(12px);
+	mix-blend-mode: multiply;
+}
+
+.bg-blob--1 {
+	width: clamp(260px, 36vw, 540px);
+	top: -90px;
+	left: -10vw;
+	transform: rotate(16deg);
+}
+
+.bg-blob--2 {
+	width: clamp(240px, 31vw, 470px);
+	top: clamp(60px, 9vw, 150px);
+	right: -9vw;
+	transform: rotate(-18deg);
+}
+
+.bg-blob--3 {
+	width: clamp(220px, 27vw, 400px);
+	top: 41%;
+	right: -11vw;
+	transform: rotate(22deg);
+}
+
+.bg-blob--4 {
+	width: clamp(200px, 24vw, 350px);
+	top: 57%;
+	left: -9vw;
+	transform: rotate(-16deg);
 }
 
 .eyebrow {
@@ -206,52 +245,13 @@ figure {
 
 .partner {
 	position: relative;
-	overflow: hidden;
-	padding: clamp(2.6rem, 5.5vw, 4.8rem) 0 clamp(2.8rem, 5.5vw, 4.8rem);
-	background:
-		radial-gradient(46% 42% at 6% 4%, rgba(44, 74, 112, 0.08), transparent 70%),
-		radial-gradient(44% 40% at 96% 6%, rgba(192, 138, 62, 0.11), transparent 70%),
-		radial-gradient(42% 38% at 88% 96%, rgba(154, 116, 128, 0.09), transparent 70%),
-		radial-gradient(40% 36% at 8% 94%, rgba(76, 122, 120, 0.08), transparent 70%),
-		var(--paper);
+	z-index: 1;
+	padding: clamp(2.6rem, 5.5vw, 4.8rem) 0 clamp(1.8rem, 4vw, 3rem);
 }
 
 .partner > .shell {
 	position: relative;
 	z-index: 2;
-}
-
-.partner-blob {
-	filter: blur(10px);
-	mix-blend-mode: multiply;
-}
-
-.partner-blob--1 {
-	width: clamp(220px, 34vw, 480px);
-	left: -12%;
-	top: -20%;
-	transform: rotate(18deg);
-}
-
-.partner-blob--2 {
-	width: clamp(210px, 30vw, 430px);
-	right: -10%;
-	bottom: -24%;
-	transform: rotate(-14deg);
-}
-
-.partner-blob--3 {
-	width: clamp(170px, 23vw, 320px);
-	right: 8%;
-	top: -18%;
-	transform: rotate(34deg);
-}
-
-.partner-blob--4 {
-	width: clamp(170px, 22vw, 310px);
-	left: 6%;
-	bottom: -20%;
-	transform: rotate(-24deg);
 }
 
 .partner-grid {
@@ -315,12 +315,15 @@ figure {
 	letter-spacing: 0.18em;
 	text-transform: uppercase;
 	text-decoration: none;
+	border: 0;
 	border-radius: 999px;
+	appearance: none;
+	cursor: pointer;
 	transition: transform 0.25s ease;
 }
 
-a.btn-give {
-	cursor: pointer;
+.btn-give:disabled {
+	cursor: default;
 }
 
 .btn-give::before,
@@ -478,29 +481,6 @@ a.btn-give {
 	margin-inline: auto;
 }
 
-.partner-photo-blob {
-	position: absolute;
-	z-index: 0;
-	height: auto;
-	filter: blur(8px);
-	mix-blend-mode: multiply;
-	pointer-events: none;
-}
-
-.partner-photo-blob--1 {
-	width: 118%;
-	left: -30%;
-	top: -8%;
-	transform: rotate(-18deg);
-}
-
-.partner-photo-blob--2 {
-	width: 100%;
-	right: -28%;
-	bottom: -10%;
-	transform: rotate(24deg);
-}
-
 .partner-photo {
 	position: relative;
 	z-index: 1;
@@ -536,11 +516,8 @@ a.btn-give {
 
 .progress {
 	position: relative;
-	overflow: hidden;
-	padding: clamp(2.8rem, 5.5vw, 4.6rem) 0;
-	background: var(--paper-bright);
-	border-top: 1px solid var(--line);
-	border-bottom: 1px solid var(--line);
+	z-index: 1;
+	padding: clamp(1.6rem, 3.5vw, 2.8rem) 0 clamp(1.8rem, 4vw, 3rem);
 }
 
 .progress > .shell {
@@ -550,25 +527,6 @@ a.btn-give {
 
 .progress-inner {
 	max-width: 880px;
-}
-
-.progress-blob {
-	filter: blur(9px);
-	mix-blend-mode: multiply;
-}
-
-.progress-blob--1 {
-	width: clamp(200px, 25vw, 340px);
-	right: -8%;
-	top: -42%;
-	transform: rotate(22deg);
-}
-
-.progress-blob--2 {
-	width: clamp(190px, 23vw, 310px);
-	left: -7%;
-	bottom: -46%;
-	transform: rotate(-18deg);
 }
 
 .progress-head {
@@ -702,32 +660,13 @@ a.btn-give {
 
 .letter-section {
 	position: relative;
-	overflow: hidden;
-	padding: clamp(3.4rem, 7vw, 6.2rem) 0 clamp(4rem, 8vw, 7rem);
-	background: var(--paper);
+	z-index: 1;
+	padding: clamp(2.4rem, 5vw, 4.2rem) 0 clamp(4rem, 8vw, 7rem);
 }
 
 .letter-section > .shell {
 	position: relative;
 	z-index: 1;
-}
-
-.letter-blob {
-	filter: blur(5px);
-}
-
-.letter-blob--1 {
-	width: clamp(230px, 26vw, 370px);
-	right: -7%;
-	top: 4%;
-	transform: rotate(18deg);
-}
-
-.letter-blob--2 {
-	width: clamp(190px, 21vw, 300px);
-	left: -6%;
-	bottom: 2%;
-	transform: rotate(-22deg);
 }
 
 .letter-head {
@@ -765,8 +704,6 @@ a.btn-give {
 	align-items: flex-end;
 	gap: 0.35rem;
 	margin-top: clamp(2rem, 4vw, 3rem);
-	padding-top: 1.4rem;
-	border-top: 1px solid var(--line);
 	text-align: right;
 }
 
@@ -803,25 +740,25 @@ a.btn-give {
 	.partner-media {
 		max-width: 364px;
 	}
-	.partner-blob--1 {
-		width: clamp(190px, 46vw, 300px);
-		left: -22%;
-		top: -6%;
+	.bg-blob--1 {
+		width: clamp(210px, 58vw, 340px);
+		left: -26vw;
+		top: -70px;
 	}
-	.partner-blob--2 {
-		width: clamp(180px, 44vw, 300px);
-		right: -20%;
-		bottom: -4%;
+	.bg-blob--2 {
+		width: clamp(200px, 54vw, 320px);
+		right: -24vw;
+		top: 110px;
 	}
-	.partner-blob--3 {
-		width: clamp(140px, 34vw, 230px);
-		right: -10%;
-		top: -4%;
+	.bg-blob--3 {
+		width: clamp(170px, 44vw, 250px);
+		right: -22vw;
+		top: 40%;
 	}
-	.partner-blob--4 {
-		width: clamp(140px, 34vw, 230px);
-		left: -10%;
-		bottom: 16%;
+	.bg-blob--4 {
+		width: clamp(160px, 42vw, 240px);
+		left: -22vw;
+		top: 55%;
 	}
 	.progress-sub {
 		max-width: 40ch;
@@ -831,10 +768,13 @@ a.btn-give {
 
 @media (max-width: 760px) {
 	.partner {
-		padding: clamp(2.4rem, 7vw, 3.5rem) 0 clamp(2.6rem, 7vw, 3.6rem);
+		padding: clamp(2.4rem, 7vw, 3.5rem) 0 clamp(1.5rem, 4vw, 2.2rem);
 	}
 	.progress {
-		padding: clamp(2.5rem, 7vw, 3.6rem) 0;
+		padding: clamp(1.4rem, 4vw, 2.2rem) 0 clamp(1.6rem, 4vw, 2.4rem);
+	}
+	.letter-section {
+		padding: clamp(2rem, 5vw, 3rem) 0 clamp(3.5rem, 8vw, 5.5rem);
 	}
 	.letter {
 		font-size: 1.2rem;
@@ -842,14 +782,6 @@ a.btn-give {
 	}
 	.letter-head {
 		margin-bottom: 1.9rem;
-	}
-	.letter-blob--1 {
-		width: 190px;
-		right: -90px;
-		top: 2%;
-	}
-	.letter-blob--2 {
-		display: none;
 	}
 	.signoff {
 		align-items: flex-start;

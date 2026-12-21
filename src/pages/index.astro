@@ -20,6 +20,7 @@ const usd = new Intl.NumberFormat('en-US', {
 });
 const raised = Math.max(0, AMOUNT_RAISED);
 const goal = Math.max(1, FUNDRAISING_GOAL);
+const progressValue = Math.min(raised, goal);
 const percent = Math.min(100, Math.round((raised / goal) * 100));
 const remaining = Math.max(0, goal - raised);
 const milestonePercent = Math.min(100, (TUITION_AND_HOUSING / goal) * 100);
@@ -38,33 +39,35 @@ const hasMonthly = GIVE_MONTHLY_URL.trim().length > 0;
 	<body>
 		<a class="skip-link" href="#partner">Skip to content</a>
 		<Header />
-		<main>
-			<section class="partner" id="partner" aria-labelledby="partner-heading">
+		<main class="page">
+			<div class="page-paint" aria-hidden="true">
 				<PaintBlob
-					class="partner-blob partner-blob--1"
+					class="bg-blob bg-blob--1"
 					color="var(--accent-blue)"
-					opacity={0.34}
+					opacity={0.36}
 					variant={1}
 				/>
 				<PaintBlob
-					class="partner-blob partner-blob--2"
+					class="bg-blob bg-blob--2"
 					color="var(--accent-ochre)"
-					opacity={0.36}
+					opacity={0.38}
 					variant={2}
 				/>
 				<PaintBlob
-					class="partner-blob partner-blob--3"
+					class="bg-blob bg-blob--3"
 					color="var(--accent-mauve)"
-					opacity={0.3}
+					opacity={0.28}
 					variant={3}
 				/>
 				<PaintBlob
-					class="partner-blob partner-blob--4"
+					class="bg-blob bg-blob--4"
 					color="var(--accent-teal)"
-					opacity={0.3}
+					opacity={0.26}
 					variant={2}
 				/>
+			</div>
 
+			<section class="partner" id="partner" aria-labelledby="partner-heading">
 				<div class="shell partner-grid">
 					<div class="partner-copy-col">
 						<p class="eyebrow">
@@ -104,14 +107,15 @@ const hasMonthly = GIVE_MONTHLY_URL.trim().length > 0;
 										<span aria-hidden="true">↗</span>
 									</a>
 								) : (
-									<span
+									<button
+										type="button"
 										class="btn-give btn-give--secondary btn-give--disabled"
-										aria-disabled="true"
+										disabled
 										title="Monthly giving link coming soon"
 									>
 										Give monthly
 										<span class="btn-tag">Soon</span>
-									</span>
+									</button>
 								)
 							}
 						</div>
@@ -129,23 +133,11 @@ const hasMonthly = GIVE_MONTHLY_URL.trim().length > 0;
 					</div>
 
 					<div class="partner-media">
-						<PaintBlob
-							class="partner-photo-blob partner-photo-blob--1"
-							color="var(--accent-teal)"
-							opacity={0.36}
-							variant={1}
-						/>
-						<PaintBlob
-							class="partner-photo-blob partner-photo-blob--2"
-							color="var(--accent-ochre)"
-							opacity={0.36}
-							variant={3}
-						/>
 						<figure class="partner-photo">
 							<img
 								src="/images/family-720.webp"
 								srcset="/images/family-720.webp 720w, /images/family-1200.webp 1200w"
-								sizes="(max-width: 900px) calc(100vw - 2.5rem), 400px"
+								sizes="(max-width: 900px) min(calc(100vw - 2.5rem), 364px), 392px"
 								width="1200"
 								height="1600"
 								alt="The Alloway family standing together outdoors: Ben, Emily, Law, Jasper, August, and baby Ezra."
@@ -159,22 +151,9 @@ const hasMonthly = GIVE_MONTHLY_URL.trim().length > 0;
 			</section>
 
 			<section class="progress" id="progress" aria-labelledby="progress-heading">
-				<PaintBlob
-					class="progress-blob progress-blob--1"
-					color="var(--accent-mauve)"
-					opacity={0.26}
-					variant={2}
-				/>
-				<PaintBlob
-					class="progress-blob progress-blob--2"
-					color="var(--accent-ochre)"
-					opacity={0.28}
-					variant={1}
-				/>
-
 				<div class="shell progress-inner">
 					<div class="progress-head">
-						<div class="progress-title-group">
+						<div>
 							<p class="eyebrow">
 								<span class="eyebrow-dab" aria-hidden="true"></span>
 								Partnership progress
@@ -197,7 +176,7 @@ const hasMonthly = GIVE_MONTHLY_URL.trim().length > 0;
 						aria-label="Partnership progress toward our support goal"
 						aria-valuemin="0"
 						aria-valuemax={goal}
-						aria-valuenow={raised}
+						aria-valuenow={progressValue}
 						aria-valuetext={`${usd.format(raised)} raised of ${usd.format(goal)}`}
 					>
 						<span class="progress-fill" style={`width: ${percent}%`}></span>
@@ -219,18 +198,6 @@ const hasMonthly = GIVE_MONTHLY_URL.trim().length > 0;
 			</section>
 
 			<section class="letter-section" id="letter" aria-labelledby="letter-heading">
-				<PaintBlob
-					class="letter-blob letter-blob--1"
-					color="var(--accent-ochre)"
-					opacity={0.14}
-					variant={2}
-				/>
-				<PaintBlob
-					class="letter-blob letter-blob--2"
-					color="var(--accent-blue)"
-					opacity={0.12}
-					variant={1}
-				/>
 				<div class="shell">
 					<header class="letter-head">
 						<h2 id="letter-heading" class="sr-only">Our 2026 Christmas letter</h2>
