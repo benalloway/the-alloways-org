@@ -76,11 +76,12 @@ npm run check        # lint + build + tsc + wrangler dry-run
 
 Production deploys from **`main`** via Cloudflare Workers Builds (connected to this GitHub repo) to `https://thealloways.org`.
 
-`staging` is the shared preview branch for work in progress. Once Preview Builds and the custom preview hostname are enabled in Cloudflare, pushes to `staging` build a preview at `https://preview.thealloways.org`; until then, review locally (`npm run dev` / `npm run build`). Contributions/letters go to `staging` (directly or through feature-branch PRs), and once ready a PR from `staging` → `main` is approved by Ben and merged to deploy production.
+`staging` is the shared preview branch for work in progress. Pushes to `staging` build and deploy a preview at **`https://preview.thealloways.org`**. Contributions/letters go to `staging` (directly or through feature-branch PRs), and once ready a PR from `staging` → `main` is approved by Ben and merged to deploy production.
 
 - **Preview build behavior** is wired in `astro.config.mjs`: `WORKERS_CI_BRANCH=staging` (or `SITE_URL=https://preview.thealloways.org`) builds with `site = https://preview.thealloways.org`, omits the sitemap, and `BaseHead.astro` + `src/pages/robots.txt.ts` emit `noindex, nofollow` and `Disallow: /`.
-- **Cloudflare setup:** enable Workers Builds **Preview Builds** and map the preview hostname `preview.thealloways.org`. Custom-domain preview URLs are named `<preview-name>.<domain>` and default the preview name to the branch, so set the preview name/command to `preview` (for example `npx wrangler preview --name preview`) when using branch `staging`. Custom-domain previews do not automatically add `X-Robots-Tag`, so keep the code-level noindex and put Cloudflare Access in front of previews.
-- **GitHub setup & current status:** `main` is intended to require a pull request and **Ben’s approval** (not other editors). As of 2026-12-21, GitHub’s free plan rejects branch protection on private repositories (requires GitHub Pro or a public repo), and Cloudflare preview/Access configuration still needs dashboard access; workspace `AGENTS.md` records the exact blockers and steps. Until both are active, treat `main` merges as PR-only with Ben’s explicit approval — never push directly.
+- **Cloudflare setup (active):** Workers Builds **Preview Builds** are enabled; `wrangler.json` includes the required `"previews": {}` block; `thealloways.org` has Worker Previews enabled so `preview.thealloways.org` routes to preview slug `preview`. The staging preview deploy command is conditional: branch `staging` runs `npx wrangler preview --name preview`, while other branches keep default branch-named previews (also under `*.thealloways.org` because previews are enabled on the apex domain). Custom-domain previews do not add `X-Robots-Tag`, so the code-level `noindex`/robots rules are what keep them out of search.
+- **Cloudflare Access (pending):** Access is not yet enabled on the account (requires one-time “Enable Access” in the Cloudflare dashboard); until then preview URLs are public but non-indexed. Once enabled, protect `preview.thealloways.org` (and other preview hosts) with an email allowlist.
+- **GitHub setup & current status:** `main` is intended to require a pull request and **Ben’s approval** (not other editors). GitHub’s free plan rejects branch protection on private repositories (requires GitHub Pro or making the repo public); until upgraded this remains PR-only discipline — never push directly to `main`.
 
 For a manual deploy from a machine authenticated with `npx wrangler login`:
 
@@ -112,6 +113,7 @@ npm run deploy
 - `src/components/SupportProgress.astro` — single-bar “Support Goal” tracker ($10,000 tuition + daycare, $6,700 “Tuition” marker) and closing `GiveActions`; labels/ask from `site.json`, figures from `src/consts.ts`
 - `src/components/Letter.astro` — letters carousel: newest letter first, Markdown bodies + signoff, older/newer controls, swipe/keyboard support, mobile controls below and desktop arrows in the margins
 - `src/consts.ts` — giving URLs (`GIVE_URL`, `GIVE_MONTHLY_URL`), MAPS URL, and progress figures (`FUNDRAISING_GOAL`, `AMOUNT_RAISED`, `TUITION_AMOUNT`)
+- `wrangler.json` — Worker name/assets/config plus empty `previews` block for `wrangler preview`
 - `public/images/` — family photo taken from our Canva card
 - `public/og-cover.png` — 1200×630 social preview card
 - `public/fonts/` — self-hosted open-source fonts
