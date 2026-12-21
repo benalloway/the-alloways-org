@@ -110,7 +110,12 @@ const copy = await getSiteCopy();
 		background: var(--color-nav-underline);
 		transition: background-color var(--duration-fast) var(--ease-standard);
 	}
-	.nav-link--give:hover::after {
+	.nav-link--give:hover,
+	.nav-link--give:active {
+		color: var(--color-nav-underline);
+	}
+	.nav-link--give:hover::after,
+	.nav-link--give:active::after {
 		background: var(--color-text);
 	}
 	@media (max-width: 560px) {

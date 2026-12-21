@@ -36,11 +36,13 @@ const { href = "#progress", label } = Astro.props;
 		transition: border-color var(--duration-fast) var(--ease-standard);
 	}
 
-	.progress-link:hover {
-		color: var(--color-text);
+	.progress-link:hover,
+	.progress-link:active {
+		color: var(--color-nav-underline);
 	}
 
-	.progress-link:hover .progress-link-label {
+	.progress-link:hover .progress-link-label,
+	.progress-link:active .progress-link-label {
 		border-bottom-color: var(--color-text);
 	}
 </style>

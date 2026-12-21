@@ -109,7 +109,7 @@ npm run deploy
 - `src/components/Footer.astro` — four colored dots, Pinyon Script ochre “the Alloways”, italic note, tracked copyright
 - `src/components/PaintBlob.astro` — reusable SVG paint splotch primitive (defaults to the brand blue token)
 - `src/components/Button.astro` — reusable CTA (`variant: primary | tertiary`, `href`, `external`, `disabled`, `ariaLabel`, `title`)
-- `src/components/ProgressLink.astro` — underlined “See our progress” link matching CTA typography with the nav-style 2px blue underline (hover darkens text and underline to ink), no arrow
+- `src/components/ProgressLink.astro` — underlined “See our progress” link matching CTA typography with the nav-style 2px blue underline (hover/active swaps link text to blue and underline to ink), no arrow
 - `src/components/GiveActions.astro` — reusable **Give now** CTA (`GIVE_URL`) with a `variant` prop, plus optional **Give monthly** CTA when `GIVE_MONTHLY_URL` is set (hidden while empty); used by `GivingHero` (primary), `SupportProgress` (primary), and `Letter` (tertiary ink outline)
 - `src/components/GivingHero.astro` — opening giving section: copy from `site.json`, family photo, primary `GiveActions` beside `ProgressLink`
 - `src/components/SupportProgress.astro` — single-bar “Support Goal” tracker ($10,000 tuition + daycare, $6,700 “Tuition” marker) and closing primary `GiveActions`; labels/ask from `site.json`, figures from `src/consts.ts`
