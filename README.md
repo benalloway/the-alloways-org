@@ -21,6 +21,10 @@ Also available: `npm run build`, `npm run preview`, `npm run deploy`, `npm run l
 - **Giving & progress** — giving URLs and progress amounts live in `src/consts.ts`; update `AMOUNT_RAISED` as gifts come in. `GIVE_MONTHLY_URL` is empty, so the monthly button is hidden until a URL is set. Keep dollar figures in letter prose in sync with `src/consts.ts`.
 - **Social card** — `public/og-cover.png` is static (1200×630); regenerate it if the headline changes.
 
+## Analytics
+
+Cloudflare Web Analytics is auto-injected on production (`thealloways.org`) for visits, referrers, countries, and Core Web Vitals. Giving links route through `/give?placement=…`, which records the click (placement, source, country, host) in the Workers Analytics Engine dataset `thealloways_clicks` before redirecting to the MAPS portal. Keep that redirect in place so clicks keep being counted; preview and production clicks are tagged by host.
+
 ## Design
 
 Design values live in `src/styles/tokens.css`: palette primitives, semantic color roles, typography, spacing/layout, and motion. Component styles are scoped and consume those tokens. `npm run lint:tokens` fails on raw colors or font sizes outside `tokens.css`, raw spacing or motion in components, or unknown tokens. Global typography roles and base styles live in `src/styles/global.css`.
@@ -34,7 +38,8 @@ Design values live in `src/styles/tokens.css`: palette primitives, semantic colo
 
 ## Layout
 
-- `src/pages/index.astro` — composes the header, `GivingHero`, `SupportProgress`, `Letter`, and footer.
+- `src/pages/index.astro` — composes the header, `GivingHero`, `SupportProgress`, `Letter`, and footer; annotates giving links with the visitor source.
+- `src/pages/give.ts` — logs giving-link clicks and redirects to the MAPS Global portal.
 - `src/components/` — section components and shared primitives (`Button`, `GiveActions`, `ProgressLink`, `PaintBlob`).
 - `src/content/` + `src/content.config.ts` — site copy, letters, and their schemas.
 - `src/lib/` — small helpers (`format`, `letters`, `site-copy`, `template`).

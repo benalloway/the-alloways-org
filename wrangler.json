@@ -8,6 +8,12 @@
 		"binding": "ASSETS"
 	},
 	"previews": {},
+	"analytics_engine_datasets": [
+		{
+			"binding": "CLICKS",
+			"dataset": "thealloways_clicks"
+		}
+	],
 	"observability": {
 		"enabled": true
 	},

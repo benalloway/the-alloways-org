@@ -56,4 +56,34 @@ const copy = await getSiteCopy();
 		</main>
 		<Footer />
 	</body>
+
+<script>
+	const params = new URLSearchParams(window.location.search);
+	const utmSource = params.get("utm_source") ?? params.get("ref");
+	const currentHost = window.location.hostname.replace(/^www\./, "");
+
+	function cleanSource(value: string): string {
+		return value.trim().toLowerCase().replace(/^https?:\/\//, "").split(/[/?#]/)[0].replace(/^www\./, "");
+	}
+
+	function trafficSource(): string {
+		if (utmSource) return cleanSource(utmSource);
+		try {
+			if (document.referrer) {
+				const host = cleanSource(new URL(document.referrer).hostname);
+				if (host && host !== currentHost) return host;
+			}
+		} catch {}
+		return "direct";
+	}
+
+	const source = trafficSource();
+	for (const link of document.querySelectorAll<HTMLAnchorElement>('a[href^="/give?"]')) {
+		const url = new URL(link.href, window.location.href);
+		if (!url.searchParams.has("src")) {
+			url.searchParams.set("src", source);
+			link.href = url.href;
+		}
+	}
+</script>
 </html>
