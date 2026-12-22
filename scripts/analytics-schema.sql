@@ -1,4 +1,4 @@
--- First-party behaviour analytics (anonymous, no IPs or raw user agents).
+-- First-party behaviour analytics (pseudonymous, no IPs or raw user agents).
 CREATE TABLE IF NOT EXISTS events (
 	id INTEGER PRIMARY KEY AUTOINCREMENT,
 	ts INTEGER NOT NULL,
