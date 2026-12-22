@@ -1,0 +1,114 @@
+import type { APIRoute } from "astro";
+import {
+	ALLOWED_HOSTS,
+	clampNumber,
+	cleanLabel,
+	cleanPath,
+	cleanSource,
+	cleanHost,
+	deviceForWidth,
+	eventStatement,
+	getAnalyticsDb,
+	insertEventStatements,
+	normalizeId,
+	type D1Statement,
+	type TrackedEvent,
+} from "../../lib/analytics";
+
+export const prerender = false;
+
+const MAX_BYTES = 16_000;
+const MAX_EVENTS = 60;
+
+function optionalInt(value: unknown, min: number, max: number): number | null {
+	const n = clampNumber(value, min, max);
+	return n === null ? null : Math.round(n);
+}
+
+export const POST: APIRoute = async ({ request, url, locals }) => {
+	const noContent = () => new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
+	const db = getAnalyticsDb(locals);
+	if (!db || !ALLOWED_HOSTS.has(url.hostname)) return noContent();
+
+	const text = await request.text();
+	if (!text || text.length > MAX_BYTES) return noContent();
+
+	let payload: Record<string, unknown>;
+	try {
+		const parsed: unknown = JSON.parse(text);
+		if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return noContent();
+		payload = parsed as Record<string, unknown>;
+	} catch {
+		return noContent();
+	}
+
+	const rawEvents = Array.isArray(payload.events) ? payload.events : [];
+	if (rawEvents.length === 0) return noContent();
+
+	const country = (request as Request & { cf?: { country?: string } }).cf?.country ?? "unknown";
+	const width = optionalInt(payload.width, 0, 10_000);
+	const device = deviceForWidth(width);
+	const referrer = cleanHost(payload.referrer) ?? "";
+	const source =
+		cleanSource(payload.source) ?? cleanSource(referrer) ?? "direct";
+	const context = {
+		visitorId: normalizeId(payload.vid),
+		sessionId: normalizeId(payload.sid),
+		path: cleanPath(payload.path),
+		source,
+		referrer,
+		country,
+		device,
+		viewportW: width,
+	};
+
+	const now = Date.now();
+	const statements: D1Statement[] = [];
+
+	for (const raw of rawEvents.slice(0, MAX_EVENTS)) {
+		if (!raw || typeof raw !== "object" || Array.isArray(raw)) continue;
+		const entry = raw as Record<string, unknown>;
+		const type = typeof entry.t === "string" ? entry.t : "";
+		let event: TrackedEvent | null = null;
+
+		if (type === "pageview") {
+			event = { event: "pageview", value: 1 };
+		} else if (type === "scroll") {
+			const depth = optionalInt(entry.d, 0, 100);
+			if (depth !== null) event = { event: "scroll", value: depth };
+		} else if (type === "section_view") {
+			const label = cleanLabel(entry.l);
+			if (label) event = { event: "section_view", label };
+		} else if (type === "click") {
+			const label = cleanLabel(entry.l);
+			if (label) {
+				const href = cleanLabel(entry.h);
+				event = { event: "click", label, meta: href ? JSON.stringify({ href }) : null };
+			}
+		} else if (type === "pageleave") {
+			const durationMs = optionalInt(entry.ms, 0, 86_400_000);
+			const maxScroll = clampNumber(entry.d, 0, 100);
+			if (durationMs !== null) {
+				event = {
+					event: "pageleave",
+					durationMs,
+					value: maxScroll === null ? null : Math.round(maxScroll),
+				};
+			}
+		} else if (type === "section_time") {
+			const label = cleanLabel(entry.l);
+			const durationMs = optionalInt(entry.ms, 0, 86_400_000);
+			if (label && durationMs !== null) event = { event: "section_time", label, durationMs };
+		}
+
+		if (event) statements.push(eventStatement(db, now, context, event));
+	}
+
+	try {
+		await insertEventStatements(db, statements);
+	} catch (error) {
+		console.error("Failed to record analytics events", error);
+	}
+
+	return noContent();
+};

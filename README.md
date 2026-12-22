@@ -21,6 +21,12 @@ Also available: `npm run build`, `npm run preview`, `npm run deploy`, `npm run l
 - **Giving & progress** — giving URLs and progress amounts live in `src/consts.ts`; update `AMOUNT_RAISED` as gifts come in. `GIVE_MONTHLY_URL` is empty, so the monthly button is hidden until a URL is set. Keep dollar figures in letter prose in sync with `src/consts.ts`.
 - **Social card** — `public/og-cover.png` is static (1200×630); regenerate it if the headline changes.
 
+## Analytics
+
+- **Cloudflare Web Analytics** auto-injects on production for visits, referrers, countries, devices, and Core Web Vitals.
+- **First-party events** — `src/scripts/analytics.ts` posts anonymous page views, scroll milestones, section views/time, link/button clicks, and leave time to `/api/track` (D1 `thealloways-analytics`; schema in `scripts/analytics-schema.sql`; previews use `thealloways-analytics-preview`). Giving links route through `/give?placement=…` to log clicks before redirecting to the MAPS portal. No cookies, IPs, or raw user agents are stored.
+- **Private dashboard** — `/stats?key=…` reads the D1 events (page views, sessions, Give now clicks by placement/source, scroll funnel, sections, sources, countries, devices, time on page). The key is kept out of the repo. Keep `/give`, `/api/track`, and `/stats` (`noindex`/robots-disallowed) intact.
+
 ## Design
 
 Design values live in `src/styles/tokens.css`: palette primitives, semantic color roles, typography, spacing/layout, and motion. Component styles are scoped and consume those tokens. `npm run lint:tokens` fails on raw colors or font sizes outside `tokens.css`, raw spacing or motion in components, or unknown tokens. Global typography roles and base styles live in `src/styles/global.css`.
@@ -34,9 +40,10 @@ Design values live in `src/styles/tokens.css`: palette primitives, semantic colo
 
 ## Layout
 
-- `src/pages/index.astro` — composes the header, `GivingHero`, `SupportProgress`, `Letter`, and footer.
+- `src/pages/index.astro` — composes the header, `GivingHero`, `SupportProgress`, `Letter`, and footer; annotates giving links with the visitor source.
+- `src/pages/give.ts` — logs giving-link clicks and redirects to the MAPS Global portal; `src/pages/api/track.ts` — ingests anonymous behaviour events into D1; `src/pages/stats.astro` — private analytics dashboard (`/stats?key=…`).
 - `src/components/` — section components and shared primitives (`Button`, `GiveActions`, `ProgressLink`, `PaintBlob`).
 - `src/content/` + `src/content.config.ts` — site copy, letters, and their schemas.
-- `src/lib/` — small helpers (`format`, `letters`, `site-copy`, `template`).
+- `src/lib/` — small helpers (`analytics`, `format`, `letters`, `site-copy`, `template`); `src/scripts/analytics.ts` — client tracker.
 - `src/styles/` — tokens and global styles; `scripts/lint-tokens.mjs` — token guardrail.
 - `public/` — static assets (images, fonts, favicon, social card).
