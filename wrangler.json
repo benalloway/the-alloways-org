@@ -7,7 +7,14 @@
 		"directory": "./dist",
 		"binding": "ASSETS"
 	},
-	"previews": {},
+	"previews": {
+		"analytics_engine_datasets": [
+			{
+				"binding": "CLICKS",
+				"dataset": "thealloways_clicks_preview"
+			}
+		]
+	},
 	"analytics_engine_datasets": [
 		{
 			"binding": "CLICKS",
