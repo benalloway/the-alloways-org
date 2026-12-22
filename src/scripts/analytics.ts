@@ -10,6 +10,7 @@ const VISITOR_TTL_MS = 180 * 24 * 60 * 60 * 1000;
 const VISITOR_KEY = "ta_vid";
 const VISITOR_ISSUED_KEY = "ta_vid_at";
 const OPTOUT_KEY = "ta_optout";
+const SOURCE_KEY = "ta_src";
 
 type OutboundEvent = {
 	t: "pageview" | "scroll" | "section_view" | "click" | "pageleave" | "section_time";
@@ -70,6 +71,21 @@ function rotatingVisitorId(getStorage: () => Storage): string {
 	}
 }
 
+function sessionSource(getStorage: () => Storage): string | null {
+	try {
+		return cleanSource(getStorage().getItem(SOURCE_KEY));
+	} catch {
+		return null;
+	}
+}
+
+function rememberSource(getStorage: () => Storage, source: string) {
+	try {
+		const storage = getStorage();
+		if (storage.getItem(SOURCE_KEY) !== source) storage.setItem(SOURCE_KEY, source);
+	} catch {}
+}
+
 function isOptedOut(): boolean {
 	try {
 		const param = new URLSearchParams(window.location.search).get("ta_optout");
@@ -127,7 +143,12 @@ function initAnalytics() {
 	const currentHost = window.location.hostname.replace(/^www\./, "");
 	const referrer = cleanHost(document.referrer) ?? "";
 	const utm = cleanSource(params.get("utm_source") ?? params.get("ref"));
-	const source = utm ?? sourceFromReferer(referrer, currentHost);
+	const refererSource = sourceFromReferer(referrer, currentHost);
+	const source =
+		utm ??
+		(refererSource !== "direct" ? refererSource : sessionSource(() => window.sessionStorage)) ??
+		"direct";
+	rememberSource(() => window.sessionStorage, source);
 	const visitorId = rotatingVisitorId(() => window.localStorage);
 	const sessionId = storageId(() => window.sessionStorage, "ta_sid");
 	const pageId = newId();

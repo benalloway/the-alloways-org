@@ -27,9 +27,13 @@ const RATE_LIMIT_MAX_EVENTS = 240;
 function isSameOrigin(request: Request, host: string): boolean {
 	const origin = request.headers.get("origin");
 	if (!origin) return true;
+	if (origin === "null") {
+		const site = request.headers.get("sec-fetch-site");
+		return site === "same-origin" || site === "none";
+	}
 	try {
 		const url = new URL(origin);
-		if (url.protocol !== "https:" && url.protocol !== "http:") return false;
+		if (url.protocol !== "https:") return false;
 		return url.hostname.replace(/^www\./, "") === host.replace(/^www\./, "");
 	} catch {
 		return false;
@@ -68,11 +72,18 @@ export const POST: APIRoute = async ({ request, url }) => {
 	const pageId = normalizeId(payload.pid);
 	const pageMeta = pageId ? JSON.stringify({ page: pageId }) : null;
 	const now = Date.now();
-	const recent = await db
-		.prepare("SELECT COUNT(*) AS n FROM events WHERE session_id = ? AND ts >= ?")
-		.bind(sessionId, now - RATE_LIMIT_WINDOW_MS)
-		.first<{ n: number }>();
-	if ((recent?.n ?? 0) >= RATE_LIMIT_MAX_EVENTS) return noContent();
+	let recentCount = 0;
+	try {
+		const recent = await db
+			.prepare("SELECT COUNT(*) AS n FROM events WHERE session_id = ? AND ts >= ?")
+			.bind(sessionId, now - RATE_LIMIT_WINDOW_MS)
+			.first<{ n: number }>();
+		recentCount = recent?.n ?? 0;
+	} catch (error) {
+		console.error("Failed to check analytics rate limit", error);
+	}
+	const remaining = Math.max(0, RATE_LIMIT_MAX_EVENTS - recentCount);
+	if (remaining === 0) return noContent();
 
 	const country = (request as Request & { cf?: { country?: string } }).cf?.country ?? "unknown";
 	const width = optionalInt(payload.width, 0, 10_000);
@@ -93,7 +104,7 @@ export const POST: APIRoute = async ({ request, url }) => {
 
 	const statements: D1Statement[] = [];
 
-	for (const raw of rawEvents.slice(0, MAX_EVENTS)) {
+	for (const raw of rawEvents.slice(0, Math.min(MAX_EVENTS, remaining))) {
 		if (!raw || typeof raw !== "object" || Array.isArray(raw)) continue;
 		const entry = raw as Record<string, unknown>;
 		const type = typeof entry.t === "string" ? entry.t : "";

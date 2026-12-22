@@ -269,14 +269,16 @@ function placementExposure(label: string): number {
 	return 0;
 }
 
+function conversionRate(part: number, total: number): string {
+	return total > 0 ? `${Math.round((part / total) * 100)}%` : "—";
+}
+
 function placementRate(label: string, clickers: number): string {
-	const exposure = placementExposure(label);
-	return exposure > 0 ? `${pct(clickers, exposure)}%` : "—";
+	return conversionRate(clickers, placementExposure(label));
 }
 
 function sourceRate(source: string, clickers: number): string {
-	const sessions = sourceSessionMap.get(source) ?? 0;
-	return sessions > 0 ? `${pct(clickers, sessions)}%` : "—";
+	return conversionRate(clickers, sourceSessionMap.get(source) ?? 0);
 }
 const rangeLinks = [7, 30, 90].map((days) => ({
 	days,
@@ -474,7 +476,7 @@ const updated = new Date().toLocaleString("en-US", {
 					{
 						summary.give_clicks > 0 && (
 							<p class="muted">
-								Bars count clicks; percentages are unique clicking sessions ÷ sessions that saw that placement (header: all sessions) or came from that source.
+								Bars count clicks; percentages are unique clicking sessions ÷ sessions that saw that section (Header: all sessions) or came from that source.
 							</p>
 						)
 					}
@@ -575,8 +577,8 @@ const updated = new Date().toLocaleString("en-US", {
 							<span class="num">{leavePages}</span>
 						</li>
 						<li>
-							<span>Sessions in range</span>
-							<span class="num">{summary.sessions}</span>
+							<span>Page views in range</span>
+							<span class="num">{summary.pageviews}</span>
 						</li>
 					</ul>
 					<p class="muted">Time and scroll average the latest cumulative snapshot per page load; earlier rows count individually. Give clicks measure intent, not completed gifts.</p>
