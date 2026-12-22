@@ -3,18 +3,20 @@ interface Props {
 	href: string;
 	variant?: 'primary' | 'tertiary';
 	external?: boolean;
+	nofollow?: boolean;
 	ariaLabel?: string;
 }
 
-const { href, variant = 'primary', external = false, ariaLabel } = Astro.props;
+const { href, variant = 'primary', external = false, nofollow = false, ariaLabel } = Astro.props;
 const classes = ['btn', `btn--${variant}`].join(' ');
+const rel = external ? `noopener noreferrer${nofollow ? ' nofollow' : ''}` : undefined;
 ---
 
 <a
 	class={classes}
 	href={href}
 	target={external ? '_blank' : undefined}
-	rel={external ? 'noopener noreferrer' : undefined}
+	rel={rel}
 	aria-label={ariaLabel}
 >
 	<slot />

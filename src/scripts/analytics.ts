@@ -1,4 +1,4 @@
-import { ALLOWED_HOSTS, cleanHost, cleanSource } from "../lib/analytics";
+import { ALLOWED_HOSTS, cleanHost, cleanSource, sourceFromReferer } from "../lib/analytics";
 
 const SECTION_NAMES: Record<string, string> = {
 	partner: "hero",
@@ -6,6 +6,11 @@ const SECTION_NAMES: Record<string, string> = {
 	letter: "letter",
 };
 const SCROLL_MILESTONES = [25, 50, 75, 100] as const;
+const VISITOR_TTL_MS = 180 * 24 * 60 * 60 * 1000;
+const VISITOR_KEY = "ta_vid";
+const VISITOR_ISSUED_KEY = "ta_vid_at";
+const OPTOUT_KEY = "ta_optout";
+const SOURCE_KEY = "ta_src";
 
 type OutboundEvent = {
 	t: "pageview" | "scroll" | "section_view" | "click" | "pageleave" | "section_time";
@@ -19,6 +24,7 @@ type SectionState = {
 	el: Element;
 	name: string;
 	seen: boolean;
+	inView: boolean;
 	startedAt: number | null;
 	totalMs: number;
 };
@@ -30,8 +36,9 @@ function newId(): string {
 	return `${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`.slice(0, 32);
 }
 
-function storageId(storage: Storage, key: string): string {
+function storageId(getStorage: () => Storage, key: string): string {
 	try {
+		const storage = getStorage();
 		const existing = storage.getItem(key);
 		if (existing && /^[a-z0-9_-]{8,64}$/i.test(existing)) return existing;
 		const id = newId();
@@ -39,6 +46,64 @@ function storageId(storage: Storage, key: string): string {
 		return id;
 	} catch {
 		return newId();
+	}
+}
+
+function rotatingVisitorId(getStorage: () => Storage): string {
+	const now = Date.now();
+	try {
+		const storage = getStorage();
+		const existing = storage.getItem(VISITOR_KEY);
+		const issuedAt = Number(storage.getItem(VISITOR_ISSUED_KEY) ?? 0);
+		if (existing && /^[a-z0-9_-]{8,64}$/i.test(existing)) {
+			if (!Number.isFinite(issuedAt) || issuedAt <= 0) {
+				storage.setItem(VISITOR_ISSUED_KEY, String(now));
+				return existing;
+			}
+			if (now - issuedAt < VISITOR_TTL_MS) return existing;
+		}
+		const id = newId();
+		storage.setItem(VISITOR_KEY, id);
+		storage.setItem(VISITOR_ISSUED_KEY, String(now));
+		return id;
+	} catch {
+		return newId();
+	}
+}
+
+function sessionSource(getStorage: () => Storage): string | null {
+	try {
+		return cleanSource(getStorage().getItem(SOURCE_KEY));
+	} catch {
+		return null;
+	}
+}
+
+function rememberSource(getStorage: () => Storage, source: string) {
+	try {
+		const storage = getStorage();
+		if (storage.getItem(SOURCE_KEY) !== source) storage.setItem(SOURCE_KEY, source);
+	} catch {}
+}
+
+function isOptedOut(): boolean {
+	try {
+		const param = new URLSearchParams(window.location.search).get("ta_optout");
+		if (param === "1") {
+			try {
+				window.localStorage.setItem(OPTOUT_KEY, "1");
+			} catch {}
+			return true;
+		}
+		if (param === "0") {
+			try {
+				window.localStorage.removeItem(OPTOUT_KEY);
+			} catch {}
+			return false;
+		}
+		return window.localStorage.getItem(OPTOUT_KEY) === "1";
+	} catch {
+		return false;
 	}
 }
 
@@ -71,14 +136,22 @@ function clickLabel(el: HTMLElement, href: string): string | null {
 
 function initAnalytics() {
 	if (!(window instanceof Window) || !ALLOWED_HOSTS.has(window.location.hostname)) return;
+	const privacyNav = navigator as Navigator & { globalPrivacyControl?: boolean };
+	if (privacyNav.globalPrivacyControl === true || isOptedOut()) return;
 
 	const params = new URLSearchParams(window.location.search);
 	const currentHost = window.location.hostname.replace(/^www\./, "");
 	const referrer = cleanHost(document.referrer) ?? "";
 	const utm = cleanSource(params.get("utm_source") ?? params.get("ref"));
-	const source = utm ?? (referrer && referrer !== currentHost ? referrer : "direct");
-	const visitorId = storageId(window.localStorage, "ta_vid");
-	const sessionId = storageId(window.sessionStorage, "ta_sid");
+	const refererSource = sourceFromReferer(referrer, currentHost);
+	const source =
+		utm ??
+		(refererSource !== "direct" ? refererSource : sessionSource(() => window.sessionStorage)) ??
+		"direct";
+	rememberSource(() => window.sessionStorage, source);
+	const visitorId = rotatingVisitorId(() => window.localStorage);
+	const sessionId = storageId(() => window.sessionStorage, "ta_sid");
+	const pageId = newId();
 
 	for (const link of document.querySelectorAll<HTMLAnchorElement>('a[href^="/give?"]')) {
 		const url = new URL(link.href, window.location.href);
@@ -97,6 +170,7 @@ function initAnalytics() {
 			v: 1,
 			vid: visitorId,
 			sid: sessionId,
+			pid: pageId,
 			path: window.location.pathname,
 			source,
 			referrer,
@@ -146,7 +220,14 @@ function initAnalytics() {
 				event.target instanceof Element ? event.target.closest("a, button") : null;
 			if (!(target instanceof HTMLElement)) return;
 			const href = target.getAttribute("href") ?? "";
-			if (href.startsWith("/give") || href.startsWith("/api")) return;
+			let pathname = href;
+			let sameOrigin = true;
+			try {
+				const url = new URL(href, window.location.href);
+				pathname = url.pathname;
+				sameOrigin = url.origin === window.location.origin;
+			} catch {}
+			if (sameOrigin && (pathname.startsWith("/give") || pathname.startsWith("/api"))) return;
 			const label = clickLabel(target, href);
 			if (!label) return;
 			track({ t: "click", l: label, ...(href ? { h: href.slice(0, 200) } : {}) });
@@ -175,22 +256,35 @@ function initAnalytics() {
 	measureScroll();
 
 	const sections: SectionState[] = [];
+	const pauseSection = (state: SectionState, now: number) => {
+		if (state.startedAt !== null) {
+			state.totalMs += now - state.startedAt;
+			state.startedAt = null;
+		}
+	};
+	const resumeSection = (state: SectionState, now: number) => {
+		if (state.inView && document.visibilityState === "visible" && state.startedAt === null) {
+			state.startedAt = now;
+		}
+	};
 	const sectionObserver =
 		"IntersectionObserver" in window
 			? new IntersectionObserver(
 					(entries) => {
+						const now = Date.now();
 						for (const entry of entries) {
 							const state = sections.find((s) => s.el === entry.target);
 							if (!state) continue;
 							if (entry.isIntersecting) {
+								state.inView = true;
 								if (!state.seen) {
 									state.seen = true;
 									track({ t: "section_view", l: state.name });
 								}
-								if (state.startedAt === null) state.startedAt = Date.now();
-							} else if (state.startedAt !== null) {
-								state.totalMs += Date.now() - state.startedAt;
-								state.startedAt = null;
+								resumeSection(state, now);
+							} else {
+								state.inView = false;
+								pauseSection(state, now);
 							}
 						}
 					},
@@ -202,7 +296,7 @@ function initAnalytics() {
 		for (const [id, name] of Object.entries(SECTION_NAMES)) {
 			const el = document.querySelector(`#${id}`);
 			if (!el) continue;
-			sections.push({ el, name, seen: false, startedAt: null, totalMs: 0 });
+			sections.push({ el, name, seen: false, inView: false, startedAt: null, totalMs: 0 });
 			sectionObserver.observe(el);
 		}
 	}
@@ -210,43 +304,56 @@ function initAnalytics() {
 	const start = Date.now();
 	let visibleMs = 0;
 	let visibleSince = document.visibilityState === "visible" ? start : null;
-	let leaveSent = false;
+	let lastSnapshotKey = "";
+
+	const startVisible = (now: number) => {
+		if (visibleSince === null) visibleSince = now;
+		for (const state of sections) resumeSection(state, now);
+	};
+	const stopVisible = (now: number) => {
+		if (visibleSince !== null) {
+			visibleMs += now - visibleSince;
+			visibleSince = null;
+		}
+		for (const state of sections) pauseSection(state, now);
+	};
+	const queueSnapshot = () => {
+		const activeMs = Math.max(0, Math.round(visibleMs));
+		const timings = sections
+			.filter((state) => state.totalMs > 0)
+			.map((state) => ({ name: state.name, ms: Math.max(0, Math.round(state.totalMs)) }))
+			.filter((entry) => entry.ms > 0);
+		const key = `${activeMs}|${maxScroll}|${timings.map((entry) => `${entry.name}:${entry.ms}`).join(",")}`;
+		if (key === lastSnapshotKey) return;
+		lastSnapshotKey = key;
+		queue.push({ t: "pageleave", ms: activeMs, d: maxScroll });
+		for (const entry of timings) {
+			queue.push({ t: "section_time", l: entry.name, ms: entry.ms });
+		}
+	};
 
 	document.addEventListener("visibilitychange", () => {
+		const now = Date.now();
 		if (document.visibilityState === "visible") {
-			visibleSince = Date.now();
+			startVisible(now);
 		} else {
-			if (visibleSince !== null) {
-				visibleMs += Date.now() - visibleSince;
-				visibleSince = null;
-			}
+			stopVisible(now);
+			queueSnapshot();
 			flush();
 		}
 	});
 
-	const finish = () => {
-		if (leaveSent) return;
-		leaveSent = true;
+	window.addEventListener("pageshow", (event) => {
+		if (!event.persisted) return;
 		const now = Date.now();
-		const activeMs = visibleMs + (visibleSince !== null ? now - visibleSince : 0);
-		for (const state of sections) {
-			if (state.startedAt !== null) {
-				state.totalMs += now - state.startedAt;
-				state.startedAt = null;
-			}
-		}
-		queue.push({ t: "pageleave", ms: Math.max(0, Math.round(activeMs)), d: maxScroll });
-		for (const state of sections) {
-			if (state.totalMs > 0) {
-				queue.push({ t: "section_time", l: state.name, ms: Math.round(state.totalMs) });
-			}
-		}
-		flush();
-	};
+		if (document.visibilityState === "visible") startVisible(now);
+	});
 
-	window.addEventListener("pagehide", finish);
-	document.addEventListener("visibilitychange", () => {
-		if (document.visibilityState === "hidden") flush();
+	window.addEventListener("pagehide", () => {
+		const now = Date.now();
+		stopVisible(now);
+		queueSnapshot();
+		flush();
 	});
 }
 
