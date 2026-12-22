@@ -128,25 +128,41 @@ const rawGiveHits = await query<{ raw: number }>(
 );
 const unverifiedGiveHits = Math.max(0, (rawGiveHits[0]?.raw ?? 0) - summary.give_clicks);
 
-const leavePageRows = await query<{ max_duration: number | null; max_scroll: number | null }>(
+const leavePageRows = await query<{ max_duration: number | null }>(
 	`SELECT COALESCE(json_extract(meta, '$.page'), 'legacy-' || id) AS page_key,
-		MAX(duration_ms) AS max_duration,
-		MAX(value) AS max_scroll
-	FROM events WHERE event = 'pageleave' AND ts >= ?
+		MAX(duration_ms) AS max_duration
+	FROM events WHERE event = 'pageleave' AND ts >= ? AND duration_ms IS NOT NULL
 	GROUP BY page_key`,
 	cutoff,
 );
 const leaveDurations = leavePageRows
 	.map((row) => row.max_duration)
 	.filter((value): value is number => typeof value === "number" && Number.isFinite(value));
-const leaveScrolls = leavePageRows
-	.map((row) => row.max_scroll)
-	.filter((value): value is number => typeof value === "number" && Number.isFinite(value));
 const leavePages = leaveDurations.length;
 const avgTimeMs = average(leaveDurations);
 const medianTimeMs = median(leaveDurations);
-const avgScrollDepth = average(leaveScrolls);
-const medianScrollDepth = median(leaveScrolls);
+
+const sessionScrollRows = await query<{ max_depth: number | null }>(
+	`SELECT COALESCE(sc.max_depth, 0) AS max_depth
+	FROM (
+		SELECT DISTINCT session_id FROM events
+		WHERE event = 'pageview' AND ts >= ? AND session_id IS NOT NULL
+	) AS pageview_sessions
+	LEFT JOIN (
+		SELECT session_id, MAX(value) AS max_depth
+		FROM events
+		WHERE event = 'scroll' AND ts >= ? AND session_id IS NOT NULL AND value IS NOT NULL
+		GROUP BY session_id
+	) AS sc ON sc.session_id = pageview_sessions.session_id`,
+	cutoff,
+	cutoff,
+);
+const sessionScrollDepths = sessionScrollRows
+	.map((row) => row.max_depth)
+	.filter((value): value is number => typeof value === "number" && Number.isFinite(value));
+const scrollSessionCount = sessionScrollDepths.length;
+const avgScrollDepth = average(sessionScrollDepths);
+const medianScrollDepth = median(sessionScrollDepths);
 
 const firstEvent = await query<{ first_ts: number | null }>("SELECT MIN(ts) AS first_ts FROM events");
 const firstEventTs = firstEvent[0]?.first_ts;
@@ -351,8 +367,8 @@ if (summary.pageviews === 0) {
 	if (summary.give_clicks === 0) {
 		summaryParts.push(
 			unverifiedGiveHits > 0
-				? `No tracked Give now clicks yet (${pluralize(unverifiedGiveHits, "earlier /give hit")} excluded).`
-				: "No tracked Give now clicks yet.",
+				? `No tracked Give now clicks in this range (${pluralize(unverifiedGiveHits, "earlier /give hit")} excluded).`
+				: "No tracked Give now clicks in this range.",
 		);
 	} else {
 		summaryParts.push(
@@ -394,11 +410,11 @@ const summaryText = summaryParts.join(" ");
 						type="button"
 						class="tool-button"
 						id="optout-toggle"
-						aria-pressed="false"
 						title="Sets ta_optout in this browser for this site"
 					>
 						Exclude this browser
 					</button>
+					<span class="tool-status" id="optout-status" role="status" aria-live="polite"></span>
 				</div>
 			</header>
 
@@ -442,9 +458,9 @@ const summaryText = summaryParts.join(" ");
 						{medianScrollDepth === null ? "—" : `${Math.round(medianScrollDepth)}%`}
 					</p>
 					<p class="card-note">
-						{leaveScrolls.length > 0
-							? `${avgScrollDepth === null ? "—" : `${Math.round(avgScrollDepth)}%`} avg · ${leaveScrolls.length} of ${summary.pageviews} page views`
-							: "No samples yet"}
+						{scrollSessionCount > 0
+							? `${avgScrollDepth === null ? "—" : `${Math.round(avgScrollDepth)}%`} avg · ${scrollSessionCount} sessions`
+							: "No sessions yet"}
 					</p>
 				</article>
 			</section>
@@ -542,7 +558,7 @@ const summaryText = summaryParts.join(" ");
 					<h2 id="give-heading" class="panel-title">Give intent</h2>
 					{giveByPlacement.length === 0 ? (
 						<p class="muted">
-							No tracked Give now clicks yet. Attributed clicks by placement and source will appear here.
+							No tracked Give now clicks in this range. Attributed clicks by placement and source will appear here.
 						</p>
 					) : (
 						<>
@@ -731,7 +747,7 @@ const summaryText = summaryParts.join(" ");
 						</li>
 					</ul>
 					<p class="muted">
-						Time and scroll show the latest cumulative snapshot per page load; older rows count individually. Give clicks measure intent, not completed gifts.
+						Time uses the latest cumulative snapshot per page load; scroll depth uses each session's deepest recorded milestone. Earlier rows count individually. Give clicks measure intent, not completed gifts.
 					</p>
 				</section>
 			</div>
@@ -741,16 +757,16 @@ const summaryText = summaryParts.join(" ");
 				<div class="help-body">
 					<ul>
 						<li>
-							<strong>Visitors &amp; sessions</strong> — pseudonymous browser IDs live in localStorage and rotate every 180 days; session IDs live in sessionStorage. No cookies, IPs, or raw user agents are stored. Global Privacy Control and the browser opt-out are not tracked.
+							<strong>Visitors &amp; sessions</strong> — pseudonymous browser IDs live in localStorage and rotate every 180 days; session IDs live in sessionStorage. No cookies, IPs, or raw user agents are stored. Visitors whose browsers send Global Privacy Control, or who use the opt-out, are not tracked.
 						</li>
 						<li>
-							<strong>Reading depth</strong> — scroll milestones count once per session; sections count when 25% visible, and section timers pause while hidden or restored from bfcache.
+							<strong>Reading depth</strong> — scroll milestones count once per session; sections count when 25% visible, and section timers pause while hidden and resume after bfcache restore.
 						</li>
 						<li>
-							<strong>Time &amp; scroll</strong> — cumulative snapshots save when a tab is hidden, on pagehide, and after bfcache restore; each page load uses its largest snapshot. Cards show median, average, and sample coverage so one long open tab does not dominate.
+							<strong>Time &amp; scroll</strong> — time uses the latest cumulative snapshot per page load, saved when a tab is hidden and on pagehide; bfcache restore resumes timers and the next hide/pagehide saves updated totals. Scroll depth uses each session's deepest recorded milestone (25/50/75/100; 0 if none), a lower bound. Cards show median, average, and sample coverage so one long open tab does not dominate.
 						</li>
 						<li>
-							<strong>Give intent</strong> — Give links carry source/visitor/session IDs; /give counts only attributed GET clicks with valid IDs and a matching pageview (ignoring HEAD, prefetch, bots/link checks, and analytics blocked) before redirecting to MAPS. ?utm_source= or ?ref= persists in the tab; earlier untracked /give hits are excluded. Clicks are intent, not completed gifts — compare with MAPS gift totals.
+							<strong>Give intent</strong> — Give links carry source/visitor/session IDs; /give logs only GET requests with valid IDs (skipping HEAD and prefetch), and the dashboard counts only clicks whose session has a pageview. Older untracked /give hits, analytics-blocked clicks, and non-JS bots/link checks are excluded. ?utm_source= or ?ref= persists in the tab. Clicks are intent, not completed gifts — compare with MAPS gift totals.
 						</li>
 						<li>
 							<strong>Ranges, opt-out &amp; retention</strong> — day buckets are UTC; All covers all retained events. Exclude this browser stores ta_optout=1 for this site in localStorage (clear with the button or ?ta_optout=0). Events are not deleted automatically; prune older than 180 days with scripts/analytics-retention.sql.
@@ -763,16 +779,25 @@ const summaryText = summaryParts.join(" ");
 		<script>
 			const optoutKey = "ta_optout";
 			const optoutButton = document.getElementById("optout-toggle");
+			const optoutStatus = document.getElementById("optout-status");
+			const setOptoutStatus = (text: string) => {
+				if (optoutStatus instanceof HTMLElement) optoutStatus.textContent = text;
+			};
 			const syncOptoutButton = () => {
 				if (!(optoutButton instanceof HTMLButtonElement)) return;
 				let excluded = false;
 				try {
 					excluded = window.localStorage.getItem(optoutKey) === "1";
-				} catch {}
+				} catch {
+					optoutButton.textContent = "Exclude this browser";
+					optoutButton.classList.remove("tool-button--active");
+					setOptoutStatus("Browser storage is unavailable.");
+					return;
+				}
+				setOptoutStatus("");
 				optoutButton.textContent = excluded
 					? "Stop excluding this browser"
 					: "Exclude this browser";
-				optoutButton.setAttribute("aria-pressed", excluded ? "true" : "false");
 				optoutButton.classList.toggle("tool-button--active", excluded);
 			};
 			if (optoutButton instanceof HTMLButtonElement) {
@@ -781,7 +806,10 @@ const summaryText = summaryParts.join(" ");
 						const excluded = window.localStorage.getItem(optoutKey) === "1";
 						if (excluded) window.localStorage.removeItem(optoutKey);
 						else window.localStorage.setItem(optoutKey, "1");
-					} catch {}
+					} catch {
+						setOptoutStatus("Browser storage is unavailable.");
+						return;
+					}
 					syncOptoutButton();
 				});
 				syncOptoutButton();
@@ -818,6 +846,7 @@ const summaryText = summaryParts.join(" ");
 				const base = tagBuilder.dataset.baseUrl ?? "https://thealloways.org/";
 				tagUrl.value = cleaned ? `${base}?utm_source=${encodeURIComponent(cleaned)}` : base;
 				tagReady = cleaned.length > 0;
+				if (tagStatus instanceof HTMLElement) tagStatus.textContent = "";
 			};
 			if (tagChannel instanceof HTMLSelectElement) {
 				tagChannel.addEventListener("change", () => {
@@ -938,6 +967,18 @@ const summaryText = summaryParts.join(" ");
 	.tool-button:focus-visible {
 		outline: 2px solid var(--color-focus);
 		outline-offset: 3px;
+	}
+	.tool-status {
+		max-width: 20rem;
+		margin: 0;
+		font-family: var(--font-sans);
+		font-size: var(--text-meta);
+		letter-spacing: var(--tracking-action);
+		color: var(--color-text-muted);
+		text-align: right;
+	}
+	.tool-status:empty {
+		display: none;
 	}
 	.analytics-sub {
 		margin: var(--space-2) 0 0;
@@ -1189,8 +1230,8 @@ const summaryText = summaryParts.join(" ");
 		background: var(--color-surface);
 		color: var(--color-text);
 		font-family: var(--font-sans);
-		font-size: var(--text-meta);
-		letter-spacing: var(--tracking-action);
+		font-size: var(--text-base);
+		letter-spacing: normal;
 	}
 	.tag-control:focus-visible {
 		outline: 2px solid var(--color-focus);
@@ -1212,17 +1253,16 @@ const summaryText = summaryParts.join(" ");
 		padding: 0 var(--space-4);
 		border: 1px solid var(--color-text);
 		border-radius: var(--radius-md);
-		background: var(--color-text);
-		color: var(--color-surface);
+		background: var(--color-surface);
+		color: var(--color-text);
 		font-family: var(--font-sans);
-		font-size: var(--text-meta);
+		font-size: var(--text-action);
 		letter-spacing: var(--tracking-action);
 		text-transform: uppercase;
 		cursor: pointer;
 	}
 	.tag-copy:hover {
-		background: var(--color-text-soft);
-		border-color: var(--color-text-soft);
+		background: var(--color-state-hover);
 	}
 	.tag-copy:focus-visible {
 		outline: 2px solid var(--color-focus);
@@ -1240,6 +1280,8 @@ const summaryText = summaryParts.join(" ");
 		border-radius: var(--radius-md);
 	}
 	.help summary {
+		min-height: var(--touch-target);
+		padding: var(--space-2) 0;
 		cursor: pointer;
 		font-family: var(--font-sans);
 		font-size: var(--text-meta);
@@ -1265,6 +1307,7 @@ const summaryText = summaryParts.join(" ");
 	}
 	.help-body li {
 		margin-top: var(--space-2);
+		overflow-wrap: anywhere;
 	}
 	.help-body li:first-child {
 		margin-top: 0;
@@ -1276,6 +1319,9 @@ const summaryText = summaryParts.join(" ");
 	@media (max-width: 560px) {
 		.head-actions {
 			align-items: flex-start;
+		}
+		.tool-status {
+			text-align: left;
 		}
 		.summary {
 			padding: var(--space-4);
