@@ -1,5 +1,5 @@
 ---
-import { GIVE_URL, MAPS_URL } from '../consts';
+import { MAPS_URL } from '../consts';
 import { getSiteCopy } from '../lib/site-copy';
 
 const copy = await getSiteCopy();
@@ -24,7 +24,7 @@ const copy = await getSiteCopy();
 			</a>
 			<a
 				class="nav-link nav-link--give"
-				href={GIVE_URL}
+				href="/give?placement=header"
 				target="_blank"
 				rel="noopener noreferrer"
 				aria-label={copy.header.giveAria}
