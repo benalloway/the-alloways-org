@@ -19,4 +19,4 @@ In the beginning of December God spoke, and we listened and are in the process o
 
 In the MAPS Global School (MGS) we will be trained as leaders in prayer, worship, and missions; unto vocational ministry, serving the body of Christ here in Richmond and beyond. We will both be starting MGS at the end of February and will have the three older boys in the MAPS Global Daycare (where Jasper and August are presently enrolled).
 
-We have started fundraising and have set a goal of $10,000 to cover the first half of tuition and daycare costs. And now we have the joy of asking you, would you partner with us in prayer and sow financially into what God is doing in our family, at MAPS Global, and in the nations??
+We have started fundraising and have set a goal of $10,000 to cover the first half of tuition and daycare costs. And now we have the joy of asking you, would you partner with us in prayer and sow financially into what God is doing in our family, at MAPS Global, and in the nations?
