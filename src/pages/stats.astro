@@ -172,6 +172,32 @@ function formatDate(day: string): string {
 	return date.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 }
 
+function placementLabel(label: string): string {
+	if (label === "header") return "Header";
+	if (label === "hero") return "Hero";
+	if (label === "progress") return "Support Goal";
+	if (label === "letter") return "Letter close";
+	return label;
+}
+
+function sectionLabel(label: string): string {
+	if (label === "hero") return "Hero";
+	if (label === "progress") return "Support Goal";
+	if (label === "letter") return "Letter";
+	return label;
+}
+
+function actionLabel(label: string): string {
+	if (label.startsWith("nav:")) return `Header · ${sectionLabel(label.slice(4))}`;
+	if (label.startsWith("jump:")) {
+		const [, target, place] = label.split(":");
+		return `Jump to ${target}${place ? ` · ${sectionLabel(place)}` : ""}`;
+	}
+	if (label.startsWith("carousel:")) return `Carousel · ${label.slice(9)}`;
+	if (label.startsWith("click:")) return label.slice(6);
+	return label;
+}
+
 const sectionOrder = ["hero", "progress", "letter"];
 const sectionTimeMap = new Map(sectionTimes.map((row) => [row.label, row]));
 const scrollMap = new Map(scroll.map((row) => [Number(row.depth), row.sessions]));
@@ -256,7 +282,7 @@ const updated = new Date().toLocaleString("en-US", {
 			}
 
 			<div class="panels">
-				<section class="panel" aria-labelledby="trend-heading">
+				<section class="panel panel--wide" aria-labelledby="trend-heading">
 					<h2 id="trend-heading" class="panel-title">By day</h2>
 					{daily.length === 0 ? (
 						<p class="muted">No visits recorded yet.</p>
@@ -326,7 +352,7 @@ const updated = new Date().toLocaleString("en-US", {
 							const time = sectionTimeMap.get(name);
 							return (
 								<li>
-									<span class="funnel-label funnel-label--wide">{name}</span>
+									<span class="funnel-label">{sectionLabel(name)}</span>
 									<span class="bar"><span class="bar-fill" style={`width: ${pct(count, summary.sessions)}%`} /></span>
 									<span class="num">{count}</span>
 									<span class="section-time">{time ? formatDuration(time.avg_ms) : "—"}</span>
@@ -345,7 +371,7 @@ const updated = new Date().toLocaleString("en-US", {
 						<ul class="funnel">
 							{giveByPlacement.map((row) => (
 								<li>
-									<span class="funnel-label">{row.label}</span>
+									<span class="funnel-label">{placementLabel(row.label)}</span>
 									<span class="bar"><span class="bar-fill bar-fill--accent" style={`width: ${pct(row.clicks, maxGive)}%`} /></span>
 									<span class="num">{row.clicks}</span>
 								</li>
@@ -359,7 +385,7 @@ const updated = new Date().toLocaleString("en-US", {
 								<ul class="funnel">
 									{giveBySource.map((row) => (
 										<li>
-											<span class="funnel-label funnel-label--wide">{row.source}</span>
+											<span class="funnel-label">{row.source === "direct" ? "Direct" : row.source}</span>
 											<span class="bar"><span class="bar-fill bar-fill--accent" style={`width: ${pct(row.clicks, summary.give_clicks)}%`} /></span>
 											<span class="num">{row.clicks}</span>
 										</li>
@@ -378,7 +404,7 @@ const updated = new Date().toLocaleString("en-US", {
 						<ul class="funnel">
 							{sources.map((row) => (
 								<li>
-									<span class="funnel-label funnel-label--wide">{row.source}</span>
+									<span class="funnel-label">{row.source === "direct" ? "Direct" : row.source}</span>
 									<span class="bar"><span class="bar-fill" style={`width: ${pct(row.pageviews, maxSource)}%`} /></span>
 									<span class="num">{row.pageviews}</span>
 									<span class="section-time">{row.visitors} vis.</span>
@@ -396,7 +422,7 @@ const updated = new Date().toLocaleString("en-US", {
 						<ul class="funnel">
 							{otherClicks.map((row) => (
 								<li>
-									<span class="funnel-label funnel-label--wide">{row.label}</span>
+									<span class="funnel-label">{actionLabel(row.label)}</span>
 									<span class="bar"><span class="bar-fill" style={`width: ${pct(row.clicks, maxClick)}%`} /></span>
 									<span class="num">{row.clicks}</span>
 								</li>
@@ -502,7 +528,7 @@ const updated = new Date().toLocaleString("en-US", {
 	}
 	.cards {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
 		gap: var(--space-3);
 		margin-bottom: var(--space-7);
 	}
@@ -560,6 +586,11 @@ const updated = new Date().toLocaleString("en-US", {
 		background: var(--color-surface-raised);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
+	}
+	@media (min-width: 760px) {
+		.panel--wide {
+			grid-column: span 2;
+		}
 	}
 	.panel-title {
 		margin: 0 0 var(--space-4);
@@ -625,7 +656,7 @@ const updated = new Date().toLocaleString("en-US", {
 	}
 	.funnel li {
 		display: grid;
-		grid-template-columns: 6.5rem minmax(2rem, 1fr) 2.5rem auto;
+		grid-template-columns: minmax(6rem, 10rem) minmax(2rem, 1fr) 2.25rem auto;
 		align-items: center;
 		gap: var(--space-2);
 		font-family: var(--font-sans);
@@ -635,12 +666,8 @@ const updated = new Date().toLocaleString("en-US", {
 		color: var(--color-text-soft);
 	}
 	.funnel-label {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	.funnel-label--wide {
-		grid-column: span 1;
+		line-height: var(--leading-label);
+		overflow-wrap: anywhere;
 	}
 	.bar {
 		display: block;
