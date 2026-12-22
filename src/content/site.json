@@ -1,62 +1,64 @@
 {
-	"meta": {
-		"homeTitle": "The Alloways — Will you partner with us?",
-		"description": "Our 2026 Christmas letter and an invitation to partner with us as we head to MAPS Global School."
-	},
-	"accessibility": {
-		"skipLink": "Skip to content"
-	},
-	"header": {
-		"year": "2026",
-		"wordmark": "The Alloways",
-		"home": "Home",
-		"maps": "MAPS",
-		"give": "Give now",
-		"navLabel": "Primary",
-		"homeAria": "The Alloways — Home",
-		"mapsAria": "MAPS Global (opens in a new tab)",
-		"giveAria": "Give now to the Alloways (opens in a new tab)"
-	},
-	"hero": {
-		"title": "Will you partner with us?",
-		"paragraph": "This coming February, we will be attending the MAPS Global School. First-semester tuition is <strong>{tuition}</strong>, and is due February 19; our initial <strong>{goal}</strong> goal covers that plus daycare costs. Choose a one-time gift of any amount—everything beyond {tuition} goes directly to daycare costs, and beyond {goal} goes towards living expenses.",
-		"photoAlt": "The Alloway family standing together outdoors: Ben, Emily, Law, Jasper, August, and baby Ezra.",
-		"photoCaption": "The Alloways · Richmond, Virginia",
-		"scrollCue": "See our progress"
-	},
-	"actions": {
-		"giveOnce": "Give now",
-		"giveMonthly": "Give monthly",
-		"giveOnceAria": "Give now to the Alloways (opens in a new tab)",
-		"giveMonthlyAria": "Give monthly to the Alloways (opens in a new tab)"
-	},
-	"progress": {
-		"eyebrow": "Partnership progress",
-		"title": "Support Goal",
-		"askTemplate": "Our {goal} goal covers first-semester tuition and daycare costs before we begin at the end of February. Will you give toward it?",
-		"goalLabel": "Tuition and daycare",
-		"ariaLabel": "Progress toward tuition and daycare costs",
-		"ariaValueTemplate": "{raised} raised of {goal}",
-		"milestoneLabel": "Tuition",
-		"fundedSuffix": "% funded",
-		"raisedPrefix": "raised of",
-		"toGoSuffix": "to go"
-	},
-	"letter": {
-		"eyebrow": "A letter from the Alloways",
-		"heading": "Letters from the Alloways",
-		"regionLabel": "Letters from the Alloways",
-		"roleDescription": "carousel",
-		"slideRoleDescription": "slide",
-		"olderLabel": "Older letter",
-		"newerLabel": "Newer letter",
-		"progressCue": "See our progress",
-		"positionTemplate": "{current} of {total}",
-		"slideLabelTemplate": "{current} of {total}: {title}"
-	},
-	"footer": {
-		"script": "the Alloways",
-		"note": "With love, from Richmond, Virginia",
-		"copyrightName": "The Alloways"
+	"site": {
+		"meta": {
+			"homeTitle": "The Alloways — Will you partner with us?",
+			"description": "Our 2026 Christmas letter and an invitation to partner with us as we head to MAPS Global School."
+		},
+		"accessibility": {
+			"skipLink": "Skip to content"
+		},
+		"header": {
+			"year": "2026",
+			"wordmark": "The Alloways",
+			"home": "Home",
+			"maps": "MAPS",
+			"give": "Give now",
+			"navLabel": "Primary",
+			"homeAria": "The Alloways — Home",
+			"mapsAria": "MAPS Global (opens in a new tab)",
+			"giveAria": "Give now to the Alloways (opens in a new tab)"
+		},
+		"hero": {
+			"title": "Will you partner with us?",
+			"paragraph": "This coming February, we will be attending the MAPS Global School. First-semester tuition is <strong>{tuition}</strong>, and is due February 19; our initial <strong>{goal}</strong> goal covers that plus daycare costs. Choose a one-time gift of any amount—everything beyond {tuition} goes directly to daycare costs, and beyond {goal} goes towards living expenses.",
+			"photoAlt": "The Alloway family standing together outdoors: Ben, Emily, Law, Jasper, August, and baby Ezra.",
+			"photoCaption": "The Alloways · Richmond, Virginia",
+			"scrollCue": "See our progress"
+		},
+		"actions": {
+			"giveOnce": "Give now",
+			"giveMonthly": "Give monthly",
+			"giveOnceAria": "Give now to the Alloways (opens in a new tab)",
+			"giveMonthlyAria": "Give monthly to the Alloways (opens in a new tab)"
+		},
+		"progress": {
+			"eyebrow": "Partnership progress",
+			"title": "Support Goal",
+			"askTemplate": "Our {goal} goal covers first-semester tuition and daycare costs before we begin at the end of February. Will you give toward it?",
+			"goalLabel": "Tuition and daycare",
+			"ariaLabel": "Progress toward tuition and daycare costs",
+			"ariaValueTemplate": "{raised} raised of {goal}",
+			"milestoneLabel": "Tuition",
+			"fundedSuffix": "% funded",
+			"raisedPrefix": "raised of",
+			"toGoSuffix": "to go"
+		},
+		"letter": {
+			"eyebrow": "A letter from the Alloways",
+			"heading": "Letters from the Alloways",
+			"regionLabel": "Letters from the Alloways",
+			"roleDescription": "carousel",
+			"slideRoleDescription": "slide",
+			"olderLabel": "Older letter",
+			"newerLabel": "Newer letter",
+			"progressCue": "See our progress",
+			"positionTemplate": "{current} of {total}",
+			"slideLabelTemplate": "{current} of {total}: {title}"
+		},
+		"footer": {
+			"script": "the Alloways",
+			"note": "With love, from Richmond, Virginia",
+			"copyrightName": "The Alloways"
+		}
 	}
 }

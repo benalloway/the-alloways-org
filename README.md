@@ -1,49 +1,61 @@
 # The Alloways
 
-Our 2026 Christmas letter and giving page for our tuition and daycare Support Goal, live at [thealloways.org](https://thealloways.org). Built with [Astro](https://astro.build) and deployed to Cloudflare Workers.
+Our 2026 Christmas letter and giving page for our tuition and daycare Support Goal, live at [thealloways.org](https://thealloways.org). Built with [Astro](https://astro.build) and deployed to Cloudflare Workers with the `cf` CLI.
 
 ## Develop
 
-Requires Node 22+.
+Requires Node 22.23.4+.
 
 ```sh
 npm ci
-npm run dev        # http://localhost:4321
-npm run check      # token lint, build, tsc, Wrangler dry run
+npm run dev        # http://localhost:4321 (workerd)
+npm run check      # token lint, Worker types, astro check, build, cf deploy dry run
 ```
 
-Also available: `npm run build`, `npm run preview`, `npm run deploy`, `npm run lint:tokens`.
+Also available: `npm run build`, `npm run preview` (build + serve the Worker locally), `npm run deploy` (build + deploy), `npm run deploy:ci`, `npm run lint:tokens`, `npm run types`.
 
 ## Editing content
 
-- **Site copy** — fixed wording lives in `src/content/site.json`, validated by the strict schemas in `src/content.config.ts`. The hero paragraph accepts only `<strong>`, `<em>`, and `<br>` and must keep `{tuition}` and `{goal}` placeholders.
-- **Letters** — one Markdown file per letter in `src/content/letters/` with `title`, `date`, `author`, and `signoff` frontmatter. Copy `_template.md` (the leading underscore keeps it off the site), write the body in Markdown, and set `date` to control order (newest first in the home carousel). There is no CMS.
+- **Site copy** — fixed wording lives in `src/content/site.json` under the `site` entry, validated by the strict schemas in `src/content.config.ts` and loaded with `file()`. The hero paragraph accepts only `<strong>`, `<em>`, and `<br>` and must keep `{tuition}` and `{goal}` placeholders.
+- **Letters** — one Markdown file per letter in `src/content/letters/` with `title`, `date`, `author`, and `signoff` frontmatter (`glob()` loader; newest first in the home carousel). Copy `_template.md` (the leading underscore keeps it off the site), write the body in Markdown, and set `date` to control order. There is no CMS.
 - **Giving & progress** — giving URLs and progress amounts live in `src/consts.ts`; update `AMOUNT_RAISED` as gifts come in. `GIVE_MONTHLY_URL` is empty, so the monthly button is hidden until a URL is set. Keep dollar figures in letter prose in sync with `src/consts.ts`.
-- **Social card** — `public/og-cover.png` is static (1200×630); regenerate it if the headline changes.
+- **Photo** — `src/assets/images/family.webp` is optimized at build time by `astro:assets` (`<Picture>` emits responsive AVIF/WebP variants with `srcset`, `sizes`, and priority LCP attributes).
+- **Fonts** — self-hosted WOFF2 files live in `src/assets/fonts/` and are registered with the Astro Fonts API in `astro.config.mjs` (preloads: EB Garamond roman, Jost). `<Font />` in `Fonts.astro` (used by `BaseHead.astro` and `stats.astro`) emits the `@font-face` rules, metric-adjusted fallbacks where available, and `--font-*` CSS variables. `src/styles/tokens.css` aliases them to `--font-serif`, `--font-sans`, and `--font-script`.
+- **Social card** — `public/og-cover.png` is static (1200×630); regenerate it if the headline changes. Favicon is `public/favicon.svg`.
+
+## Astro setup
+
+- **Astro 7** with `@astrojs/cloudflare` 15 (`cloudflare.config.ts`, `cf` CLI; no Wrangler config). `npm run check` uses `astro check`, which type-checks `.astro` files and TypeScript.
+- **Content Layer** — `file()` for site copy, `glob()` for letters, both with strict Zod schemas.
+- **Images** — `imageService: "compile"` pre-optimizes the prerendered home page image with Sharp; no runtime Images binding.
+- **Deliberately omitted** — sessions (`session: false`, no KV namespace), ClientRouter/view transitions, prefetch/client prerender, route caching, server islands, actions, middleware, and `astro:env`/`astro:config` (no runtime env schema or config virtualization needed). This is a single static page with three application endpoints; `/give` records a click before redirecting, so it must never be prefetched.
+- **Build tweaks** — `vite.build.cssTarget` keeps vendor prefixes (e.g. `-webkit-backdrop-filter`) after Vite 8's Lightning CSS minification; `@astrojs/sitemap` runs on production only and excludes `/stats`, `/give`, and `/api`.
 
 ## Analytics
 
 - **Cloudflare Web Analytics** auto-injects on production for visits, referrers, countries, devices, and Core Web Vitals.
-- **First-party events** — `src/scripts/analytics.ts` posts anonymous page views, scroll milestones, section views/time, link/button clicks, and leave time to `/api/track` (D1 `thealloways-analytics`; schema in `scripts/analytics-schema.sql`; previews use `thealloways-analytics-preview`). Giving links route through `/give?placement=…` to log clicks before redirecting to the MAPS portal. No cookies, IPs, or raw user agents are stored.
-- **Private dashboard** — `/stats?key=…` reads the D1 events (page views, sessions, Give now clicks by placement/source, scroll funnel, sections, sources, countries, devices, time on page). The key is kept out of the repo. Keep `/give`, `/api/track`, and `/stats` (`noindex`/robots-disallowed) intact.
+- **First-party events** — `src/scripts/analytics.ts` posts anonymous page views, scroll milestones, section views/time, link/button clicks, and leave time to `/api/track` (D1 via the `ANALYTICS_DB` binding declared in `cloudflare.config.ts`: production `thealloways-analytics`, preview `thealloways-analytics-preview`; schema in `scripts/analytics-schema.sql`). Giving links route through `/give?placement=…` to log clicks before redirecting to the MAPS portal. Server routes read D1 with `import { env } from "cloudflare:workers"` (`env.ANALYTICS_DB`). No cookies, IPs, or raw user agents are stored. Events only record on the production and preview hostnames.
+- **Private dashboard** — `/stats?key=…` reads the D1 events (page views, sessions, Give now clicks by placement/source, scroll funnel, sections, sources, countries, devices, time on page). The key is kept out of the repo. Keep `/give`, `/api/track`, and `/stats` intact; `/stats` is `noindex`, robots-disallowed, and `no-store`.
+- **Local D1** — state lives in gitignored `.cloudflare/state`. Seed it with `npx cf d1 raw <database-id> --local --sql "$(sed '/^--/d' scripts/analytics-schema.sql)"` and set `settings.stats_key_hash` to the lowercase hex SHA-256 of the key to exercise `/stats` locally.
 
 ## Design
 
-Design values live in `src/styles/tokens.css`: palette primitives, semantic color roles, typography, spacing/layout, and motion. Component styles are scoped and consume those tokens. `npm run lint:tokens` fails on raw colors or font sizes outside `tokens.css`, raw spacing or motion in components, or unknown tokens. Global typography roles and base styles live in `src/styles/global.css`.
+Design values live in `src/styles/tokens.css`: palette primitives, semantic color roles, typography, spacing/layout, and motion. Component styles are scoped and consume those tokens. `npm run lint:tokens` fails on raw colors or font sizes outside `tokens.css`, raw spacing or motion in components, or unknown tokens (Fonts API `cssVariable`s from `astro.config.mjs` count as defined). Global typography roles and base styles live in `src/styles/global.css`.
 
 ## Deploy & preview
 
-- **Production** deploys from `main` to `https://thealloways.org` via Cloudflare Workers Builds.
-- **Preview** is the shared `staging` branch, auto-deployed to `https://preview.thealloways.org`. Previews are intentionally open (no Cloudflare Access) and kept out of search with `noindex, nofollow`, a disallowing `robots.txt`, and no sitemap. The repo and preview are public — never commit secrets, unpublished drafts, or private/removed personal media.
+- **Production** builds from `main` via Cloudflare Workers Builds (`npm run build`, then `npm run deploy:ci` → `cf deploy --prebuilt`) and serves `https://thealloways.org`. Build output is written to gitignored `.cloudflare/output/`; there is no `dist/` or Wrangler config.
+- **Preview** is the shared `staging` branch, auto-deployed to `https://preview.thealloways.org`. The staging preview deploy command runs `cf previews deploy --preview-name preview`; other preview branches run `cf previews deploy` without the flag and use their branch name. The preview deploy rebuilds in preview context so `cloudflare.config.ts` binds the preview D1 database. Previews are intentionally open (no Cloudflare Access) and kept out of search with `noindex, nofollow`, a disallowing `robots.txt`, and no sitemap. The repo and preview are public — never commit secrets, unpublished drafts, or private/removed personal media.
 - **Promotion** — pushing to `staging` opens (or updates) an automated `staging → main` pull request. Only Ben approves and merges it; merging deploys production. `main` is protected (pull request and approving review required, no direct pushes, force-pushes, or deletions).
-- For a manual deploy from a machine logged in with Wrangler: `npm run deploy`.
+- **Manual deploy** — log in with `npx cf auth login` (or set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`), then run `npm run deploy`.
 
 ## Layout
 
-- `src/pages/index.astro` — composes the header, `GivingHero`, `SupportProgress`, `Letter`, and footer; annotates giving links with the visitor source.
-- `src/pages/give.ts` — logs giving-link clicks and redirects to the MAPS Global portal; `src/pages/api/track.ts` — ingests anonymous behaviour events into D1; `src/pages/stats.astro` — private analytics dashboard (`/stats?key=…`).
-- `src/components/` — section components and shared primitives (`Button`, `GiveActions`, `ProgressLink`, `PaintBlob`).
-- `src/content/` + `src/content.config.ts` — site copy, letters, and their schemas.
+- `astro.config.mjs` — site URL + preview gating, Fonts API, sitemap, Cloudflare adapter, Vite CSS target; `cloudflare.config.ts` — Worker name, compatibility date, observability, production/preview D1 bindings.
+- `src/pages/index.astro` — composes header, `GivingHero`, `SupportProgress`, `Letter`, and footer; `src/scripts/analytics.ts` annotates `/give` links with source/visitor IDs and sends anonymous events.
+- `src/pages/give.ts` — logs giving-link clicks and redirects to the MAPS Global portal; `src/pages/api/track.ts` — ingests anonymous behaviour events into D1; `src/pages/stats.astro` — private analytics dashboard (`/stats?key=…`); `src/pages/robots.txt.ts` — environment-aware robots file.
+- `src/components/` — section components and shared primitives (`Button`, `GiveActions`, `ProgressLink`, `PaintBlob`, `Fonts`).
+- `src/content/` + `src/content.config.ts` — site copy, letters, and their schemas; `src/assets/` — local photo and fonts.
 - `src/lib/` — small helpers (`analytics`, `format`, `letters`, `site-copy`, `template`); `src/scripts/analytics.ts` — client tracker.
-- `src/styles/` — tokens and global styles; `scripts/lint-tokens.mjs` — token guardrail.
-- `public/` — static assets (images, fonts, favicon, social card).
+- `src/styles/` — tokens and global styles; `scripts/lint-tokens.mjs` — token guardrail; `scripts/analytics-schema.sql` — D1 schema.
+- `public/` — static favicon and social card.
