@@ -1,6 +1,5 @@
-import { cleanHost, cleanSource } from "../lib/analytics";
+import { ALLOWED_HOSTS, cleanHost, cleanSource } from "../lib/analytics";
 
-const ANALYTICS_HOSTS = new Set(["thealloways.org", "preview.thealloways.org"]);
 const SECTION_NAMES: Record<string, string> = {
 	partner: "hero",
 	progress: "progress",
@@ -71,7 +70,7 @@ function clickLabel(el: HTMLElement, href: string): string | null {
 }
 
 function initAnalytics() {
-	if (!(window instanceof Window) || !ANALYTICS_HOSTS.has(window.location.hostname)) return;
+	if (!(window instanceof Window) || !ALLOWED_HOSTS.has(window.location.hostname)) return;
 
 	const params = new URLSearchParams(window.location.search);
 	const currentHost = window.location.hostname.replace(/^www\./, "");

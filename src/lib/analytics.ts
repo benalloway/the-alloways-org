@@ -35,10 +35,10 @@ export const INSERT_EVENT_SQL = `INSERT INTO events
 
 export const ALLOWED_HOSTS = new Set(["thealloways.org", "preview.thealloways.org"]);
 
-export function getAnalyticsDb(locals: unknown): D1DatabaseLike | undefined {
-	return (
-		locals as { runtime?: { env?: { ANALYTICS_DB?: D1DatabaseLike } } }
-	).runtime?.env?.ANALYTICS_DB;
+export function getAnalyticsDb(
+	runtimeEnv: { ANALYTICS_DB?: unknown } | undefined,
+): D1DatabaseLike | undefined {
+	return runtimeEnv?.ANALYTICS_DB as D1DatabaseLike | undefined;
 }
 
 export function cleanHost(value: unknown): string | null {

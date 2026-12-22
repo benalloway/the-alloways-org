@@ -1,6 +1,8 @@
 ---
 import GiveActions from './GiveActions.astro';
 import ProgressLink from './ProgressLink.astro';
+import { Picture } from 'astro:assets';
+import familyPhoto from '../assets/images/family.webp';
 import { getSiteCopy } from '../lib/site-copy';
 import { fillTemplate } from '../lib/template';
 import { formatUsd } from '../lib/format';
@@ -27,15 +29,14 @@ const heroParagraph = fillTemplate(copy.hero.paragraph, {
 
 		<div class="partner-media">
 			<figure class="partner-photo">
-				<img
-					src="/images/family-720.webp"
-					srcset="/images/family-720.webp 720w, /images/family-1200.webp 1200w"
+				<Picture
+					src={familyPhoto}
+					formats={["avif"]}
+					fallbackFormat="webp"
+					widths={[360, 720, 1200]}
 					sizes="(max-width: 900px) min(calc(100vw - 2.5rem), 342px), 370px"
-					width="1200"
-					height="1600"
 					alt={copy.hero.photoAlt}
-					fetchpriority="high"
-					decoding="async"
+					priority
 				/>
 				<figcaption class="type-label">{copy.hero.photoCaption}</figcaption>
 			</figure>
@@ -106,6 +107,10 @@ const heroParagraph = fillTemplate(copy.hero.paragraph, {
 		background: var(--color-surface-raised);
 		border: 1px solid var(--color-border);
 		box-shadow: 0 26px 52px -32px color-mix(in srgb, var(--color-text) 55%, transparent);
+	}
+
+	.partner-photo picture {
+		display: block;
 	}
 
 	.partner-photo img {

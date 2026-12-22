@@ -1,5 +1,7 @@
 ---
 import "../styles/global.css";
+import { env } from "cloudflare:workers";
+import { Font } from "astro:assets";
 import { getAnalyticsDb, sha256Hex, type D1Statement } from "../lib/analytics";
 
 export const prerender = false;
@@ -8,7 +10,7 @@ const noindexHeaders = { "X-Robots-Tag": "noindex, nofollow", "Cache-Control": "
 Astro.response.headers.set("X-Robots-Tag", "noindex, nofollow");
 Astro.response.headers.set("Cache-Control", "no-store");
 
-const db = getAnalyticsDb(Astro.locals);
+const db = getAnalyticsDb(env);
 if (!db) return new Response("Analytics unavailable", { status: 503, headers: noindexHeaders });
 
 const key = Astro.url.searchParams.get("key") ?? "";
@@ -202,7 +204,6 @@ const sectionOrder = ["hero", "progress", "letter"];
 const sectionTimeMap = new Map(sectionTimes.map((row) => [row.label, row]));
 const scrollMap = new Map(scroll.map((row) => [Number(row.depth), row.sessions]));
 const sectionMap = new Map(sections.map((row) => [row.label, row.sessions]));
-const maxScrollSessions = Math.max(1, ...scroll.map((row) => row.sessions));
 const clickRate = pct(summary.click_sessions, summary.sessions);
 const rangeLinks = [7, 30, 90].map((days) => ({
 	days,
@@ -225,6 +226,9 @@ const updated = new Date().toLocaleString("en-US", {
 		<meta name="viewport" content="width=device-width,initial-scale=1" />
 		<meta name="robots" content="noindex, nofollow" />
 		<title>Analytics — The Alloways</title>
+		<Font cssVariable="--font-eb-garamond" />
+		<Font cssVariable="--font-jost" />
+		<Font cssVariable="--font-pinyon-script" />
 	</head>
 	<body class="analytics-page">
 		<div class="shell analytics-shell">

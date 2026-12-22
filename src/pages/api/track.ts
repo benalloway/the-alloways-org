@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { env } from "cloudflare:workers";
 import {
 	ALLOWED_HOSTS,
 	clampNumber,
@@ -25,9 +26,9 @@ function optionalInt(value: unknown, min: number, max: number): number | null {
 	return n === null ? null : Math.round(n);
 }
 
-export const POST: APIRoute = async ({ request, url, locals }) => {
+export const POST: APIRoute = async ({ request, url }) => {
 	const noContent = () => new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
-	const db = getAnalyticsDb(locals);
+	const db = getAnalyticsDb(env);
 	if (!db || !ALLOWED_HOSTS.has(url.hostname)) return noContent();
 
 	const text = await request.text();

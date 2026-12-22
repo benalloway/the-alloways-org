@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { env } from "cloudflare:workers";
 import { GIVE_URL } from "../consts";
 import {
 	ALLOWED_HOSTS,
@@ -15,10 +16,10 @@ export const prerender = false;
 const PLACEMENTS = new Set(["header", "hero", "progress", "letter"]);
 
 /** Count a Give now click, then send the visitor to the MAPS Global portal. */
-export const GET: APIRoute = async ({ request, url, locals }) => {
+export const GET: APIRoute = async ({ request, url }) => {
 	const host = url.hostname;
 	if (ALLOWED_HOSTS.has(host)) {
-		const db = getAnalyticsDb(locals);
+		const db = getAnalyticsDb(env);
 		if (db) {
 			const placementParam = url.searchParams.get("placement") ?? "other";
 			const placement = PLACEMENTS.has(placementParam) ? placementParam : "other";
