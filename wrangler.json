@@ -8,17 +8,19 @@
 		"binding": "ASSETS"
 	},
 	"previews": {
-		"analytics_engine_datasets": [
+		"d1_databases": [
 			{
-				"binding": "CLICKS",
-				"dataset": "thealloways_clicks_preview"
+				"binding": "ANALYTICS_DB",
+				"database_name": "thealloways-analytics-preview",
+				"database_id": "f5d02a3d-e672-4aab-9fd3-647595137821"
 			}
 		]
 	},
-	"analytics_engine_datasets": [
+	"d1_databases": [
 		{
-			"binding": "CLICKS",
-			"dataset": "thealloways_clicks"
+			"binding": "ANALYTICS_DB",
+			"database_name": "thealloways-analytics",
+			"database_id": "2b5cb87b-8216-47bb-bf27-897e28e7b4b1"
 		}
 	],
 	"observability": {
