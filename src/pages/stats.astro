@@ -23,8 +23,8 @@ if (!setting || setting.value !== (await sha256Hex(key))) {
 }
 
 const rangeParam = Astro.url.searchParams.get("range");
-const range = rangeParam === "7" || rangeParam === "90" ? Number(rangeParam) : 30;
-const cutoff = Date.now() - range * 86_400_000;
+const range = rangeParam === "all" ? "all" : rangeParam === "7" || rangeParam === "90" ? Number(rangeParam) : 30;
+const cutoff = range === "all" ? 0 : Date.now() - range * 86_400_000;
 
 async function query<T>(sql: string, ...values: unknown[]): Promise<T[]> {
 	const statement: D1Statement = db!.prepare(sql).bind(...values);
@@ -41,8 +41,6 @@ type Summary = {
 	sessions: number;
 	give_clicks: number;
 	click_sessions: number;
-	avg_time_ms: number | null;
-	avg_scroll: number | null;
 };
 
 const emptySummary: Summary = {
@@ -51,8 +49,6 @@ const emptySummary: Summary = {
 	sessions: 0,
 	give_clicks: 0,
 	click_sessions: 0,
-	avg_time_ms: null,
-	avg_scroll: null,
 };
 const summary =
 	(
@@ -62,21 +58,7 @@ const summary =
 				(SELECT COUNT(DISTINCT visitor_id) FROM events WHERE event = 'pageview' AND ts >= ? AND visitor_id IS NOT NULL) AS visitors,
 				(SELECT COUNT(DISTINCT session_id) FROM events WHERE event = 'pageview' AND ts >= ? AND session_id IS NOT NULL) AS sessions,
 				(SELECT COUNT(*) FROM events WHERE ${ATTRIBUTED_GIVE_CLICK} AND ts >= ?) AS give_clicks,
-				(SELECT COUNT(DISTINCT session_id) FROM events WHERE ${ATTRIBUTED_GIVE_CLICK} AND ts >= ?) AS click_sessions,
-				(SELECT AVG(max_duration) FROM (
-					SELECT COALESCE(json_extract(meta, '$.page'), 'legacy-' || id) AS page_key,
-						MAX(duration_ms) AS max_duration
-					FROM events WHERE event = 'pageleave' AND ts >= ? AND duration_ms IS NOT NULL
-					GROUP BY page_key
-				)) AS avg_time_ms,
-				(SELECT AVG(max_scroll) FROM (
-					SELECT COALESCE(json_extract(meta, '$.page'), 'legacy-' || id) AS page_key,
-						MAX(value) AS max_scroll
-					FROM events WHERE event = 'pageleave' AND ts >= ? AND value IS NOT NULL
-					GROUP BY page_key
-				)) AS avg_scroll`,
-			cutoff,
-			cutoff,
+				(SELECT COUNT(DISTINCT session_id) FROM events WHERE ${ATTRIBUTED_GIVE_CLICK} AND ts >= ?) AS click_sessions`,
 			cutoff,
 			cutoff,
 			cutoff,
@@ -108,17 +90,24 @@ const sections = await query<{ label: string; sessions: number }>(
 	cutoff,
 );
 
-const sectionTimes = await query<{ label: string; avg_ms: number; samples: number }>(
-	`SELECT label, AVG(max_ms) AS avg_ms, COUNT(*) AS samples
-	FROM (
-		SELECT label, COALESCE(json_extract(meta, '$.page'), 'legacy-' || id) AS page_key,
-			MAX(duration_ms) AS max_ms
-		FROM events
-		WHERE event = 'section_time' AND ts >= ? AND duration_ms IS NOT NULL
-		GROUP BY page_key, label
-	)
-	GROUP BY label ORDER BY avg_ms DESC`,
+const sectionPageTimes = await query<{ label: string; max_ms: number }>(
+	`SELECT label, MAX(duration_ms) AS max_ms
+	FROM events
+	WHERE event = 'section_time' AND ts >= ? AND duration_ms IS NOT NULL
+	GROUP BY label, COALESCE(json_extract(meta, '$.page'), 'legacy-' || id)`,
 	cutoff,
+);
+const sectionTimeGroups = new Map<string, number[]>();
+for (const row of sectionPageTimes) {
+	const values = sectionTimeGroups.get(row.label) ?? [];
+	values.push(row.max_ms);
+	sectionTimeGroups.set(row.label, values);
+}
+const sectionTimeMap = new Map(
+	[...sectionTimeGroups].map(([label, values]) => [
+		label,
+		{ median_ms: median(values), avg_ms: average(values), samples: values.length },
+	]),
 );
 
 const giveByPlacement = await query<{ label: string; clicks: number; clickers: number }>(
@@ -139,18 +128,39 @@ const rawGiveHits = await query<{ raw: number }>(
 );
 const unverifiedGiveHits = Math.max(0, (rawGiveHits[0]?.raw ?? 0) - summary.give_clicks);
 
-const leavePagesQuery = await query<{ pages: number }>(
-	`SELECT COUNT(*) AS pages FROM (
-		SELECT COALESCE(json_extract(meta, '$.page'), 'legacy-' || id) AS page_key
-		FROM events WHERE event = 'pageleave' AND ts >= ? AND duration_ms IS NOT NULL
-		GROUP BY page_key
-	)`,
+const leavePageRows = await query<{ max_duration: number | null; max_scroll: number | null }>(
+	`SELECT COALESCE(json_extract(meta, '$.page'), 'legacy-' || id) AS page_key,
+		MAX(duration_ms) AS max_duration,
+		MAX(value) AS max_scroll
+	FROM events WHERE event = 'pageleave' AND ts >= ?
+	GROUP BY page_key`,
 	cutoff,
 );
-const leavePages = leavePagesQuery[0]?.pages ?? 0;
+const leaveDurations = leavePageRows
+	.map((row) => row.max_duration)
+	.filter((value): value is number => typeof value === "number" && Number.isFinite(value));
+const leaveScrolls = leavePageRows
+	.map((row) => row.max_scroll)
+	.filter((value): value is number => typeof value === "number" && Number.isFinite(value));
+const leavePages = leaveDurations.length;
+const avgTimeMs = average(leaveDurations);
+const medianTimeMs = median(leaveDurations);
+const avgScrollDepth = average(leaveScrolls);
+const medianScrollDepth = median(leaveScrolls);
+
 const firstEvent = await query<{ first_ts: number | null }>("SELECT MIN(ts) AS first_ts FROM events");
 const firstEventTs = firstEvent[0]?.first_ts;
 const firstEventLabel = typeof firstEventTs === "number" ? formatTimestamp(firstEventTs) : "—";
+const rangeSpan = await query<{ min_ts: number | null; max_ts: number | null }>(
+	"SELECT MIN(ts) AS min_ts, MAX(ts) AS max_ts FROM events WHERE ts >= ?",
+	cutoff,
+);
+const rangeMinTs = rangeSpan[0]?.min_ts;
+const rangeMaxTs = rangeSpan[0]?.max_ts;
+const rangeSpanLabel =
+	typeof rangeMinTs === "number" && typeof rangeMaxTs === "number"
+		? formatDaySpan(rangeMinTs, rangeMaxTs)
+		: null;
 
 const otherClicks = await query<{ label: string; clicks: number }>(
 	`SELECT label, COUNT(*) AS clicks FROM events
@@ -182,24 +192,15 @@ const devices = await query<{ device: string; pageviews: number }>(
 	cutoff,
 );
 
-const timeBuckets = await query<{ bucket: string; pages: number }>(
-	`SELECT CASE
-			WHEN duration_ms < 10000 THEN '<10s'
-			WHEN duration_ms < 30000 THEN '10–30s'
-			WHEN duration_ms < 60000 THEN '30–60s'
-			WHEN duration_ms < 120000 THEN '1–2m'
-			ELSE '2m+'
-		END AS bucket,
-		COUNT(*) AS pages
-	FROM (
-		SELECT COALESCE(json_extract(meta, '$.page'), 'legacy-' || id) AS page_key,
-			MAX(duration_ms) AS duration_ms
-		FROM events WHERE event = 'pageleave' AND ts >= ? AND duration_ms IS NOT NULL
-		GROUP BY page_key
-	)
-	GROUP BY bucket ORDER BY MIN(duration_ms)`,
-	cutoff,
-);
+const timeBuckets = [
+	{ bucket: "<10s", matches: (ms: number) => ms < 10_000 },
+	{ bucket: "10–30s", matches: (ms: number) => ms >= 10_000 && ms < 30_000 },
+	{ bucket: "30–60s", matches: (ms: number) => ms >= 30_000 && ms < 60_000 },
+	{ bucket: "1–2m", matches: (ms: number) => ms >= 60_000 && ms < 120_000 },
+	{ bucket: "2m+", matches: (ms: number) => ms >= 120_000 },
+]
+	.map(({ bucket, matches }) => ({ bucket, pages: leaveDurations.filter(matches).length }))
+	.filter((row) => row.pages > 0);
 
 const maxDaily = Math.max(1, ...daily.map((row) => row.pageviews));
 const maxGive = Math.max(1, ...giveByPlacement.map((row) => row.clicks));
@@ -216,6 +217,38 @@ function formatDuration(ms: number | null): string {
 	if (seconds < 60) return `${seconds}s`;
 	const minutes = Math.floor(seconds / 60);
 	return `${minutes}m ${String(seconds % 60).padStart(2, "0")}s`;
+}
+
+function average(values: number[]): number | null {
+	if (values.length === 0) return null;
+	return values.reduce((sum, value) => sum + value, 0) / values.length;
+}
+
+function median(values: number[]): number | null {
+	if (values.length === 0) return null;
+	const sorted = [...values].sort((a, b) => a - b);
+	const middle = Math.floor(sorted.length / 2);
+	return sorted.length % 2 === 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+
+function pluralize(count: number, singular: string): string {
+	return `${count} ${singular}${count === 1 ? "" : "s"}`;
+}
+
+function formatDaySpan(minTs: number, maxTs: number): string {
+	const min = new Date(minTs);
+	const max = new Date(maxTs);
+	const minYear = min.getUTCFullYear();
+	const maxYear = max.getUTCFullYear();
+	const day = (date: Date) =>
+		date.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+	const minDay = day(min);
+	const maxDay = day(max);
+	if (minYear === maxYear && min.toISOString().slice(0, 10) === max.toISOString().slice(0, 10)) {
+		return `${minDay}, ${minYear} UTC`;
+	}
+	if (minYear === maxYear) return `${minDay} – ${maxDay}, ${minYear} UTC`;
+	return `${minDay}, ${minYear} – ${maxDay}, ${maxYear} UTC`;
 }
 
 function formatDate(day: string): string {
@@ -255,7 +288,6 @@ function actionLabel(label: string): string {
 }
 
 const sectionOrder = ["hero", "progress", "letter"];
-const sectionTimeMap = new Map(sectionTimes.map((row) => [row.label, row]));
 const scrollMap = new Map(scroll.map((row) => [Number(row.depth), row.sessions]));
 const sectionMap = new Map(sections.map((row) => [row.label, row.sessions]));
 const sourceSessionMap = new Map(sourceSessions.map((row) => [row.source, row.sessions]));
@@ -280,18 +312,55 @@ function placementRate(label: string, clickers: number): string {
 function sourceRate(source: string, clickers: number): string {
 	return conversionRate(clickers, sourceSessionMap.get(source) ?? 0);
 }
-const rangeLinks = [7, 30, 90].map((days) => ({
-	days,
-	href: `/stats?key=${encodeURIComponent(key)}&range=${days}`,
-	active: days === range,
+
+const shareBaseUrl = "https://thealloways.org/";
+const rangeLinks = [
+	{ value: "7", label: "7d" },
+	{ value: "30", label: "30d" },
+	{ value: "90", label: "90d" },
+	{ value: "all", label: "All" },
+].map((option) => ({
+	label: option.label,
+	href: `/stats?key=${encodeURIComponent(key)}&range=${option.value}`,
+	active: range === (option.value === "all" ? "all" : Number(option.value)),
 }));
-const updated = new Date().toLocaleString("en-US", {
-	month: "short",
-	day: "numeric",
+const updated = new Date().toLocaleTimeString("en-US", {
 	hour: "numeric",
 	minute: "2-digit",
+	timeZone: "UTC",
 	timeZoneName: "short",
 });
+const rangeLabel = range === "all" ? "All time" : `Last ${range} days`;
+const rangeSpanText = rangeSpanLabel ? `data ${rangeSpanLabel}` : "no events in range";
+const analyticsSubline = `${rangeLabel} · ${rangeSpanText} · updated ${updated}`;
+
+const letterViews = sectionMap.get("letter") ?? 0;
+const summaryParts: string[] = [];
+if (summary.pageviews === 0) {
+	summaryParts.push("No visits recorded in this range yet.");
+} else {
+	summaryParts.push(
+		`${pluralize(summary.visitors, "visitor")} opened the page ${pluralize(summary.pageviews, "time")} across ${pluralize(summary.sessions, "session")}.`,
+	);
+	if (letterViews > 0) {
+		summaryParts.push(`${pluralize(letterViews, "session")} reached the letter.`);
+	} else {
+		const halfway = scrollMap.get(50) ?? 0;
+		if (halfway > 0) summaryParts.push(`${pluralize(halfway, "session")} scrolled at least halfway.`);
+	}
+	if (summary.give_clicks === 0) {
+		summaryParts.push(
+			unverifiedGiveHits > 0
+				? `No tracked Give now clicks yet (${pluralize(unverifiedGiveHits, "earlier /give hit")} excluded).`
+				: "No tracked Give now clicks yet.",
+		);
+	} else {
+		summaryParts.push(
+			`${pluralize(summary.give_clicks, "Give now click")} from ${pluralize(summary.click_sessions, "session")} (${clickRate}% of sessions).`,
+		);
+	}
+}
+const summaryText = summaryParts.join(" ");
 ---
 
 <!doctype html>
@@ -309,18 +378,34 @@ const updated = new Date().toLocaleString("en-US", {
 				<div>
 					<p class="eyebrow">Private dashboard</p>
 					<h1 class="type-title">Site analytics</h1>
-					<p class="analytics-sub">Last {range} days · updated {updated}</p>
+					<p class="analytics-sub">{analyticsSubline}</p>
 				</div>
-				<nav class="ranges" aria-label="Date range">
-					{
-						rangeLinks.map((item) => (
-							<a class:list={["range", { "range--active": item.active }]} href={item.href}>
-								{item.days}d
-							</a>
-						))
-					}
-				</nav>
+				<div class="head-actions">
+					<nav class="ranges" aria-label="Date range">
+						{
+							rangeLinks.map((item) => (
+								<a class:list={["range", { "range--active": item.active }]} href={item.href}>
+									{item.label}
+								</a>
+							))
+						}
+					</nav>
+					<button
+						type="button"
+						class="tool-button"
+						id="optout-toggle"
+						aria-pressed="false"
+						title="Sets ta_optout in this browser for this site"
+					>
+						Exclude this browser
+					</button>
+				</div>
 			</header>
+
+			<section class="summary" aria-label="At a glance">
+				<p class="eyebrow">At a glance</p>
+				<p class="summary-text">{summaryText}</p>
+			</section>
 
 			<section class="cards" aria-label="Summary">
 				<article class="card">
@@ -338,15 +423,29 @@ const updated = new Date().toLocaleString("en-US", {
 				<article class="card card--accent">
 					<h2 class="card-label">Give now clicks</h2>
 					<p class="card-value">{summary.give_clicks}</p>
-					<p class="card-note">{clickRate}% of sessions clicked</p>
+					<p class="card-note">
+						{summary.click_sessions} of {pluralize(summary.sessions, "session")} clicked ({clickRate}%)
+					</p>
 				</article>
 				<article class="card">
-					<h2 class="card-label">Avg. time on page</h2>
-					<p class="card-value">{formatDuration(summary.avg_time_ms)}</p>
+					<h2 class="card-label">Time on page (median)</h2>
+					<p class="card-value">{formatDuration(medianTimeMs)}</p>
+					<p class="card-note">
+						{leavePages > 0
+							? `${formatDuration(avgTimeMs)} avg · ${leavePages} of ${summary.pageviews} page views`
+							: "No samples yet"}
+					</p>
 				</article>
 				<article class="card">
-					<h2 class="card-label">Avg. scroll depth</h2>
-					<p class="card-value">{summary.avg_scroll === null ? "—" : `${Math.round(summary.avg_scroll)}%`}</p>
+					<h2 class="card-label">Scroll depth (median)</h2>
+					<p class="card-value">
+						{medianScrollDepth === null ? "—" : `${Math.round(medianScrollDepth)}%`}
+					</p>
+					<p class="card-note">
+						{leaveScrolls.length > 0
+							? `${avgScrollDepth === null ? "—" : `${Math.round(avgScrollDepth)}%`} avg · ${leaveScrolls.length} of ${summary.pageviews} page views`
+							: "No samples yet"}
+					</p>
 				</article>
 			</section>
 
@@ -394,8 +493,8 @@ const updated = new Date().toLocaleString("en-US", {
 					)}
 				</section>
 
-				<section class="panel" aria-labelledby="funnel-heading">
-					<h2 id="funnel-heading" class="panel-title">Engagement funnel</h2>
+				<section class="panel" aria-labelledby="reading-heading">
+					<h2 id="reading-heading" class="panel-title">Reading depth</h2>
 					<ul class="funnel">
 						<li>
 							<span class="funnel-label">Opened page</span>
@@ -412,13 +511,10 @@ const updated = new Date().toLocaleString("en-US", {
 								</li>
 							);
 						})}
-						<li>
-							<span class="funnel-label">Clicked Give now</span>
-							<span class="bar"><span class="bar-fill bar-fill--accent" style={`width: ${pct(summary.click_sessions, summary.sessions)}%`} /></span>
-							<span class="num">{summary.click_sessions}</span>
-						</li>
 					</ul>
-					<p class="muted">Counts are unique sessions; each scroll milestone is counted once per session.</p>
+					<p class="muted">
+						Unique sessions; each scroll milestone counts once per session. Give clicks can happen at any depth — see Give intent.
+					</p>
 				</section>
 
 				<section class="panel" aria-labelledby="sections-heading">
@@ -432,29 +528,38 @@ const updated = new Date().toLocaleString("en-US", {
 									<span class="funnel-label">{sectionLabel(name)}</span>
 									<span class="bar"><span class="bar-fill" style={`width: ${pct(count, summary.sessions)}%`} /></span>
 									<span class="num">{count}</span>
-									<span class="section-time">{time ? formatDuration(time.avg_ms) : "—"}</span>
+									<span class="section-time">{time ? `${formatDuration(time.median_ms)} / ${formatDuration(time.avg_ms)}` : "—"}</span>
 								</li>
 							);
 						})}
 					</ul>
-					<p class="muted">Sessions that saw each section (25% visible), and average time spent in view.</p>
+					<p class="muted">
+						Sessions that saw each section (25% visible); median / average time in view.
+					</p>
 				</section>
 
 				<section class="panel" aria-labelledby="give-heading">
-					<h2 id="give-heading" class="panel-title">Give now clicks</h2>
+					<h2 id="give-heading" class="panel-title">Give intent</h2>
 					{giveByPlacement.length === 0 ? (
-						<p class="muted">No Give now clicks yet.</p>
+						<p class="muted">
+							No tracked Give now clicks yet. Attributed clicks by placement and source will appear here.
+						</p>
 					) : (
-						<ul class="funnel">
-							{giveByPlacement.map((row) => (
-								<li>
-									<span class="funnel-label">{placementLabel(row.label)}</span>
-									<span class="bar"><span class="bar-fill bar-fill--accent" style={`width: ${pct(row.clicks, maxGive)}%`} /></span>
-									<span class="num">{row.clicks}</span>
-									<span class="section-time">{placementRate(row.label, row.clickers)}</span>
-								</li>
-							))}
-						</ul>
+						<>
+							<p class="muted">
+								{pluralize(summary.give_clicks, "click")} from {pluralize(summary.click_sessions, "session")}.
+							</p>
+							<ul class="funnel">
+								{giveByPlacement.map((row) => (
+									<li>
+										<span class="funnel-label">{placementLabel(row.label)}</span>
+										<span class="bar"><span class="bar-fill bar-fill--accent" style={`width: ${pct(row.clicks, maxGive)}%`} /></span>
+										<span class="num">{row.clicks}</span>
+										<span class="section-time">{placementRate(row.label, row.clickers)}</span>
+									</li>
+								))}
+							</ul>
+						</>
 					)}
 					{
 						giveBySource.length > 0 && (
@@ -565,6 +670,50 @@ const updated = new Date().toLocaleString("en-US", {
 					</div>
 				</section>
 
+				<section class="panel" aria-labelledby="share-heading">
+					<h2 id="share-heading" class="panel-title">Tagged share links</h2>
+					<p class="muted tag-intro">
+						Choose a channel, then copy the link. utm_source stays with the visitor's session so visits and Give clicks show that source.
+					</p>
+					<div class="tag-form" id="tag-builder" data-base-url={shareBaseUrl}>
+						<label class="tag-label" for="tag-channel">Channel</label>
+						<select class="tag-control" id="tag-channel">
+							<option value="email">Email</option>
+							<option value="text">Text message</option>
+							<option value="instagram">Instagram</option>
+							<option value="facebook">Facebook</option>
+							<option value="whatsapp">WhatsApp</option>
+							<option value="x">X</option>
+							<option value="linkedin">LinkedIn</option>
+							<option value="print">Print / letter</option>
+							<option value="custom">Custom…</option>
+						</select>
+						<label class="tag-label" for="tag-custom" id="tag-custom-label" hidden>Custom source</label>
+						<input
+							class="tag-control"
+							id="tag-custom"
+							type="text"
+							placeholder="e.g. newsletter"
+							maxlength="80"
+							aria-label="Custom source"
+							hidden
+							disabled
+						/>
+						<label class="tag-label" for="tag-url">Link</label>
+						<div class="tag-copy-row">
+							<input
+								class="tag-control tag-url"
+								id="tag-url"
+								type="text"
+								readonly
+								value={`${shareBaseUrl}?utm_source=email`}
+							/>
+							<button class="tag-copy" id="tag-copy" type="button">Copy link</button>
+						</div>
+						<p class="muted tag-status" id="tag-status" role="status" aria-live="polite"></p>
+					</div>
+				</section>
+
 				<section class="panel" aria-labelledby="quality-heading">
 					<h2 id="quality-heading" class="panel-title">Data quality</h2>
 					<ul class="plain-list">
@@ -581,11 +730,142 @@ const updated = new Date().toLocaleString("en-US", {
 							<span class="num">{summary.pageviews}</span>
 						</li>
 					</ul>
-					<p class="muted">Time and scroll average the latest cumulative snapshot per page load; earlier rows count individually. Give clicks measure intent, not completed gifts.</p>
+					<p class="muted">
+						Time and scroll show the latest cumulative snapshot per page load; older rows count individually. Give clicks measure intent, not completed gifts.
+					</p>
 				</section>
 			</div>
+
+			<details class="help">
+				<summary>How this works</summary>
+				<div class="help-body">
+					<ul>
+						<li>
+							<strong>Visitors &amp; sessions</strong> — pseudonymous browser IDs live in localStorage and rotate every 180 days; session IDs live in sessionStorage. No cookies, IPs, or raw user agents are stored. Global Privacy Control and the browser opt-out are not tracked.
+						</li>
+						<li>
+							<strong>Reading depth</strong> — scroll milestones count once per session; sections count when 25% visible, and section timers pause while hidden or restored from bfcache.
+						</li>
+						<li>
+							<strong>Time &amp; scroll</strong> — cumulative snapshots save when a tab is hidden, on pagehide, and after bfcache restore; each page load uses its largest snapshot. Cards show median, average, and sample coverage so one long open tab does not dominate.
+						</li>
+						<li>
+							<strong>Give intent</strong> — Give links carry source/visitor/session IDs; /give counts only attributed GET clicks with valid IDs and a matching pageview (ignoring HEAD, prefetch, bots/link checks, and analytics blocked) before redirecting to MAPS. ?utm_source= or ?ref= persists in the tab; earlier untracked /give hits are excluded. Clicks are intent, not completed gifts — compare with MAPS gift totals.
+						</li>
+						<li>
+							<strong>Ranges, opt-out &amp; retention</strong> — day buckets are UTC; All covers all retained events. Exclude this browser stores ta_optout=1 for this site in localStorage (clear with the button or ?ta_optout=0). Events are not deleted automatically; prune older than 180 days with scripts/analytics-retention.sql.
+						</li>
+					</ul>
+				</div>
+			</details>
 			<p class="footer-note">Privacy-friendly first-party analytics · pseudonymous IDs rotate every 180 days · no cookies or IPs stored · <a href="/">thealloways.org</a></p>
 		</div>
+		<script>
+			const optoutKey = "ta_optout";
+			const optoutButton = document.getElementById("optout-toggle");
+			const syncOptoutButton = () => {
+				if (!(optoutButton instanceof HTMLButtonElement)) return;
+				let excluded = false;
+				try {
+					excluded = window.localStorage.getItem(optoutKey) === "1";
+				} catch {}
+				optoutButton.textContent = excluded
+					? "Stop excluding this browser"
+					: "Exclude this browser";
+				optoutButton.setAttribute("aria-pressed", excluded ? "true" : "false");
+				optoutButton.classList.toggle("tool-button--active", excluded);
+			};
+			if (optoutButton instanceof HTMLButtonElement) {
+				optoutButton.addEventListener("click", () => {
+					try {
+						const excluded = window.localStorage.getItem(optoutKey) === "1";
+						if (excluded) window.localStorage.removeItem(optoutKey);
+						else window.localStorage.setItem(optoutKey, "1");
+					} catch {}
+					syncOptoutButton();
+				});
+				syncOptoutButton();
+			}
+
+			const tagBuilder = document.getElementById("tag-builder");
+			const tagChannel = document.getElementById("tag-channel");
+			const tagCustomLabel = document.getElementById("tag-custom-label");
+			const tagCustom = document.getElementById("tag-custom");
+			const tagUrl = document.getElementById("tag-url");
+			const tagCopy = document.getElementById("tag-copy");
+			const tagStatus = document.getElementById("tag-status");
+			let tagReady = false;
+			const updateTagUrl = () => {
+				if (
+					!(tagBuilder instanceof HTMLElement) ||
+					!(tagChannel instanceof HTMLSelectElement) ||
+					!(tagCustomLabel instanceof HTMLLabelElement) ||
+					!(tagCustom instanceof HTMLInputElement) ||
+					!(tagUrl instanceof HTMLInputElement)
+				) {
+					return;
+				}
+				const custom = tagChannel.value === "custom";
+				tagCustomLabel.hidden = !custom;
+				tagCustom.hidden = !custom;
+				tagCustom.disabled = !custom;
+				const raw = custom ? tagCustom.value : tagChannel.value;
+				const cleaned = raw
+					.trim()
+					.toLowerCase()
+					.replace(/[^a-z0-9._-]/g, "")
+					.slice(0, 80);
+				const base = tagBuilder.dataset.baseUrl ?? "https://thealloways.org/";
+				tagUrl.value = cleaned ? `${base}?utm_source=${encodeURIComponent(cleaned)}` : base;
+				tagReady = cleaned.length > 0;
+			};
+			if (tagChannel instanceof HTMLSelectElement) {
+				tagChannel.addEventListener("change", () => {
+					updateTagUrl();
+					if (tagChannel.value === "custom" && tagCustom instanceof HTMLInputElement) {
+						tagCustom.focus();
+					}
+				});
+			}
+			if (tagCustom instanceof HTMLInputElement) {
+				tagCustom.addEventListener("input", updateTagUrl);
+			}
+			if (tagUrl instanceof HTMLInputElement) {
+				tagUrl.addEventListener("focus", () => tagUrl.select());
+			}
+			if (tagCopy instanceof HTMLButtonElement && tagUrl instanceof HTMLInputElement) {
+				tagCopy.addEventListener("click", async () => {
+					if (!tagReady) {
+						if (tagStatus instanceof HTMLElement) {
+							tagStatus.textContent = "Choose a channel or enter a custom source first.";
+						}
+						return;
+					}
+					const value = tagUrl.value;
+					try {
+						if (navigator.clipboard && window.isSecureContext) {
+							await navigator.clipboard.writeText(value);
+							if (tagStatus instanceof HTMLElement) {
+								tagStatus.textContent = "Copied tagged link.";
+							}
+						} else {
+							tagUrl.focus();
+							tagUrl.select();
+							if (tagStatus instanceof HTMLElement) {
+								tagStatus.textContent = "Link selected — press copy.";
+							}
+						}
+					} catch {
+						tagUrl.focus();
+						tagUrl.select();
+						if (tagStatus instanceof HTMLElement) {
+							tagStatus.textContent = "Copy unavailable — link selected.";
+						}
+					}
+				});
+			}
+			updateTagUrl();
+		</script>
 	</body>
 </html>
 
@@ -604,7 +884,60 @@ const updated = new Date().toLocaleString("en-US", {
 		align-items: flex-end;
 		justify-content: space-between;
 		gap: var(--space-4);
-		margin-bottom: var(--space-7);
+		margin-bottom: var(--space-5);
+	}
+	.head-actions {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		gap: var(--space-2);
+	}
+	.summary {
+		margin-bottom: var(--space-4);
+		padding: var(--space-4) var(--space-5);
+		background: var(--color-surface-raised);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+	}
+	.summary .eyebrow {
+		margin: 0 0 var(--space-2);
+	}
+	.summary-text {
+		margin: 0;
+		font-family: var(--font-serif);
+		font-size: var(--text-subtitle);
+		line-height: var(--leading-subtitle);
+		color: var(--color-text);
+		text-wrap: pretty;
+	}
+	.tool-button {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-height: var(--touch-target);
+		padding: 0 var(--space-4);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		background: var(--color-surface-raised);
+		color: var(--color-text-soft);
+		font-family: var(--font-sans);
+		font-size: var(--text-footer-copy);
+		letter-spacing: var(--tracking-footer-copy);
+		text-transform: uppercase;
+		cursor: pointer;
+	}
+	.tool-button:hover {
+		border-color: var(--color-text);
+		color: var(--color-text);
+	}
+	.tool-button--active {
+		border-color: var(--color-action-primary);
+		background: var(--color-action-primary);
+		color: var(--color-on-action-primary);
+	}
+	.tool-button:focus-visible {
+		outline: 2px solid var(--color-focus);
+		outline-offset: 3px;
 	}
 	.analytics-sub {
 		margin: var(--space-2) 0 0;
@@ -830,6 +1163,126 @@ const updated = new Date().toLocaleString("en-US", {
 		font-family: var(--font-sans);
 		font-size: var(--text-meta);
 		letter-spacing: var(--tracking-action);
+	}
+	.tag-intro {
+		margin: 0 0 var(--space-4);
+	}
+	.tag-form {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+	}
+	.tag-label {
+		font-family: var(--font-sans);
+		font-size: var(--text-meta);
+		font-weight: var(--font-weight-medium);
+		letter-spacing: var(--tracking-action);
+		text-transform: uppercase;
+		color: var(--color-text-muted);
+	}
+	.tag-control {
+		width: 100%;
+		min-height: var(--touch-target);
+		padding: 0 var(--space-3);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		background: var(--color-surface);
+		color: var(--color-text);
+		font-family: var(--font-sans);
+		font-size: var(--text-meta);
+		letter-spacing: var(--tracking-action);
+	}
+	.tag-control:focus-visible {
+		outline: 2px solid var(--color-focus);
+		outline-offset: 2px;
+	}
+	.tag-copy-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-2);
+	}
+	.tag-url {
+		flex: 1 1 12rem;
+		min-width: 0;
+	}
+	.tag-copy {
+		flex: none;
+		min-height: var(--touch-target);
+		padding: 0 var(--space-4);
+		border: 1px solid var(--color-text);
+		border-radius: var(--radius-md);
+		background: var(--color-text);
+		color: var(--color-surface);
+		font-family: var(--font-sans);
+		font-size: var(--text-meta);
+		letter-spacing: var(--tracking-action);
+		text-transform: uppercase;
+		cursor: pointer;
+	}
+	.tag-copy:hover {
+		background: var(--color-text-soft);
+		border-color: var(--color-text-soft);
+	}
+	.tag-copy:focus-visible {
+		outline: 2px solid var(--color-focus);
+		outline-offset: 3px;
+	}
+	.tag-status {
+		margin-top: 0;
+		min-height: var(--space-4);
+	}
+	.help {
+		margin-top: var(--space-6);
+		padding: var(--space-4) var(--space-5);
+		background: var(--color-surface-raised);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+	}
+	.help summary {
+		cursor: pointer;
+		font-family: var(--font-sans);
+		font-size: var(--text-meta);
+		font-weight: var(--font-weight-medium);
+		letter-spacing: var(--tracking-action);
+		text-transform: uppercase;
+		color: var(--color-text-soft);
+	}
+	.help summary:focus-visible {
+		outline: 2px solid var(--color-focus);
+		outline-offset: 2px;
+	}
+	.help-body {
+		margin-top: var(--space-4);
+		font-family: var(--font-serif);
+		font-size: var(--text-subtitle);
+		line-height: var(--leading-subtitle);
+		color: var(--color-text-soft);
+	}
+	.help-body ul {
+		margin: 0;
+		padding-left: var(--space-5);
+	}
+	.help-body li {
+		margin-top: var(--space-2);
+	}
+	.help-body li:first-child {
+		margin-top: 0;
+	}
+	.help-body strong {
+		font-weight: var(--font-weight-medium);
+		color: var(--color-text);
+	}
+	@media (max-width: 560px) {
+		.head-actions {
+			align-items: flex-start;
+		}
+		.summary {
+			padding: var(--space-4);
+		}
+		.help {
+			padding: var(--space-4);
+		}
 	}
 	.footer-note {
 		margin-top: var(--space-8);
