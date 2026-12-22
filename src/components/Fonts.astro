@@ -1,0 +1,16 @@
+---
+import { Font } from "astro:assets";
+
+interface Props {
+	preload?: boolean;
+}
+
+const { preload = false } = Astro.props;
+---
+
+<Font
+	cssVariable="--font-eb-garamond"
+	preload={preload ? [{ style: "normal" }] : false}
+/>
+<Font cssVariable="--font-jost" preload={preload} />
+<Font cssVariable="--font-pinyon-script" />

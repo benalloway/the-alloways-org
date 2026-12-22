@@ -55,11 +55,21 @@ const isComment = (line) => {
 };
 
 // Pass 1: collect every CSS custom property definition (tokens + local vars).
+// Astro Fonts API cssVariables are generated from astro.config.mjs.
 const definedProps = new Set();
 for (const content of sources.values()) {
 	for (const match of content.matchAll(/--([a-zA-Z0-9-]+)\s*:/g)) {
 		definedProps.add(`--${match[1]}`);
 	}
+}
+const configPath = path.join(root, 'astro.config.mjs');
+try {
+	const configContent = await readFile(configPath, 'utf8');
+	for (const match of configContent.matchAll(/cssVariable:\s*["'](--[a-zA-Z0-9-]+)["']/g)) {
+		definedProps.add(match[1]);
+	}
+} catch {
+	// No Astro config to inspect; only src tokens count.
 }
 
 // Pass 2: scan for raw values and unknown token references.

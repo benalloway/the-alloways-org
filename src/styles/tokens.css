@@ -48,9 +48,9 @@
 	/* ----------------------------------------------------------------------
 	   3. Typography
 	   ---------------------------------------------------------------------- */
-	--font-serif: "EB Garamond", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-	--font-sans: "Jost", "Avenir Next", "Helvetica Neue", Arial, sans-serif;
-	--font-script: "Pinyon Script", "Snell Roundhand", "Apple Chancery", cursive;
+	--font-serif: var(--font-eb-garamond);
+	--font-sans: var(--font-jost);
+	--font-script: var(--font-pinyon-script);
 
 	--font-weight-regular: 400;
 	--font-weight-medium: 500;

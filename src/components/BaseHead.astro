@@ -4,6 +4,7 @@
 // global.css imports tokens.css, so every page gets the design tokens.
 import '../styles/global.css';
 import tokensCss from '../styles/tokens.css?raw';
+import Fonts from './Fonts.astro';
 
 interface Props {
 	title: string;
@@ -33,9 +34,8 @@ const themeColor = palettePaper;
 <meta name="theme-color" content={themeColor} />
 {!isProduction && <meta name="robots" content="noindex, nofollow" />}
 
-<!-- Font preloads -->
-<link rel="preload" href="/fonts/eb-garamond-roman.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="preload" href="/fonts/jost.woff2" as="font" type="font/woff2" crossorigin />
+<!-- Self-hosted fonts (preload only families used above the fold) -->
+<Fonts preload />
 
 <!-- Canonical URL -->
 <link rel="canonical" href={canonicalURL} />
