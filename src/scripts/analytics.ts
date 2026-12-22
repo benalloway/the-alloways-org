@@ -149,10 +149,13 @@ function initAnalytics() {
 			if (!(target instanceof HTMLElement)) return;
 			const href = target.getAttribute("href") ?? "";
 			let pathname = href;
+			let sameOrigin = true;
 			try {
-				pathname = new URL(href, window.location.href).pathname;
+				const url = new URL(href, window.location.href);
+				pathname = url.pathname;
+				sameOrigin = url.origin === window.location.origin;
 			} catch {}
-			if (pathname.startsWith("/give") || pathname.startsWith("/api")) return;
+			if (sameOrigin && (pathname.startsWith("/give") || pathname.startsWith("/api"))) return;
 			const label = clickLabel(target, href);
 			if (!label) return;
 			track({ t: "click", l: label, ...(href ? { h: href.slice(0, 200) } : {}) });
