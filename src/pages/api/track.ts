@@ -12,6 +12,7 @@ import {
 	getAnalyticsDb,
 	insertEventStatements,
 	normalizeId,
+	sourceFromReferer,
 	type D1Statement,
 	type TrackedEvent,
 } from "../../lib/analytics";
@@ -46,15 +47,19 @@ export const POST: APIRoute = async ({ request, url }) => {
 	const rawEvents = Array.isArray(payload.events) ? payload.events : [];
 	if (rawEvents.length === 0) return noContent();
 
+	const visitorId = normalizeId(payload.vid);
+	const sessionId = normalizeId(payload.sid);
+	if (!visitorId || !sessionId) return noContent();
+
 	const country = (request as Request & { cf?: { country?: string } }).cf?.country ?? "unknown";
 	const width = optionalInt(payload.width, 0, 10_000);
 	const device = deviceForWidth(width);
 	const referrer = cleanHost(payload.referrer) ?? "";
 	const source =
-		cleanSource(payload.source) ?? cleanSource(referrer) ?? "direct";
+		cleanSource(payload.source) ?? sourceFromReferer(referrer, url.hostname);
 	const context = {
-		visitorId: normalizeId(payload.vid),
-		sessionId: normalizeId(payload.sid),
+		visitorId,
+		sessionId,
 		path: cleanPath(payload.path),
 		source,
 		referrer,

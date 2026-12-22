@@ -32,6 +32,9 @@ async function query<T>(sql: string, ...values: unknown[]): Promise<T[]> {
 	return result.results ?? [];
 }
 
+const ATTRIBUTED_GIVE_CLICK = `event = 'give_click' AND session_id IS NOT NULL AND visitor_id IS NOT NULL
+	AND EXISTS (SELECT 1 FROM events AS pageview WHERE pageview.event = 'pageview' AND pageview.session_id = events.session_id)`;
+
 type Summary = {
 	pageviews: number;
 	visitors: number;
@@ -58,8 +61,8 @@ const summary =
 				(SELECT COUNT(*) FROM events WHERE event = 'pageview' AND ts >= ?) AS pageviews,
 				(SELECT COUNT(DISTINCT visitor_id) FROM events WHERE event = 'pageview' AND ts >= ? AND visitor_id IS NOT NULL) AS visitors,
 				(SELECT COUNT(DISTINCT session_id) FROM events WHERE event = 'pageview' AND ts >= ? AND session_id IS NOT NULL) AS sessions,
-				(SELECT COUNT(*) FROM events WHERE event = 'give_click' AND ts >= ?) AS give_clicks,
-				(SELECT COUNT(DISTINCT session_id) FROM events WHERE event = 'give_click' AND ts >= ? AND session_id IS NOT NULL) AS click_sessions,
+				(SELECT COUNT(*) FROM events WHERE ${ATTRIBUTED_GIVE_CLICK} AND ts >= ?) AS give_clicks,
+				(SELECT COUNT(DISTINCT session_id) FROM events WHERE ${ATTRIBUTED_GIVE_CLICK} AND ts >= ?) AS click_sessions,
 				(SELECT AVG(duration_ms) FROM events WHERE event = 'pageleave' AND ts >= ? AND duration_ms IS NOT NULL) AS avg_time_ms,
 				(SELECT AVG(value) FROM events WHERE event = 'pageleave' AND ts >= ? AND value IS NOT NULL) AS avg_scroll`,
 			cutoff,
@@ -78,7 +81,7 @@ const daily = await query<DailyRow>(
 		SUM(CASE WHEN event = 'pageview' THEN 1 ELSE 0 END) AS pageviews,
 		COUNT(DISTINCT CASE WHEN event = 'pageview' THEN visitor_id END) AS visitors,
 		COUNT(DISTINCT CASE WHEN event = 'pageview' THEN session_id END) AS sessions,
-		SUM(CASE WHEN event = 'give_click' THEN 1 ELSE 0 END) AS give_clicks
+		SUM(CASE WHEN ${ATTRIBUTED_GIVE_CLICK} THEN 1 ELSE 0 END) AS give_clicks
 	FROM events WHERE ts >= ? GROUP BY day ORDER BY day`,
 	cutoff,
 );
@@ -104,15 +107,21 @@ const sectionTimes = await query<{ label: string; avg_ms: number; samples: numbe
 
 const giveByPlacement = await query<{ label: string; clicks: number }>(
 	`SELECT label, COUNT(*) AS clicks FROM events
-	WHERE event = 'give_click' AND ts >= ? GROUP BY label ORDER BY clicks DESC`,
+	WHERE ${ATTRIBUTED_GIVE_CLICK} AND ts >= ? GROUP BY label ORDER BY clicks DESC`,
 	cutoff,
 );
 
 const giveBySource = await query<{ source: string; clicks: number }>(
 	`SELECT source, COUNT(*) AS clicks FROM events
-	WHERE event = 'give_click' AND ts >= ? GROUP BY source ORDER BY clicks DESC LIMIT 10`,
+	WHERE ${ATTRIBUTED_GIVE_CLICK} AND ts >= ? GROUP BY source ORDER BY clicks DESC LIMIT 10`,
 	cutoff,
 );
+
+const rawGiveHits = await query<{ raw: number }>(
+	`SELECT COUNT(*) AS raw FROM events WHERE event = 'give_click' AND ts >= ?`,
+	cutoff,
+);
+const unverifiedGiveHits = Math.max(0, (rawGiveHits[0]?.raw ?? 0) - summary.give_clicks);
 
 const otherClicks = await query<{ label: string; clicks: number }>(
 	`SELECT label, COUNT(*) AS clicks FROM events
@@ -394,6 +403,13 @@ const updated = new Date().toLocaleString("en-US", {
 									))}
 								</ul>
 							</>
+						)
+					}
+					{
+						unverifiedGiveHits > 0 && (
+							<p class="muted">
+								{unverifiedGiveHits} unverified /give {unverifiedGiveHits === 1 ? "request" : "requests"} excluded (crawlers, link checks, or JavaScript disabled).
+							</p>
 						)
 					}
 				</section>

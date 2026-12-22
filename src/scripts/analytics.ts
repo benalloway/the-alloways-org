@@ -1,4 +1,4 @@
-import { ALLOWED_HOSTS, cleanHost, cleanSource } from "../lib/analytics";
+import { ALLOWED_HOSTS, cleanHost, cleanSource, sourceFromReferer } from "../lib/analytics";
 
 const SECTION_NAMES: Record<string, string> = {
 	partner: "hero",
@@ -19,6 +19,7 @@ type SectionState = {
 	el: Element;
 	name: string;
 	seen: boolean;
+	inView: boolean;
 	startedAt: number | null;
 	totalMs: number;
 };
@@ -30,8 +31,9 @@ function newId(): string {
 	return `${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`.slice(0, 32);
 }
 
-function storageId(storage: Storage, key: string): string {
+function storageId(getStorage: () => Storage, key: string): string {
 	try {
+		const storage = getStorage();
 		const existing = storage.getItem(key);
 		if (existing && /^[a-z0-9_-]{8,64}$/i.test(existing)) return existing;
 		const id = newId();
@@ -76,9 +78,9 @@ function initAnalytics() {
 	const currentHost = window.location.hostname.replace(/^www\./, "");
 	const referrer = cleanHost(document.referrer) ?? "";
 	const utm = cleanSource(params.get("utm_source") ?? params.get("ref"));
-	const source = utm ?? (referrer && referrer !== currentHost ? referrer : "direct");
-	const visitorId = storageId(window.localStorage, "ta_vid");
-	const sessionId = storageId(window.sessionStorage, "ta_sid");
+	const source = utm ?? sourceFromReferer(referrer, currentHost);
+	const visitorId = storageId(() => window.localStorage, "ta_vid");
+	const sessionId = storageId(() => window.sessionStorage, "ta_sid");
 
 	for (const link of document.querySelectorAll<HTMLAnchorElement>('a[href^="/give?"]')) {
 		const url = new URL(link.href, window.location.href);
@@ -146,7 +148,11 @@ function initAnalytics() {
 				event.target instanceof Element ? event.target.closest("a, button") : null;
 			if (!(target instanceof HTMLElement)) return;
 			const href = target.getAttribute("href") ?? "";
-			if (href.startsWith("/give") || href.startsWith("/api")) return;
+			let pathname = href;
+			try {
+				pathname = new URL(href, window.location.href).pathname;
+			} catch {}
+			if (pathname.startsWith("/give") || pathname.startsWith("/api")) return;
 			const label = clickLabel(target, href);
 			if (!label) return;
 			track({ t: "click", l: label, ...(href ? { h: href.slice(0, 200) } : {}) });
@@ -175,22 +181,35 @@ function initAnalytics() {
 	measureScroll();
 
 	const sections: SectionState[] = [];
+	const pauseSection = (state: SectionState, now: number) => {
+		if (state.startedAt !== null) {
+			state.totalMs += now - state.startedAt;
+			state.startedAt = null;
+		}
+	};
+	const resumeSection = (state: SectionState, now: number) => {
+		if (state.inView && document.visibilityState === "visible" && state.startedAt === null) {
+			state.startedAt = now;
+		}
+	};
 	const sectionObserver =
 		"IntersectionObserver" in window
 			? new IntersectionObserver(
 					(entries) => {
+						const now = Date.now();
 						for (const entry of entries) {
 							const state = sections.find((s) => s.el === entry.target);
 							if (!state) continue;
 							if (entry.isIntersecting) {
+								state.inView = true;
 								if (!state.seen) {
 									state.seen = true;
 									track({ t: "section_view", l: state.name });
 								}
-								if (state.startedAt === null) state.startedAt = Date.now();
-							} else if (state.startedAt !== null) {
-								state.totalMs += Date.now() - state.startedAt;
-								state.startedAt = null;
+								resumeSection(state, now);
+							} else {
+								state.inView = false;
+								pauseSection(state, now);
 							}
 						}
 					},
@@ -202,7 +221,7 @@ function initAnalytics() {
 		for (const [id, name] of Object.entries(SECTION_NAMES)) {
 			const el = document.querySelector(`#${id}`);
 			if (!el) continue;
-			sections.push({ el, name, seen: false, startedAt: null, totalMs: 0 });
+			sections.push({ el, name, seen: false, inView: false, startedAt: null, totalMs: 0 });
 			sectionObserver.observe(el);
 		}
 	}
@@ -213,13 +232,16 @@ function initAnalytics() {
 	let leaveSent = false;
 
 	document.addEventListener("visibilitychange", () => {
+		const now = Date.now();
 		if (document.visibilityState === "visible") {
-			visibleSince = Date.now();
+			visibleSince = now;
+			for (const state of sections) resumeSection(state, now);
 		} else {
 			if (visibleSince !== null) {
-				visibleMs += Date.now() - visibleSince;
+				visibleMs += now - visibleSince;
 				visibleSince = null;
 			}
+			for (const state of sections) pauseSection(state, now);
 			flush();
 		}
 	});
@@ -229,12 +251,7 @@ function initAnalytics() {
 		leaveSent = true;
 		const now = Date.now();
 		const activeMs = visibleMs + (visibleSince !== null ? now - visibleSince : 0);
-		for (const state of sections) {
-			if (state.startedAt !== null) {
-				state.totalMs += now - state.startedAt;
-				state.startedAt = null;
-			}
-		}
+		for (const state of sections) pauseSection(state, now);
 		queue.push({ t: "pageleave", ms: Math.max(0, Math.round(activeMs)), d: maxScroll });
 		for (const state of sections) {
 			if (state.totalMs > 0) {
@@ -245,9 +262,6 @@ function initAnalytics() {
 	};
 
 	window.addEventListener("pagehide", finish);
-	document.addEventListener("visibilitychange", () => {
-		if (document.visibilityState === "hidden") flush();
-	});
 }
 
 initAnalytics();

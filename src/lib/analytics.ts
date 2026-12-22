@@ -52,8 +52,10 @@ export function cleanHost(value: unknown): string | null {
 	return /^[a-z0-9.-]{1,120}$/.test(candidate) ? candidate : null;
 }
 
-export function sourceFromReferer(referer: string | null): string {
-	return cleanHost(referer) ?? "direct";
+export function sourceFromReferer(referer: string | null, currentHost?: string | null): string {
+	const host = cleanHost(referer);
+	const self = cleanHost(currentHost);
+	return host && host !== self ? host : "direct";
 }
 
 export function cleanSource(value: unknown): string | null {
