@@ -21,6 +21,20 @@ export const prerender = false;
 
 const MAX_BYTES = 16_000;
 const MAX_EVENTS = 60;
+const RATE_LIMIT_WINDOW_MS = 10 * 60_000;
+const RATE_LIMIT_MAX_EVENTS = 240;
+
+function isSameOrigin(request: Request, host: string): boolean {
+	const origin = request.headers.get("origin");
+	if (!origin) return true;
+	try {
+		const url = new URL(origin);
+		if (url.protocol !== "https:" && url.protocol !== "http:") return false;
+		return url.hostname.replace(/^www\./, "") === host.replace(/^www\./, "");
+	} catch {
+		return false;
+	}
+}
 
 function optionalInt(value: unknown, min: number, max: number): number | null {
 	const n = clampNumber(value, min, max);
@@ -31,6 +45,7 @@ export const POST: APIRoute = async ({ request, url }) => {
 	const noContent = () => new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
 	const db = getAnalyticsDb(env);
 	if (!db || !ALLOWED_HOSTS.has(url.hostname)) return noContent();
+	if (!isSameOrigin(request, url.hostname)) return noContent();
 
 	const text = await request.text();
 	if (!text || text.length > MAX_BYTES) return noContent();
@@ -50,6 +65,14 @@ export const POST: APIRoute = async ({ request, url }) => {
 	const visitorId = normalizeId(payload.vid);
 	const sessionId = normalizeId(payload.sid);
 	if (!visitorId || !sessionId) return noContent();
+	const pageId = normalizeId(payload.pid);
+	const pageMeta = pageId ? JSON.stringify({ page: pageId }) : null;
+	const now = Date.now();
+	const recent = await db
+		.prepare("SELECT COUNT(*) AS n FROM events WHERE session_id = ? AND ts >= ?")
+		.bind(sessionId, now - RATE_LIMIT_WINDOW_MS)
+		.first<{ n: number }>();
+	if ((recent?.n ?? 0) >= RATE_LIMIT_MAX_EVENTS) return noContent();
 
 	const country = (request as Request & { cf?: { country?: string } }).cf?.country ?? "unknown";
 	const width = optionalInt(payload.width, 0, 10_000);
@@ -68,7 +91,6 @@ export const POST: APIRoute = async ({ request, url }) => {
 		viewportW: width,
 	};
 
-	const now = Date.now();
 	const statements: D1Statement[] = [];
 
 	for (const raw of rawEvents.slice(0, MAX_EVENTS)) {
@@ -99,12 +121,15 @@ export const POST: APIRoute = async ({ request, url }) => {
 					event: "pageleave",
 					durationMs,
 					value: maxScroll === null ? null : Math.round(maxScroll),
+					meta: pageMeta,
 				};
 			}
 		} else if (type === "section_time") {
 			const label = cleanLabel(entry.l);
 			const durationMs = optionalInt(entry.ms, 0, 86_400_000);
-			if (label && durationMs !== null) event = { event: "section_time", label, durationMs };
+			if (label && durationMs !== null) {
+				event = { event: "section_time", label, durationMs, meta: pageMeta };
+			}
 		}
 
 		if (event) statements.push(eventStatement(db, now, context, event));

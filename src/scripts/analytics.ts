@@ -6,6 +6,10 @@ const SECTION_NAMES: Record<string, string> = {
 	letter: "letter",
 };
 const SCROLL_MILESTONES = [25, 50, 75, 100] as const;
+const VISITOR_TTL_MS = 180 * 24 * 60 * 60 * 1000;
+const VISITOR_KEY = "ta_vid";
+const VISITOR_ISSUED_KEY = "ta_vid_at";
+const OPTOUT_KEY = "ta_optout";
 
 type OutboundEvent = {
 	t: "pageview" | "scroll" | "section_view" | "click" | "pageleave" | "section_time";
@@ -44,6 +48,49 @@ function storageId(getStorage: () => Storage, key: string): string {
 	}
 }
 
+function rotatingVisitorId(getStorage: () => Storage): string {
+	const now = Date.now();
+	try {
+		const storage = getStorage();
+		const existing = storage.getItem(VISITOR_KEY);
+		const issuedAt = Number(storage.getItem(VISITOR_ISSUED_KEY) ?? 0);
+		if (existing && /^[a-z0-9_-]{8,64}$/i.test(existing)) {
+			if (!Number.isFinite(issuedAt) || issuedAt <= 0) {
+				storage.setItem(VISITOR_ISSUED_KEY, String(now));
+				return existing;
+			}
+			if (now - issuedAt < VISITOR_TTL_MS) return existing;
+		}
+		const id = newId();
+		storage.setItem(VISITOR_KEY, id);
+		storage.setItem(VISITOR_ISSUED_KEY, String(now));
+		return id;
+	} catch {
+		return newId();
+	}
+}
+
+function isOptedOut(): boolean {
+	try {
+		const param = new URLSearchParams(window.location.search).get("ta_optout");
+		if (param === "1") {
+			try {
+				window.localStorage.setItem(OPTOUT_KEY, "1");
+			} catch {}
+			return true;
+		}
+		if (param === "0") {
+			try {
+				window.localStorage.removeItem(OPTOUT_KEY);
+			} catch {}
+			return false;
+		}
+		return window.localStorage.getItem(OPTOUT_KEY) === "1";
+	} catch {
+		return false;
+	}
+}
+
 function sectionName(el: Element): string | null {
 	const section = el.closest("section");
 	return section ? (SECTION_NAMES[section.id] ?? null) : null;
@@ -73,14 +120,17 @@ function clickLabel(el: HTMLElement, href: string): string | null {
 
 function initAnalytics() {
 	if (!(window instanceof Window) || !ALLOWED_HOSTS.has(window.location.hostname)) return;
+	const privacyNav = navigator as Navigator & { globalPrivacyControl?: boolean };
+	if (privacyNav.globalPrivacyControl === true || isOptedOut()) return;
 
 	const params = new URLSearchParams(window.location.search);
 	const currentHost = window.location.hostname.replace(/^www\./, "");
 	const referrer = cleanHost(document.referrer) ?? "";
 	const utm = cleanSource(params.get("utm_source") ?? params.get("ref"));
 	const source = utm ?? sourceFromReferer(referrer, currentHost);
-	const visitorId = storageId(() => window.localStorage, "ta_vid");
+	const visitorId = rotatingVisitorId(() => window.localStorage);
 	const sessionId = storageId(() => window.sessionStorage, "ta_sid");
+	const pageId = newId();
 
 	for (const link of document.querySelectorAll<HTMLAnchorElement>('a[href^="/give?"]')) {
 		const url = new URL(link.href, window.location.href);
@@ -99,6 +149,7 @@ function initAnalytics() {
 			v: 1,
 			vid: visitorId,
 			sid: sessionId,
+			pid: pageId,
 			path: window.location.pathname,
 			source,
 			referrer,
@@ -232,39 +283,57 @@ function initAnalytics() {
 	const start = Date.now();
 	let visibleMs = 0;
 	let visibleSince = document.visibilityState === "visible" ? start : null;
-	let leaveSent = false;
+	let lastSnapshotKey = "";
+
+	const startVisible = (now: number) => {
+		if (visibleSince === null) visibleSince = now;
+		for (const state of sections) resumeSection(state, now);
+	};
+	const stopVisible = (now: number) => {
+		if (visibleSince !== null) {
+			visibleMs += now - visibleSince;
+			visibleSince = null;
+		}
+		for (const state of sections) pauseSection(state, now);
+	};
+	const queueSnapshot = () => {
+		const activeMs = Math.max(0, Math.round(visibleMs));
+		const timings = sections
+			.filter((state) => state.totalMs > 0)
+			.map((state) => ({ name: state.name, ms: Math.max(0, Math.round(state.totalMs)) }))
+			.filter((entry) => entry.ms > 0);
+		const key = `${activeMs}|${maxScroll}|${timings.map((entry) => `${entry.name}:${entry.ms}`).join(",")}`;
+		if (key === lastSnapshotKey) return;
+		lastSnapshotKey = key;
+		queue.push({ t: "pageleave", ms: activeMs, d: maxScroll });
+		for (const entry of timings) {
+			queue.push({ t: "section_time", l: entry.name, ms: entry.ms });
+		}
+	};
 
 	document.addEventListener("visibilitychange", () => {
 		const now = Date.now();
 		if (document.visibilityState === "visible") {
-			visibleSince = now;
-			for (const state of sections) resumeSection(state, now);
+			startVisible(now);
 		} else {
-			if (visibleSince !== null) {
-				visibleMs += now - visibleSince;
-				visibleSince = null;
-			}
-			for (const state of sections) pauseSection(state, now);
+			stopVisible(now);
+			queueSnapshot();
 			flush();
 		}
 	});
 
-	const finish = () => {
-		if (leaveSent) return;
-		leaveSent = true;
+	window.addEventListener("pageshow", (event) => {
+		if (!event.persisted) return;
 		const now = Date.now();
-		const activeMs = visibleMs + (visibleSince !== null ? now - visibleSince : 0);
-		for (const state of sections) pauseSection(state, now);
-		queue.push({ t: "pageleave", ms: Math.max(0, Math.round(activeMs)), d: maxScroll });
-		for (const state of sections) {
-			if (state.totalMs > 0) {
-				queue.push({ t: "section_time", l: state.name, ms: Math.round(state.totalMs) });
-			}
-		}
-		flush();
-	};
+		if (document.visibilityState === "visible") startVisible(now);
+	});
 
-	window.addEventListener("pagehide", finish);
+	window.addEventListener("pagehide", () => {
+		const now = Date.now();
+		stopVisible(now);
+		queueSnapshot();
+		flush();
+	});
 }
 
 initAnalytics();

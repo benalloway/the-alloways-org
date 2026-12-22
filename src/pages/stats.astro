@@ -63,8 +63,18 @@ const summary =
 				(SELECT COUNT(DISTINCT session_id) FROM events WHERE event = 'pageview' AND ts >= ? AND session_id IS NOT NULL) AS sessions,
 				(SELECT COUNT(*) FROM events WHERE ${ATTRIBUTED_GIVE_CLICK} AND ts >= ?) AS give_clicks,
 				(SELECT COUNT(DISTINCT session_id) FROM events WHERE ${ATTRIBUTED_GIVE_CLICK} AND ts >= ?) AS click_sessions,
-				(SELECT AVG(duration_ms) FROM events WHERE event = 'pageleave' AND ts >= ? AND duration_ms IS NOT NULL) AS avg_time_ms,
-				(SELECT AVG(value) FROM events WHERE event = 'pageleave' AND ts >= ? AND value IS NOT NULL) AS avg_scroll`,
+				(SELECT AVG(max_duration) FROM (
+					SELECT COALESCE(json_extract(meta, '$.page'), 'legacy-' || id) AS page_key,
+						MAX(duration_ms) AS max_duration
+					FROM events WHERE event = 'pageleave' AND ts >= ? AND duration_ms IS NOT NULL
+					GROUP BY page_key
+				)) AS avg_time_ms,
+				(SELECT AVG(max_scroll) FROM (
+					SELECT COALESCE(json_extract(meta, '$.page'), 'legacy-' || id) AS page_key,
+						MAX(value) AS max_scroll
+					FROM events WHERE event = 'pageleave' AND ts >= ? AND value IS NOT NULL
+					GROUP BY page_key
+				)) AS avg_scroll`,
 			cutoff,
 			cutoff,
 			cutoff,
@@ -99,21 +109,27 @@ const sections = await query<{ label: string; sessions: number }>(
 );
 
 const sectionTimes = await query<{ label: string; avg_ms: number; samples: number }>(
-	`SELECT label, AVG(duration_ms) AS avg_ms, COUNT(*) AS samples
-	FROM events WHERE event = 'section_time' AND ts >= ? AND duration_ms IS NOT NULL
+	`SELECT label, AVG(max_ms) AS avg_ms, COUNT(*) AS samples
+	FROM (
+		SELECT label, COALESCE(json_extract(meta, '$.page'), 'legacy-' || id) AS page_key,
+			MAX(duration_ms) AS max_ms
+		FROM events
+		WHERE event = 'section_time' AND ts >= ? AND duration_ms IS NOT NULL
+		GROUP BY page_key, label
+	)
 	GROUP BY label ORDER BY avg_ms DESC`,
 	cutoff,
 );
 
-const giveByPlacement = await query<{ label: string; clicks: number }>(
-	`SELECT label, COUNT(*) AS clicks FROM events
-	WHERE ${ATTRIBUTED_GIVE_CLICK} AND ts >= ? GROUP BY label ORDER BY clicks DESC`,
+const giveByPlacement = await query<{ label: string; clicks: number; clickers: number }>(
+	`SELECT label, COUNT(*) AS clicks, COUNT(DISTINCT session_id) AS clickers
+	FROM events WHERE ${ATTRIBUTED_GIVE_CLICK} AND ts >= ? GROUP BY label ORDER BY clicks DESC`,
 	cutoff,
 );
 
-const giveBySource = await query<{ source: string; clicks: number }>(
-	`SELECT source, COUNT(*) AS clicks FROM events
-	WHERE ${ATTRIBUTED_GIVE_CLICK} AND ts >= ? GROUP BY source ORDER BY clicks DESC LIMIT 10`,
+const giveBySource = await query<{ source: string; clicks: number; clickers: number }>(
+	`SELECT source, COUNT(*) AS clicks, COUNT(DISTINCT session_id) AS clickers
+	FROM events WHERE ${ATTRIBUTED_GIVE_CLICK} AND ts >= ? GROUP BY source ORDER BY clicks DESC LIMIT 10`,
 	cutoff,
 );
 
@@ -122,6 +138,19 @@ const rawGiveHits = await query<{ raw: number }>(
 	cutoff,
 );
 const unverifiedGiveHits = Math.max(0, (rawGiveHits[0]?.raw ?? 0) - summary.give_clicks);
+
+const leavePagesQuery = await query<{ pages: number }>(
+	`SELECT COUNT(*) AS pages FROM (
+		SELECT COALESCE(json_extract(meta, '$.page'), 'legacy-' || id) AS page_key
+		FROM events WHERE event = 'pageleave' AND ts >= ? AND duration_ms IS NOT NULL
+		GROUP BY page_key
+	)`,
+	cutoff,
+);
+const leavePages = leavePagesQuery[0]?.pages ?? 0;
+const firstEvent = await query<{ first_ts: number | null }>("SELECT MIN(ts) AS first_ts FROM events");
+const firstEventTs = firstEvent[0]?.first_ts;
+const firstEventLabel = typeof firstEventTs === "number" ? formatTimestamp(firstEventTs) : "—";
 
 const otherClicks = await query<{ label: string; clicks: number }>(
 	`SELECT label, COUNT(*) AS clicks FROM events
@@ -132,6 +161,12 @@ const otherClicks = await query<{ label: string; clicks: number }>(
 const sources = await query<{ source: string; pageviews: number; visitors: number }>(
 	`SELECT source, COUNT(*) AS pageviews, COUNT(DISTINCT visitor_id) AS visitors
 	FROM events WHERE event = 'pageview' AND ts >= ? GROUP BY source ORDER BY pageviews DESC LIMIT 12`,
+	cutoff,
+);
+
+const sourceSessions = await query<{ source: string; sessions: number }>(
+	`SELECT source, COUNT(DISTINCT session_id) AS sessions
+	FROM events WHERE event = 'pageview' AND ts >= ? AND session_id IS NOT NULL GROUP BY source`,
 	cutoff,
 );
 
@@ -156,7 +191,12 @@ const timeBuckets = await query<{ bucket: string; pages: number }>(
 			ELSE '2m+'
 		END AS bucket,
 		COUNT(*) AS pages
-	FROM events WHERE event = 'pageleave' AND ts >= ? AND duration_ms IS NOT NULL
+	FROM (
+		SELECT COALESCE(json_extract(meta, '$.page'), 'legacy-' || id) AS page_key,
+			MAX(duration_ms) AS duration_ms
+		FROM events WHERE event = 'pageleave' AND ts >= ? AND duration_ms IS NOT NULL
+		GROUP BY page_key
+	)
 	GROUP BY bucket ORDER BY MIN(duration_ms)`,
 	cutoff,
 );
@@ -181,6 +221,11 @@ function formatDuration(ms: number | null): string {
 function formatDate(day: string): string {
 	const date = new Date(`${day}T00:00:00Z`);
 	return date.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+}
+
+function formatTimestamp(ts: number): string {
+	const date = new Date(ts);
+	return `${date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })} UTC`;
 }
 
 function placementLabel(label: string): string {
@@ -213,7 +258,26 @@ const sectionOrder = ["hero", "progress", "letter"];
 const sectionTimeMap = new Map(sectionTimes.map((row) => [row.label, row]));
 const scrollMap = new Map(scroll.map((row) => [Number(row.depth), row.sessions]));
 const sectionMap = new Map(sections.map((row) => [row.label, row.sessions]));
+const sourceSessionMap = new Map(sourceSessions.map((row) => [row.source, row.sessions]));
 const clickRate = pct(summary.click_sessions, summary.sessions);
+
+function placementExposure(label: string): number {
+	if (label === "header") return summary.sessions;
+	if (label === "hero") return sectionMap.get("hero") ?? 0;
+	if (label === "progress") return sectionMap.get("progress") ?? 0;
+	if (label === "letter") return sectionMap.get("letter") ?? 0;
+	return 0;
+}
+
+function placementRate(label: string, clickers: number): string {
+	const exposure = placementExposure(label);
+	return exposure > 0 ? `${pct(clickers, exposure)}%` : "—";
+}
+
+function sourceRate(source: string, clickers: number): string {
+	const sessions = sourceSessionMap.get(source) ?? 0;
+	return sessions > 0 ? `${pct(clickers, sessions)}%` : "—";
+}
 const rangeLinks = [7, 30, 90].map((days) => ({
 	days,
 	href: `/stats?key=${encodeURIComponent(key)}&range=${days}`,
@@ -294,7 +358,7 @@ const updated = new Date().toLocaleString("en-US", {
 
 			<div class="panels">
 				<section class="panel panel--wide" aria-labelledby="trend-heading">
-					<h2 id="trend-heading" class="panel-title">By day</h2>
+					<h2 id="trend-heading" class="panel-title">By day (UTC)</h2>
 					{daily.length === 0 ? (
 						<p class="muted">No visits recorded yet.</p>
 					) : (
@@ -385,6 +449,7 @@ const updated = new Date().toLocaleString("en-US", {
 									<span class="funnel-label">{placementLabel(row.label)}</span>
 									<span class="bar"><span class="bar-fill bar-fill--accent" style={`width: ${pct(row.clicks, maxGive)}%`} /></span>
 									<span class="num">{row.clicks}</span>
+									<span class="section-time">{placementRate(row.label, row.clickers)}</span>
 								</li>
 							))}
 						</ul>
@@ -399,10 +464,18 @@ const updated = new Date().toLocaleString("en-US", {
 											<span class="funnel-label">{row.source === "direct" ? "Direct" : row.source}</span>
 											<span class="bar"><span class="bar-fill bar-fill--accent" style={`width: ${pct(row.clicks, summary.give_clicks)}%`} /></span>
 											<span class="num">{row.clicks}</span>
+											<span class="section-time">{sourceRate(row.source, row.clickers)}</span>
 										</li>
 									))}
 								</ul>
 							</>
+						)
+					}
+					{
+						summary.give_clicks > 0 && (
+							<p class="muted">
+								Bars count clicks; percentages are unique clicking sessions ÷ sessions that saw that placement (header: all sessions) or came from that source.
+							</p>
 						)
 					}
 					{
@@ -489,8 +562,27 @@ const updated = new Date().toLocaleString("en-US", {
 						</div>
 					</div>
 				</section>
+
+				<section class="panel" aria-labelledby="quality-heading">
+					<h2 id="quality-heading" class="panel-title">Data quality</h2>
+					<ul class="plain-list">
+						<li>
+							<span>First event</span>
+							<span>{firstEventLabel}</span>
+						</li>
+						<li>
+							<span>Leave/time page samples</span>
+							<span class="num">{leavePages}</span>
+						</li>
+						<li>
+							<span>Sessions in range</span>
+							<span class="num">{summary.sessions}</span>
+						</li>
+					</ul>
+					<p class="muted">Time and scroll average the latest cumulative snapshot per page load; earlier rows count individually. Give clicks measure intent, not completed gifts.</p>
+				</section>
 			</div>
-			<p class="footer-note">Anonymous first-party analytics · no cookies, no IPs stored · <a href="/">thealloways.org</a></p>
+			<p class="footer-note">Privacy-friendly first-party analytics · pseudonymous IDs rotate every 180 days · no cookies or IPs stored · <a href="/">thealloways.org</a></p>
 		</div>
 	</body>
 </html>
