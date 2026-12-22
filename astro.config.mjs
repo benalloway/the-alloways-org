@@ -75,7 +75,12 @@ export default defineConfig({
 					filter: (page) => {
 						const { pathname } = new URL(page);
 						const path = pathname.replace(/\/+$/, "") || "/";
-						return path !== "/stats" && path !== "/give" && !path.startsWith("/api/");
+						return (
+							path !== "/stats" &&
+							path !== "/give" &&
+							path !== "/api" &&
+							!path.startsWith("/api/")
+						);
 					},
 				}),
 			]

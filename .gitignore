@@ -1,10 +1,11 @@
 # Dependencies
 node_modules
 
-# Build output
+# Build output / local state (`.wrangler/` is legacy local Wrangler state)
 dist/
 .astro/
 .cloudflare/
+.wrangler/
 
 # Local env / secrets
 .env

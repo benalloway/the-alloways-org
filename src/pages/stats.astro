@@ -1,7 +1,7 @@
 ---
 import "../styles/global.css";
 import { env } from "cloudflare:workers";
-import { Font } from "astro:assets";
+import Fonts from "../components/Fonts.astro";
 import { getAnalyticsDb, sha256Hex, type D1Statement } from "../lib/analytics";
 
 export const prerender = false;
@@ -226,9 +226,7 @@ const updated = new Date().toLocaleString("en-US", {
 		<meta name="viewport" content="width=device-width,initial-scale=1" />
 		<meta name="robots" content="noindex, nofollow" />
 		<title>Analytics — The Alloways</title>
-		<Font cssVariable="--font-eb-garamond" />
-		<Font cssVariable="--font-jost" />
-		<Font cssVariable="--font-pinyon-script" />
+		<Fonts />
 	</head>
 	<body class="analytics-page">
 		<div class="shell analytics-shell">
