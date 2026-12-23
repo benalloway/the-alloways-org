@@ -21,7 +21,7 @@ const titleText = hasTitleEllipsis ? copy.hero.title.slice(0, -1).trimEnd() : co
 <section class="partner" id="partner" aria-labelledby="partner-heading">
 	<div class="shell partner-grid">
 		<div class="partner-copy-col">
-			<h1 id="partner-heading" class="partner-title type-display">{titleText}{hasTitleEllipsis && (<span class="title-dots" aria-hidden="true"><PaintDots /></span>)}{hasTitleEllipsis && <span class="sr-only">…</span>}</h1>
+			<h1 id="partner-heading" class="partner-title type-display">{titleText}{hasTitleEllipsis && (<span class="title-dots" aria-hidden="true"><PaintDots count={3} /></span>)}{hasTitleEllipsis && <span class="sr-only">…</span>}</h1>
 			<p class="partner-copy type-lead" set:html={heroParagraph} />
 
 			<div class="partner-actions">
