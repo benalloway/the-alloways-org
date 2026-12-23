@@ -6,7 +6,7 @@ signoff: |
   With love,
   Ben, Emily
   Law (5.5) · Jasper (4) · August (2)
-  Ezra born (10/31)
+  Ezra (born 10/31)
 ---
 
 Write the letter here. Separate paragraphs with a blank line.
