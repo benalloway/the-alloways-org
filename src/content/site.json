@@ -1,7 +1,7 @@
 {
 	"site": {
 		"meta": {
-			"homeTitle": "The Alloways — God is writing a story, this is our next chapter",
+			"homeTitle": "The Alloways — God is writing a story, this is our next chapter…",
 			"description": "Our 2026 Christmas letter and an invitation to partner with us as we head to MAPS Global School."
 		},
 		"accessibility": {
@@ -19,7 +19,7 @@
 			"giveAria": "Give now to the Alloways (opens in a new tab)"
 		},
 		"hero": {
-			"title": "God is writing a story, this is our next chapter",
+			"title": "God is writing a story, this is our next chapter…",
 			"paragraph": "This coming February, we will be attending the MAPS Global School. First-semester tuition is <strong>{tuition}</strong>, and is due February 19; our initial <strong>{goal}</strong> goal covers that plus daycare costs. Choose a one-time gift of any amount—everything beyond {tuition} goes directly to daycare costs, and beyond {goal} goes towards living expenses.",
 			"photoAlt": "The Alloway family standing together outdoors: Ben, Emily, Law, Jasper, August, and baby Ezra.",
 			"photoCaption": "The Alloways · Richmond, Virginia",
