@@ -1,11 +1,16 @@
 ---
+interface Props {
+	count?: 1 | 2 | 3 | 4;
+}
+
+const { count = 4 } = Astro.props;
+const dots = ["dot--blue", "dot--ochre", "dot--teal", "dot--mauve"].slice(0, count);
 ---
 
 <span class="paint-dots" aria-hidden="true">
-	<span class="dot dot--blue"></span>
-	<span class="dot dot--ochre"></span>
-	<span class="dot dot--teal"></span>
-	<span class="dot dot--mauve"></span>
+	{dots.map((dot) => (
+		<span class:list={["dot", dot]}></span>
+	))}
 </span>
 
 <style>
