@@ -18,6 +18,3 @@ For years we’ve been considering what it could look like for our family to mov
 In the MAPS Global School (MGS) we will be trained as leaders in prayer, worship, and missions; unto vocational ministry, serving the body of Christ here in Richmond and beyond. We will both be starting MGS at the end of February and will have the three older boys in the MAPS Global Daycare in the mornings (where Jasper and August are presently enrolled) so Emily can be in class.
 
 We’ve set a fundraising goal of $10,000 to cover the first half of tuition and preschool costs. Now we have the joy of asking you, would you partner with us in prayer and sow financially into what God is doing in our family, at MAPS Global, here, and in the nations?
-
-View our fundraising page and follow along on our journey:<br>
-[www.thealloways.org](https://thealloways.org)
