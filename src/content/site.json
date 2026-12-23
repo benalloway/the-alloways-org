@@ -20,7 +20,7 @@
 		},
 		"hero": {
 			"title": "God is writing a story, this is our next chapter…",
-			"paragraph": "In this next chapter, we will be attending the MAPS Global School this coming February. First-semester tuition is <strong>{tuition}</strong>, and is due February 19; our initial <strong>{goal}</strong> goal covers that plus daycare costs. Choose a one-time gift of any amount—everything beyond {tuition} goes directly to daycare costs, and beyond {goal} goes towards living expenses.",
+			"paragraph": "This coming February, we will be attending the MAPS Global School. First-semester tuition is <strong>{tuition}</strong>, and is due February 19; our initial <strong>{goal}</strong> goal covers that plus daycare costs. Choose a one-time gift of any amount—everything beyond {tuition} goes directly to daycare costs, and beyond {goal} goes towards living expenses.",
 			"photoAlt": "The Alloway family standing together outdoors: Ben, Emily, Law, Jasper, August, and baby Ezra.",
 			"photoCaption": "The Alloways · Richmond, Virginia",
 			"scrollCue": "See our progress"
