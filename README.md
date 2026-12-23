@@ -55,7 +55,7 @@ Design values live in `src/styles/tokens.css`: palette primitives, semantic colo
 - `astro.config.mjs` — site URL + preview gating, Fonts API, sitemap, Cloudflare adapter, Vite CSS target; `cloudflare.config.ts` — Worker name, compatibility date, observability, production/preview D1 bindings.
 - `src/pages/index.astro` — composes header, `GivingHero`, `SupportProgress`, `Letter`, and footer; `src/scripts/analytics.ts` annotates `/give` links with source/visitor IDs and sends privacy-friendly events.
 - `src/pages/give.ts` — logs attributed giving-link clicks and redirects to the MAPS Global portal; `src/pages/api/track.ts` — ingests pseudonymous behaviour events into D1; `src/pages/stats.astro` — private analytics dashboard (`/stats?key=…`); `src/pages/robots.txt.ts` — environment-aware robots file.
-- `src/components/` — section components and shared primitives (`Button`, `GiveActions`, `ProgressLink`, `PaintBlob`, `Fonts`).
+- `src/components/` — section components and shared primitives (`Button`, `GiveActions`, `ProgressLink`, `PaintBlob`, `PaintDots`, `Fonts`).
 - `src/content/` + `src/content.config.ts` — site copy, letters, and their schemas; `src/assets/` — local photo and fonts.
 - `src/lib/` — small helpers (`analytics`, `format`, `letters`, `site-copy`, `template`); `src/scripts/analytics.ts` — client tracker.
 - `src/styles/` — tokens and global styles; `scripts/lint-tokens.mjs` — token guardrail; `scripts/analytics-schema.sql` — D1 schema; `scripts/analytics-retention.sql` — optional 180-day cleanup.
