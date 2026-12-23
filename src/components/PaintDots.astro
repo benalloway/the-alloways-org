@@ -1,0 +1,40 @@
+---
+---
+
+<span class="paint-dots" aria-hidden="true">
+	<span class="dot dot--blue"></span>
+	<span class="dot dot--ochre"></span>
+	<span class="dot dot--teal"></span>
+	<span class="dot dot--mauve"></span>
+</span>
+
+<style>
+	.paint-dots {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+	}
+	.dot {
+		display: block;
+		width: 7px;
+		height: 7px;
+	}
+	.dot--blue {
+		background: var(--color-brand-blue);
+		border-radius: 62% 38% 55% 45% / 48% 58% 42% 52%;
+	}
+	.dot--ochre {
+		background: var(--color-brand-ochre);
+		border-radius: 43% 57% 48% 52% / 55% 42% 58% 45%;
+		transform: translateY(1px);
+	}
+	.dot--teal {
+		background: var(--color-brand-teal);
+		border-radius: 55% 45% 62% 38% / 42% 58% 42% 58%;
+	}
+	.dot--mauve {
+		background: var(--color-brand-mauve);
+		border-radius: 48% 52% 40% 60% / 58% 45% 55% 42%;
+		transform: translateY(-1px);
+	}
+</style>
