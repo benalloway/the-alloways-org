@@ -1,5 +1,6 @@
 ---
 import GiveActions from './GiveActions.astro';
+import PaintDots from './PaintDots.astro';
 import { getSiteCopy } from '../lib/site-copy';
 import { fillTemplate } from '../lib/template';
 import { formatUsd } from '../lib/format';
@@ -9,20 +10,46 @@ const copy = await getSiteCopy();
 const progressCopy = copy.progress;
 
 const goal = Math.max(1, FUNDRAISING_GOAL);
+const tuition = Math.max(1, TUITION_AMOUNT);
 const raised = Math.max(0, AMOUNT_RAISED);
 const value = Math.min(raised, goal);
-const percent = raised >= goal ? 100 : Math.min(99, Math.round((raised / goal) * 100));
-const remaining = Math.max(0, goal - raised);
-const milestonePercent = Math.min(100, (TUITION_AMOUNT / goal) * 100);
+const goalRatio = Math.min(1, raised / goal);
+const tuitionPercent = raised >= tuition ? 100 : Math.min(99, Math.round((raised / tuition) * 100));
+const remainingGoal = Math.max(0, goal - raised);
+const remainingTuition = Math.max(0, tuition - raised);
+const milestonePercent = Math.min(100, (tuition / goal) * 100);
 
 const raisedAmount = formatUsd(raised);
+const tuitionAmount = formatUsd(tuition);
 const goalAmount = formatUsd(goal);
-const remainingAmount = formatUsd(remaining);
+const remainingGoalAmount = formatUsd(remainingGoal);
+const remainingTuitionAmount = formatUsd(remainingTuition);
+
 const askSubline = fillTemplate(progressCopy.askTemplate, { goal: goalAmount });
 const ariaValueText = fillTemplate(progressCopy.ariaValueTemplate, {
 	raised: raisedAmount,
 	goal: goalAmount,
 });
+
+// Build-time fallback for days until Feb 19, 2027 (refreshed live on client).
+const DUE_ISO = '2027-02-19';
+const DUE_UTC_MS = Date.UTC(2027, 1, 19);
+const nowUtc = new Date();
+const todayUtcMs = Date.UTC(nowUtc.getUTCFullYear(), nowUtc.getUTCMonth(), nowUtc.getUTCDate());
+const daysLeft = Math.max(0, Math.round((DUE_UTC_MS - todayUtcMs) / 86_400_000));
+const countdownLabel =
+	daysLeft === 0
+		? 'Due Feb 19'
+		: daysLeft === 1
+			? '1 day to Feb 19'
+			: `${daysLeft} days to Feb 19`;
+
+const remainingSummary =
+	remainingTuition > 0
+		? `${remainingTuitionAmount} to tuition · ${remainingGoalAmount} to full goal`
+		: remainingGoal > 0
+			? `Tuition funded · ${remainingGoalAmount} to full goal`
+			: 'Tuition & daycare fully funded';
 ---
 
 <section class="progress" id="progress" aria-labelledby="progress-heading">
@@ -33,41 +60,84 @@ const ariaValueText = fillTemplate(progressCopy.ariaValueTemplate, {
 			<p class="progress-sub type-subtitle">{askSubline}</p>
 		</div>
 
-		<div class="goal">
-			<div class="goal-head">
-				<h3 class="goal-label type-label">{progressCopy.goalLabel}</h3>
-				<p class="goal-funded type-label">{percent}<span>{progressCopy.fundedSuffix}</span></p>
-			</div>
-			<p class="goal-raised">
-				<strong>{raisedAmount}</strong>{' '}
-				<span>{progressCopy.raisedPrefix}</span>{' '}
-				<span class="goal-amount">{goalAmount}</span>
-			</p>
-			<div
-				class="goal-track"
-				role="progressbar"
-				aria-label={progressCopy.ariaLabel}
-				aria-valuemin="0"
-				aria-valuemax={goal}
-				aria-valuenow={value}
-				aria-valuetext={ariaValueText}
-			>
-				<span class="goal-fill" style={`width: ${percent}%`} />
-				<span
-					class="goal-marker"
-					style={`left: ${milestonePercent}%`}
-					aria-hidden="true"
-				/>
-			</div>
-			<div class="goal-meta type-label">
-				<span class="goal-milestone">
-					<span class="goal-marker-key" aria-hidden="true" />
-					<span class="goal-amount">{progressCopy.milestoneLabel}</span>
-				</span>
-				<span class="goal-remaining">
-					{remainingAmount}{' '}
-					<span>{progressCopy.toGoSuffix}</span>
-				</span>
+		<div
+			class="stationery-card"
+			data-milestone-card
+			data-raised={raised}
+			data-tuition={tuition}
+			data-goal={goal}
+			data-due-iso={DUE_ISO}
+		>
+			<div class="card-wash card-wash--blue" aria-hidden="true"></div>
+			<div class="card-wash card-wash--mauve" aria-hidden="true"></div>
+			<div class="card-wash card-wash--teal" aria-hidden="true"></div>
+			<div class="card-wash card-wash--ochre" aria-hidden="true"></div>
+
+			<div class="card-frame">
+				<header class="card-top">
+					<div class="card-top-text">
+						<p class="eyebrow card-eyebrow">The Alloways · MAPS Global</p>
+						<p class="card-subtitle type-subtitle">First-semester tuition &amp; daycare</p>
+					</div>
+					<span class="due-pill type-label" data-due-pill>
+						<span class="due-dot" aria-hidden="true"></span>
+						<span data-due-text>{countdownLabel}</span>
+					</span>
+				</header>
+
+				<div class="card-stats">
+					<div class="card-raised">
+						<strong class="card-amount" data-raised-num>{raisedAmount}</strong>
+						<span class="card-of">of {tuitionAmount} tuition</span>
+					</div>
+					<div class="card-pct" aria-hidden="true">
+						<span class="card-pct-num" data-pct-num>{tuitionPercent}%</span>
+						<span class="type-label card-pct-label">of tuition</span>
+					</div>
+				</div>
+
+				<div class="card-bar-group">
+					<div
+						class="goal-track"
+						role="progressbar"
+						aria-label={progressCopy.ariaLabel}
+						aria-valuemin="0"
+						aria-valuemax={goal}
+						aria-valuenow={value}
+						aria-valuetext={ariaValueText}
+					>
+						<span
+							class="goal-fill"
+							data-goal-fill
+							style={`width: ${(goalRatio * 100).toFixed(2)}%`}
+						></span>
+						<span
+							class="goal-marker goal-marker--tuition"
+							style={`left: ${milestonePercent}%`}
+							aria-hidden="true"
+						></span>
+						<span
+							class="goal-marker goal-marker--goal"
+							aria-hidden="true"
+						></span>
+					</div>
+
+					<p class="goal-meta type-label">
+						<span class="goal-remaining">{remainingSummary}</span>
+						<span class="goal-remaining-split">
+							<span>{remainingTuition > 0 ? `${remainingTuitionAmount} to tuition` : 'Tuition funded'}</span>
+							<span>{remainingGoal > 0 ? `${remainingGoalAmount} to full goal` : 'Full goal reached'}</span>
+						</span>
+					</p>
+				</div>
+
+				<footer class="card-footer">
+					<div class="card-sig">
+						<PaintDots count={4} />
+						<span class="card-script">{copy.footer.script}</span>
+						<span class="card-loc type-label">· Richmond, Virginia</span>
+					</div>
+				</footer>
 			</div>
 		</div>
 
@@ -77,7 +147,110 @@ const ariaValueText = fillTemplate(progressCopy.ariaValueTemplate, {
 	</div>
 </section>
 
+<script>
+	const card = document.querySelector("[data-milestone-card]");
+
+	if (card instanceof HTMLElement) {
+		const raised = Math.max(0, Number(card.dataset.raised ?? 0));
+		const tuition = Math.max(1, Number(card.dataset.tuition ?? 1));
+		const goal = Math.max(1, Number(card.dataset.goal ?? 1));
+		const dueIso = card.dataset.dueIso ?? "2027-02-19";
+
+		const raisedEl = card.querySelector("[data-raised-num]");
+		const pctEl = card.querySelector("[data-pct-num]");
+		const fillEl = card.querySelector("[data-goal-fill]");
+		const dueEl = card.querySelector("[data-due-text]");
+
+		// Refresh countdown client-side so static builds never go stale.
+		if (dueEl instanceof HTMLElement) {
+			const [y, m, d] = dueIso.split("-").map(Number);
+			if (y && m && d) {
+				const now = new Date();
+				const todayMs = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+				const dueMs = Date.UTC(y, m - 1, d);
+				const days = Math.max(0, Math.round((dueMs - todayMs) / 86_400_000));
+				dueEl.textContent =
+					days === 0 ? "Due Feb 19" : days === 1 ? "1 day to Feb 19" : `${days} days to Feb 19`;
+			}
+		}
+
+		const formatter = new Intl.NumberFormat("en-US", {
+			style: "currency",
+			currency: "USD",
+			maximumFractionDigits: 0,
+		});
+
+		const targetGoalRatio = Math.min(1, raised / goal);
+		const targetTuitionPct =
+			raised >= tuition ? 100 : Math.min(99, Math.round((raised / tuition) * 100));
+		const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+		const DURATION_MS = 1400;
+		let rafId = 0;
+		let playedOnce = false;
+
+		const renderState = (progress: number) => {
+			const eased = 1 - Math.pow(1 - progress, 3);
+			const curAmount = progress >= 1 ? raised : Math.round(raised * eased);
+			const curTuitionPct =
+				progress >= 1
+					? targetTuitionPct
+					: Math.min(99, Math.round((curAmount / tuition) * 100));
+			const curRatio = targetGoalRatio * eased;
+
+			if (raisedEl instanceof HTMLElement) {
+				raisedEl.textContent = formatter.format(curAmount);
+			}
+			if (pctEl instanceof HTMLElement) {
+				pctEl.textContent = `${curTuitionPct}%`;
+			}
+			if (fillEl instanceof HTMLElement) {
+				fillEl.style.width = `${(curRatio * 100).toFixed(2)}%`;
+			}
+		};
+
+		const animate = () => {
+			if (rafId) cancelAnimationFrame(rafId);
+			if (reducedMotion) {
+				renderState(1);
+				return;
+			}
+			renderState(0);
+			const start = performance.now();
+
+			const tick = (now: number) => {
+				const t = Math.min(1, (now - start) / DURATION_MS);
+				renderState(t);
+				if (t < 1) {
+					rafId = requestAnimationFrame(tick);
+				} else {
+					rafId = 0;
+				}
+			};
+			rafId = requestAnimationFrame(tick);
+		};
+
+		if (!reducedMotion && "IntersectionObserver" in window) {
+			const observer = new IntersectionObserver(
+				(entries) => {
+					for (const entry of entries) {
+						if (entry.isIntersecting && !playedOnce) {
+							playedOnce = true;
+							animate();
+							observer.disconnect();
+						}
+					}
+				},
+				{ threshold: 0.35 },
+			);
+			observer.observe(card);
+		}
+	}
+</script>
+
 <style>
+	/* ======================================================================
+	   Mobile-first base (360px+)
+	   ====================================================================== */
 	.progress {
 		position: relative;
 		z-index: 1;
@@ -94,82 +267,186 @@ const ariaValueText = fillTemplate(progressCopy.ariaValueTemplate, {
 	}
 
 	.progress-head {
-		margin-bottom: clamp(var(--space-10), 7vw, var(--space-12));
+		margin-bottom: var(--space-6);
 	}
 
 	.progress-title {
 		margin-top: var(--space-3);
+		font-size: var(--text-title-compact);
 	}
 
 	.progress-sub {
-		max-width: 48ch;
-		margin-top: var(--space-4);
+		max-width: 46ch;
+		margin-top: var(--space-3);
 		text-align: left;
 	}
 
-	.progress-actions {
-		margin-top: clamp(var(--space-7), 4.5vw, var(--space-9));
+	.stationery-card {
+		position: relative;
+		overflow: hidden;
+		padding: var(--space-2);
+		background: var(--color-surface);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-sm);
+		box-shadow: 0 24px 48px -32px color-mix(in srgb, var(--color-text) 45%, transparent);
 	}
 
-	.goal-head {
+	.card-wash {
+		position: absolute;
+		width: 58%;
+		height: 48%;
+		border-radius: var(--radius-full);
+		filter: blur(44px);
+		pointer-events: none;
+		z-index: 0;
+	}
+
+	.card-wash--blue {
+		top: -16%;
+		left: -18%;
+		background: color-mix(in srgb, var(--color-brand-blue) 22%, transparent);
+	}
+
+	.card-wash--mauve {
+		top: -14%;
+		right: -18%;
+		background: color-mix(in srgb, var(--color-brand-mauve) 16%, transparent);
+	}
+
+	.card-wash--teal {
+		bottom: -16%;
+		left: -16%;
+		background: color-mix(in srgb, var(--color-brand-teal) 15%, transparent);
+	}
+
+	.card-wash--ochre {
+		bottom: -18%;
+		right: -16%;
+		background: color-mix(in srgb, var(--color-brand-ochre) 24%, transparent);
+	}
+
+	.card-frame {
+		position: relative;
+		z-index: 1;
+		padding: var(--space-5);
+		border: 1px solid color-mix(in srgb, var(--color-text) 10%, transparent);
+		border-radius: 2px;
+	}
+
+	/* Top header: stacked cleanly on phones */
+	.card-top {
 		display: flex;
-		align-items: baseline;
-		justify-content: space-between;
-		flex-wrap: wrap;
-		gap: var(--space-2) var(--space-5);
+		flex-direction: column;
+		align-items: flex-start;
+		gap: var(--space-3);
+		padding-bottom: var(--space-5);
+		border-bottom: 1px solid var(--color-border);
 	}
 
-	.goal-label {
-		font-size: var(--text-action);
-		letter-spacing: var(--tracking-action);
-		color: var(--color-text);
-	}
-
-	.goal-funded {
+	.card-eyebrow {
 		font-size: var(--text-meta);
 		letter-spacing: var(--tracking-action);
 	}
 
-	.goal-raised {
-		margin-top: var(--space-3);
-		font-family: var(--font-serif);
-		font-size: var(--text-stat-label);
-		color: var(--color-text-soft);
+	.card-subtitle {
+		margin-top: var(--space-1);
 	}
 
-	.goal-raised strong {
-		margin-right: var(--space-stat-gap);
-		font-size: var(--text-stat);
-		font-weight: var(--font-weight-medium);
-		line-height: var(--leading-stat);
-		letter-spacing: var(--tracking-stat);
-		color: var(--color-text);
-	}
-
-	.goal-amount {
+	.due-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+		padding: var(--space-1) var(--space-3);
+		background: color-mix(in srgb, var(--color-surface-raised) 84%, transparent);
+		border: 1px solid color-mix(in srgb, var(--color-brand-ochre) 48%, transparent);
+		border-radius: var(--radius-full);
+		font-size: var(--text-meta);
+		letter-spacing: var(--tracking-action);
+		color: var(--color-accent-ochre-text);
 		white-space: nowrap;
 	}
 
+	.due-dot {
+		width: 6px;
+		height: 6px;
+		flex: none;
+		background: var(--color-brand-ochre);
+		border-radius: 48% 52% 43% 57% / 55% 42% 58% 45%;
+	}
+
+	/* Stats band: crisp two-column balance on phones */
+	.card-stats {
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: var(--space-4);
+		padding: var(--space-6) 0 var(--space-5);
+	}
+
+	.card-raised {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-1);
+		min-width: 0;
+	}
+
+	.card-amount {
+		font-family: var(--font-serif);
+		font-size: var(--text-stat);
+		font-weight: var(--font-weight-regular);
+		line-height: var(--leading-stat);
+		letter-spacing: var(--tracking-stat);
+		font-variant-numeric: tabular-nums;
+		color: var(--color-text);
+	}
+
+	.card-of {
+		font-family: var(--font-serif);
+		font-size: var(--text-subtitle);
+		line-height: var(--leading-body-sm);
+		color: var(--color-text-soft);
+		white-space: nowrap;
+	}
+
+	.card-pct {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		gap: var(--space-1);
+		flex: none;
+		text-align: right;
+	}
+
+	.card-pct-num {
+		font-family: var(--font-serif);
+		font-size: var(--text-title-compact);
+		line-height: var(--leading-stat);
+		letter-spacing: var(--tracking-stat);
+		font-variant-numeric: tabular-nums;
+		color: var(--color-brand-blue);
+	}
+
+	.card-pct-label {
+		font-size: var(--text-meta);
+		letter-spacing: var(--tracking-action);
+		white-space: nowrap;
+	}
+
+	/* Progress track: single solid brand blue */
 	.goal-track {
 		position: relative;
 		height: var(--space-3);
-		margin: var(--space-4) 0;
 		border-radius: var(--radius-full);
 		background: var(--color-track);
 	}
 
 	.goal-fill {
+		position: relative;
 		display: block;
 		height: 100%;
 		border-radius: inherit;
-		background: linear-gradient(
-			90deg,
-			var(--color-brand-blue),
-			var(--color-brand-teal) 35%,
-			var(--color-brand-ochre) 70%,
-			var(--color-brand-mauve)
-		);
-		transition: width var(--duration-slow) var(--ease-standard);
+		background: var(--color-brand-blue);
+		will-change: width;
 	}
 
 	.goal-marker {
@@ -178,50 +455,209 @@ const ariaValueText = fillTemplate(progressCopy.ariaValueTemplate, {
 		bottom: -5px;
 		width: 2px;
 		border-radius: 2px;
-		background: var(--color-text);
-		opacity: 0.45;
+		background: color-mix(in srgb, var(--color-text) 50%, transparent);
 		transform: translateX(-1px);
 	}
 
+	.goal-marker--tuition::before {
+		content: "";
+		position: absolute;
+		top: -6px;
+		left: 50%;
+		width: 6px;
+		height: 6px;
+		border-radius: var(--radius-full);
+		background: var(--color-brand-blue);
+		transform: translateX(-50%);
+	}
+
+	.goal-marker--goal {
+		right: 0;
+		transform: none;
+		background: color-mix(in srgb, var(--color-text) 32%, transparent);
+	}
+
+	.goal-marker--goal::before {
+		content: "";
+		position: absolute;
+		top: -6px;
+		left: 50%;
+		width: 6px;
+		height: 6px;
+		border: 1.5px solid color-mix(in srgb, var(--color-text) 55%, transparent);
+		border-radius: var(--radius-full);
+		background: var(--color-surface);
+		transform: translateX(-50%);
+	}
+
 	.goal-meta {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		flex-wrap: wrap;
-		gap: var(--space-2) var(--space-5);
+		margin-top: var(--space-4);
 		font-size: var(--text-meta);
 		line-height: var(--leading-body-sm);
 		letter-spacing: var(--tracking-action);
+		color: var(--color-text-muted);
 	}
 
-	.goal-milestone {
-		display: inline-flex;
+	.goal-remaining-split {
+		display: none;
+	}
+
+	/* Footer strip: clean signature centered on phones, left-aligned on wider screens */
+	.card-footer {
+		display: flex;
 		align-items: center;
-		gap: var(--space-2);
+		justify-content: center;
+		margin-top: var(--space-6);
+		padding-top: var(--space-4);
+		border-top: 1px solid var(--color-border);
+	}
+
+	.card-sig {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		min-width: 0;
+	}
+
+	.card-script {
+		font-family: var(--font-script);
+		font-size: var(--text-footer-script);
+		line-height: var(--leading-script);
+		color: var(--color-brand-ochre);
 		white-space: nowrap;
 	}
 
-	.goal-remaining {
+	.card-loc {
+		display: none;
+		font-size: var(--text-meta);
+		letter-spacing: var(--tracking-action);
 		white-space: nowrap;
 	}
 
-	.goal-marker-key {
-		display: inline-block;
-		width: 2px;
-		height: var(--space-3);
-		border-radius: 2px;
-		background: var(--color-text);
-		opacity: 0.45;
-		flex: none;
+	.progress-actions {
+		margin-top: var(--space-6);
 	}
 
-	@media (max-width: 480px) {
-		.progress-title {
-			font-size: var(--text-title-compact);
+	/* ======================================================================
+	   Tablet & up (600px+)
+	   ====================================================================== */
+	@media (min-width: 600px) {
+		.progress-head {
+			margin-bottom: var(--space-7);
 		}
 
-		.goal-head {
-			gap: var(--space-1) var(--space-4);
+		.progress-title {
+			font-size: var(--text-title);
+		}
+
+		.progress-sub {
+			margin-top: var(--space-4);
+		}
+
+		.stationery-card {
+			padding: var(--space-3);
+		}
+
+		.card-wash {
+			width: 48%;
+			height: 60%;
+		}
+
+		.card-frame {
+			padding: var(--space-7);
+		}
+
+		.card-top {
+			flex-direction: row;
+			align-items: center;
+			justify-content: space-between;
+			gap: var(--space-5);
+		}
+
+		.card-stats {
+			align-items: baseline;
+			padding: var(--space-7) 0 var(--space-6);
+		}
+
+		.card-raised {
+			flex-direction: row;
+			align-items: baseline;
+			gap: var(--space-4);
+		}
+
+		.card-of {
+			font-size: var(--text-stat-label);
+		}
+
+		.card-pct-num {
+			font-size: var(--text-title);
+		}
+
+		.goal-track {
+			height: var(--space-4);
+		}
+
+		.goal-marker {
+			top: -6px;
+			bottom: -6px;
+		}
+
+		.goal-marker::before {
+			top: -7px;
+		}
+
+		.goal-remaining {
+			display: none;
+		}
+
+		.goal-remaining-split {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: var(--space-4);
+		}
+
+		.card-footer {
+			justify-content: flex-start;
+			margin-top: var(--space-7);
+			padding-top: var(--space-5);
+		}
+
+		.card-loc {
+			display: inline;
+		}
+
+		.progress-actions {
+			margin-top: var(--space-7);
+		}
+	}
+
+	/* ======================================================================
+	   Desktop & beyond (900px+)
+	   ====================================================================== */
+	@media (min-width: 900px) {
+		.progress-head {
+			margin-bottom: var(--space-8);
+		}
+
+		.stationery-card {
+			padding: var(--space-4);
+		}
+
+		.card-frame {
+			padding: var(--space-8);
+		}
+
+		.card-stats {
+			padding: var(--space-8) 0 var(--space-7);
+		}
+
+		.card-footer {
+			margin-top: var(--space-8);
+		}
+
+		.progress-actions {
+			margin-top: var(--space-8);
 		}
 	}
 </style>
