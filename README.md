@@ -47,7 +47,7 @@ Design values live in `src/styles/tokens.css`: palette primitives, semantic colo
 
 - **Production** builds from `main` via Cloudflare Workers Builds (`npm run build`, then `npm run deploy:ci` → `cf deploy --prebuilt`) and serves `https://thealloways.org`. Build output is written to gitignored `.cloudflare/output/`; there is no `dist/` or Wrangler config.
 - **Preview** is the shared `staging` branch, auto-deployed to `https://preview.thealloways.org`. The staging preview deploy command runs `cf previews deploy --preview-name preview`; other preview branches run `cf previews deploy` without the flag and use their branch name. The preview deploy rebuilds in preview context so `cloudflare.config.ts` binds the preview D1 database. Previews are intentionally open (no Cloudflare Access) and kept out of search with `noindex, nofollow`, a disallowing `robots.txt`, and no sitemap. The repo and preview are public — never commit secrets, unpublished drafts, or private/removed personal media.
-- **Promotion** — pushing to `staging` opens (or updates) an automated `staging → main` pull request. Only Ben approves and merges it; merging deploys production. `main` is protected (pull request and approving review required, no direct pushes, force-pushes, or deletions).
+- **Promotion** — pushing to `staging` opens (or updates) an automated `staging → main` pull request. Agents verify checks and the preview, then may merge it to deploy production unless Ben says otherwise. `main` is protected (pull request required; no direct pushes, force-pushes, or deletions; no approving review required).
 - **Manual deploy** — log in with `npx cf auth login` (or set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`), then run `npm run deploy`.
 
 ## Layout
