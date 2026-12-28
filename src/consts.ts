@@ -11,5 +11,5 @@ export const MAPS_URL = "https://mapsglobal.org";
 
 // Progress tracker inputs — update AMOUNT_RAISED as gifts come in.
 export const FUNDRAISING_GOAL = 10000; // Tuition and daycare goal
-export const AMOUNT_RAISED = 300; // Gifts raised
+export const AMOUNT_RAISED = 400; // Gifts raised
 export const TUITION_AMOUNT = 6700; // Milestone (first-semester tuition)
