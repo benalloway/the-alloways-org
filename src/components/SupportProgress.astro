@@ -12,24 +12,47 @@ const progressCopy = copy.progress;
 const goal = Math.max(1, FUNDRAISING_GOAL);
 const tuition = Math.max(1, TUITION_AMOUNT);
 const raised = Math.max(0, AMOUNT_RAISED);
-const value = Math.min(raised, goal);
-const goalRatio = Math.min(1, raised / goal);
-const tuitionPercent = raised >= tuition ? 100 : Math.min(99, Math.round((raised / tuition) * 100));
-const remainingGoal = Math.max(0, goal - raised);
+const daycareGoal = Math.max(1, goal - tuition);
+
+const isTuitionFunded = raised >= tuition;
+const isGoalFunded = raised >= goal;
+const phase = isGoalFunded ? 'funded' : isTuitionFunded ? 'daycare' : 'tuition';
+
+// Rescale the bar cleanly past $10,000 so living-expense gifts keep moving it forward.
+const trackMax = isGoalFunded ? Math.max(15000, Math.ceil(raised / 5000) * 5000) : goal;
+const tuitionMarkPct = Math.min(100, (tuition / trackMax) * 100);
+const goalMarkPct = Math.min(100, (goal / trackMax) * 100);
+
+const segTuitionPct = Math.min(tuition, raised) / trackMax * 100;
+const segDaycarePct = Math.max(0, Math.min(goal, raised) - tuition) / trackMax * 100;
+const segLivingPct = Math.max(0, raised - goal) / trackMax * 100;
+
+const tuitionPercent = isTuitionFunded ? 100 : Math.min(99, Math.round((raised / tuition) * 100));
+const daycareRaised = Math.max(0, raised - tuition);
+const daycarePercent = isGoalFunded
+	? 100
+	: Math.min(99, Math.round((daycareRaised / daycareGoal) * 100));
+const extraLiving = Math.max(0, raised - goal);
 const remainingTuition = Math.max(0, tuition - raised);
-const milestonePercent = Math.min(100, (tuition / goal) * 100);
+const remainingGoal = Math.max(0, goal - raised);
 
 const raisedAmount = formatUsd(raised);
 const tuitionAmount = formatUsd(tuition);
+const daycareGoalAmount = formatUsd(daycareGoal);
 const goalAmount = formatUsd(goal);
-const remainingGoalAmount = formatUsd(remainingGoal);
 const remainingTuitionAmount = formatUsd(remainingTuition);
+const remainingGoalAmount = formatUsd(remainingGoal);
+const extraLivingAmount = formatUsd(extraLiving);
 
 const askSubline = fillTemplate(progressCopy.askTemplate, { goal: goalAmount });
-const ariaValueText = fillTemplate(progressCopy.ariaValueTemplate, {
-	raised: raisedAmount,
-	goal: goalAmount,
-});
+const ariaValueText = isGoalFunded
+	? extraLiving > 0
+		? `${raisedAmount} raised — tuition and daycare funded, ${extraLivingAmount} toward living expenses`
+		: `${raisedAmount} raised — tuition and daycare fully funded`
+	: fillTemplate(progressCopy.ariaValueTemplate, {
+			raised: raisedAmount,
+			goal: goalAmount,
+		});
 
 // Build-time fallback for days until Feb 19, 2027 (refreshed live on client).
 const DUE_ISO = '2027-02-19';
@@ -44,12 +67,27 @@ const countdownLabel =
 			? '1 day to Feb 19'
 			: `${daysLeft} days to Feb 19`;
 
-const remainingSummary =
-	remainingTuition > 0
-		? `${remainingTuitionAmount} to tuition · ${remainingGoalAmount} to full goal`
-		: remainingGoal > 0
-			? `Tuition funded · ${remainingGoalAmount} to full goal`
-			: 'Tuition & daycare fully funded';
+const ofText = isGoalFunded
+	? 'total raised'
+	: isTuitionFunded
+		? `of ${goalAmount} goal`
+		: `of ${tuitionAmount} tuition`;
+
+const pctValueText = isGoalFunded
+	? extraLiving > 0
+		? `+${extraLivingAmount}`
+		: '100%'
+	: isTuitionFunded
+		? `${daycarePercent}%`
+		: `${tuitionPercent}%`;
+
+const pctLabelText = isGoalFunded
+	? extraLiving > 0
+		? 'living expenses'
+		: 'funded'
+	: isTuitionFunded
+		? 'of daycare'
+		: 'of tuition';
 ---
 
 <section class="progress" id="progress" aria-labelledby="progress-heading">
@@ -67,6 +105,7 @@ const remainingSummary =
 			data-tuition={tuition}
 			data-goal={goal}
 			data-due-iso={DUE_ISO}
+			data-phase={phase}
 		>
 			<div class="card-wash card-wash--blue" aria-hidden="true"></div>
 			<div class="card-wash card-wash--mauve" aria-hidden="true"></div>
@@ -79,20 +118,30 @@ const remainingSummary =
 						<p class="eyebrow card-eyebrow">The Alloways · MAPS Global</p>
 						<p class="card-subtitle type-subtitle">First-semester tuition &amp; daycare</p>
 					</div>
-					<span class="due-pill type-label" data-due-pill>
-						<span class="due-dot" aria-hidden="true"></span>
-						<span data-due-text>{countdownLabel}</span>
-					</span>
+					<div class="card-tags">
+						<span class="status-pill status-pill--due type-label" data-pill-due hidden={isTuitionFunded}>
+							<span class="pill-dot pill-dot--ochre" aria-hidden="true"></span>
+							<span data-due-text>{countdownLabel}</span>
+						</span>
+						<span class="status-pill status-pill--tuition type-label" data-pill-tuition hidden={!isTuitionFunded}>
+							<span class="pill-dot pill-dot--blue" aria-hidden="true"></span>
+							Tuition 100% funded!
+						</span>
+						<span class="status-pill status-pill--daycare type-label" data-pill-daycare hidden={!isGoalFunded}>
+							<span class="pill-dot pill-dot--teal" aria-hidden="true"></span>
+							Daycare 100% funded!
+						</span>
+					</div>
 				</header>
 
 				<div class="card-stats">
 					<div class="card-raised">
 						<strong class="card-amount" data-raised-num>{raisedAmount}</strong>
-						<span class="card-of">of {tuitionAmount} tuition</span>
+						<span class="card-of" data-of-text>{ofText}</span>
 					</div>
 					<div class="card-pct" aria-hidden="true">
-						<span class="card-pct-num" data-pct-num>{tuitionPercent}%</span>
-						<span class="type-label card-pct-label">of tuition</span>
+						<span class="card-pct-num" data-pct-num>{pctValueText}</span>
+						<span class="type-label card-pct-label" data-pct-label>{pctLabelText}</span>
 					</div>
 				</div>
 
@@ -102,33 +151,70 @@ const remainingSummary =
 						role="progressbar"
 						aria-label={progressCopy.ariaLabel}
 						aria-valuemin="0"
-						aria-valuemax={goal}
-						aria-valuenow={value}
+						aria-valuemax={trackMax}
+						aria-valuenow={Math.min(raised, trackMax)}
 						aria-valuetext={ariaValueText}
+						data-goal-track
 					>
-						<span
-							class="goal-fill"
-							data-goal-fill
-							style={`width: ${(goalRatio * 100).toFixed(2)}%`}
-						></span>
+						<div class="goal-fill-clip">
+							<span
+								class="goal-seg goal-seg--tuition"
+								data-seg-tuition
+								style={`width: ${segTuitionPct.toFixed(2)}%`}
+							></span>
+							<span
+								class="goal-seg goal-seg--daycare"
+								data-seg-daycare
+								style={`width: ${segDaycarePct.toFixed(2)}%`}
+							></span>
+							<span
+								class="goal-seg goal-seg--living"
+								data-seg-living
+								style={`width: ${segLivingPct.toFixed(2)}%`}
+							></span>
+						</div>
 						<span
 							class="goal-marker goal-marker--tuition"
-							style={`left: ${milestonePercent}%`}
+							data-marker-tuition
+							style={`left: ${tuitionMarkPct.toFixed(2)}%`}
 							aria-hidden="true"
 						></span>
 						<span
 							class="goal-marker goal-marker--goal"
+							data-marker-goal
+							style={`left: ${goalMarkPct.toFixed(2)}%`}
 							aria-hidden="true"
 						></span>
 					</div>
 
-					<p class="goal-meta type-label">
-						<span class="goal-remaining">{remainingSummary}</span>
-						<span class="goal-remaining-split">
-							<span>{remainingTuition > 0 ? `${remainingTuitionAmount} to tuition` : 'Tuition funded'}</span>
-							<span>{remainingGoal > 0 ? `${remainingGoalAmount} to full goal` : 'Full goal reached'}</span>
+					<div class="goal-meta type-label" data-goal-meta>
+						<span class="meta-item meta-item--tuition" data-meta-tuition>
+							<span class="meta-dot meta-dot--blue" aria-hidden="true"></span>
+							<span data-meta-tuition-text>
+								{isTuitionFunded
+									? `Tuition ${tuitionAmount}`
+									: `${remainingTuitionAmount} to tuition`}
+							</span>
 						</span>
-					</p>
+						<span class="meta-item meta-item--daycare" data-meta-daycare>
+							<span class="meta-dot meta-dot--teal" aria-hidden="true"></span>
+							<span data-meta-daycare-text>
+								{isGoalFunded
+									? `Daycare ${daycareGoalAmount}`
+									: isTuitionFunded
+										? `${remainingGoalAmount} to daycare`
+										: `${remainingGoalAmount} to full goal`}
+							</span>
+						</span>
+						<span class="meta-item meta-item--living" data-meta-living hidden={!isGoalFunded}>
+							<span class="meta-dot meta-dot--ochre" aria-hidden="true"></span>
+							<span data-meta-living-text>
+								{extraLiving > 0
+									? `Living ${extraLivingAmount}`
+									: `Track to ${formatUsd(trackMax)}`}
+							</span>
+						</span>
+					</div>
 				</div>
 
 				<footer class="card-footer">
@@ -151,28 +237,40 @@ const remainingSummary =
 	const card = document.querySelector("[data-milestone-card]");
 
 	if (card instanceof HTMLElement) {
-		const raised = Math.max(0, Number(card.dataset.raised ?? 0));
+		const baseRaised = Math.max(0, Number(card.dataset.raised ?? 0));
 		const tuition = Math.max(1, Number(card.dataset.tuition ?? 1));
 		const goal = Math.max(1, Number(card.dataset.goal ?? 1));
+		const daycareGoal = Math.max(1, goal - tuition);
 		const dueIso = card.dataset.dueIso ?? "2027-02-19";
 
-		const raisedEl = card.querySelector("[data-raised-num]");
-		const pctEl = card.querySelector("[data-pct-num]");
-		const fillEl = card.querySelector("[data-goal-fill]");
-		const dueEl = card.querySelector("[data-due-text]");
-
-		// Refresh countdown client-side so static builds never go stale.
-		if (dueEl instanceof HTMLElement) {
-			const [y, m, d] = dueIso.split("-").map(Number);
-			if (y && m && d) {
-				const now = new Date();
-				const todayMs = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
-				const dueMs = Date.UTC(y, m - 1, d);
-				const days = Math.max(0, Math.round((dueMs - todayMs) / 86_400_000));
-				dueEl.textContent =
-					days === 0 ? "Due Feb 19" : days === 1 ? "1 day to Feb 19" : `${days} days to Feb 19`;
+		// Preview-only threshold tester via ?preview_raised=7500 (never active on production).
+		let raised = baseRaised;
+		if (window.location.hostname !== "thealloways.org") {
+			const override = new URLSearchParams(window.location.search).get("preview_raised");
+			if (override !== null) {
+				const parsed = Number(override);
+				if (Number.isFinite(parsed) && parsed >= 0) raised = Math.round(parsed);
 			}
 		}
+
+		const raisedEl = card.querySelector("[data-raised-num]");
+		const ofEl = card.querySelector("[data-of-text]");
+		const pctEl = card.querySelector("[data-pct-num]");
+		const pctLabelEl = card.querySelector("[data-pct-label]");
+		const pillDueEl = card.querySelector("[data-pill-due]");
+		const pillTuitionEl = card.querySelector("[data-pill-tuition]");
+		const pillDaycareEl = card.querySelector("[data-pill-daycare]");
+		const dueEl = card.querySelector("[data-due-text]");
+		const segTuitionEl = card.querySelector("[data-seg-tuition]");
+		const segDaycareEl = card.querySelector("[data-seg-daycare]");
+		const segLivingEl = card.querySelector("[data-seg-living]");
+		const markerTuitionEl = card.querySelector("[data-marker-tuition]");
+		const markerGoalEl = card.querySelector("[data-marker-goal]");
+		const metaTuitionTextEl = card.querySelector("[data-meta-tuition-text]");
+		const metaDaycareTextEl = card.querySelector("[data-meta-daycare-text]");
+		const metaLivingEl = card.querySelector("[data-meta-living]");
+		const metaLivingTextEl = card.querySelector("[data-meta-living-text]");
+		const trackEl = card.querySelector("[data-goal-track]");
 
 		const formatter = new Intl.NumberFormat("en-US", {
 			style: "currency",
@@ -180,56 +278,161 @@ const remainingSummary =
 			maximumFractionDigits: 0,
 		});
 
-		const targetGoalRatio = Math.min(1, raised / goal);
-		const targetTuitionPct =
-			raised >= tuition ? 100 : Math.min(99, Math.round((raised / tuition) * 100));
+		const getCountdown = () => {
+			const [y, m, d] = dueIso.split("-").map(Number);
+			if (!y || !m || !d) return "Due Feb 19";
+			const now = new Date();
+			const todayMs = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+			const dueMs = Date.UTC(y, m - 1, d);
+			const days = Math.max(0, Math.round((dueMs - todayMs) / 86_400_000));
+			return days === 0 ? "Due Feb 19" : days === 1 ? "1 day to Feb 19" : `${days} days to Feb 19`;
+		};
+
+		const goalFunded = raised >= goal;
+		const tuitionFunded = raised >= tuition;
+		const phase = goalFunded ? "funded" : tuitionFunded ? "daycare" : "tuition";
+		const trackMax = goalFunded ? Math.max(15000, Math.ceil(raised / 5000) * 5000) : goal;
+		const extraLiving = Math.max(0, raised - goal);
+		const remTuition = Math.max(0, tuition - raised);
+		const remGoal = Math.max(0, goal - raised);
+
+		card.dataset.phase = phase;
+
+		// Set tags, markers, and meta labels for the current chapter.
+		if (dueEl instanceof HTMLElement) dueEl.textContent = getCountdown();
+		if (pillDueEl instanceof HTMLElement) pillDueEl.hidden = tuitionFunded;
+		if (pillTuitionEl instanceof HTMLElement) pillTuitionEl.hidden = !tuitionFunded;
+		if (pillDaycareEl instanceof HTMLElement) pillDaycareEl.hidden = !goalFunded;
+
+		if (markerTuitionEl instanceof HTMLElement) {
+			markerTuitionEl.style.left = `${((tuition / trackMax) * 100).toFixed(2)}%`;
+		}
+		if (markerGoalEl instanceof HTMLElement) {
+			markerGoalEl.style.left = `${((goal / trackMax) * 100).toFixed(2)}%`;
+		}
+
+		if (ofEl instanceof HTMLElement) {
+			ofEl.textContent = goalFunded
+				? "total raised"
+				: tuitionFunded
+					? `of ${formatter.format(goal)} goal`
+					: `of ${formatter.format(tuition)} tuition`;
+		}
+
+		if (metaTuitionTextEl instanceof HTMLElement) {
+			metaTuitionTextEl.textContent = tuitionFunded
+				? `Tuition ${formatter.format(tuition)}`
+				: `${formatter.format(remTuition)} to tuition`;
+		}
+		if (metaDaycareTextEl instanceof HTMLElement) {
+			metaDaycareTextEl.textContent = goalFunded
+				? `Daycare ${formatter.format(daycareGoal)}`
+				: tuitionFunded
+					? `${formatter.format(remGoal)} to daycare`
+					: `${formatter.format(remGoal)} to full goal`;
+		}
+		if (metaLivingEl instanceof HTMLElement) metaLivingEl.hidden = !goalFunded;
+		if (metaLivingTextEl instanceof HTMLElement) {
+			metaLivingTextEl.textContent =
+				extraLiving > 0
+					? `Living ${formatter.format(extraLiving)}`
+					: `Track to ${formatter.format(trackMax)}`;
+		}
+
+		if (trackEl instanceof HTMLElement) {
+			trackEl.setAttribute("aria-valuemax", String(trackMax));
+			trackEl.setAttribute("aria-valuenow", String(Math.min(raised, trackMax)));
+			trackEl.setAttribute(
+				"aria-valuetext",
+				goalFunded
+					? extraLiving > 0
+						? `${formatter.format(raised)} raised — tuition and daycare funded, ${formatter.format(extraLiving)} toward living expenses`
+						: `${formatter.format(raised)} raised — tuition and daycare fully funded`
+					: `${formatter.format(raised)} raised of ${formatter.format(goal)}`,
+			);
+		}
+
 		const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+		const START_DELAY_MS = 250;
 		const DURATION_MS = 1400;
 		let rafId = 0;
+		let delayId = 0;
 		let playedOnce = false;
 
-		const renderState = (progress: number) => {
+		const renderFrame = (progress: number) => {
 			const eased = 1 - Math.pow(1 - progress, 3);
 			const curAmount = progress >= 1 ? raised : Math.round(raised * eased);
-			const curTuitionPct =
-				progress >= 1
-					? targetTuitionPct
-					: Math.min(99, Math.round((curAmount / tuition) * 100));
-			const curRatio = targetGoalRatio * eased;
 
 			if (raisedEl instanceof HTMLElement) {
 				raisedEl.textContent = formatter.format(curAmount);
 			}
-			if (pctEl instanceof HTMLElement) {
-				pctEl.textContent = `${curTuitionPct}%`;
+
+			if (segTuitionEl instanceof HTMLElement) {
+				const w = (Math.min(tuition, curAmount) / trackMax) * 100;
+				segTuitionEl.style.width = `${w.toFixed(2)}%`;
 			}
-			if (fillEl instanceof HTMLElement) {
-				fillEl.style.width = `${(curRatio * 100).toFixed(2)}%`;
+			if (segDaycareEl instanceof HTMLElement) {
+				const w = (Math.max(0, Math.min(goal, curAmount) - tuition) / trackMax) * 100;
+				segDaycareEl.style.width = `${w.toFixed(2)}%`;
+			}
+			if (segLivingEl instanceof HTMLElement) {
+				const w = (Math.max(0, curAmount - goal) / trackMax) * 100;
+				segLivingEl.style.width = `${w.toFixed(2)}%`;
+			}
+
+			if (pctEl instanceof HTMLElement && pctLabelEl instanceof HTMLElement) {
+				if (curAmount > goal) {
+					pctEl.textContent = `+${formatter.format(curAmount - goal)}`;
+					pctLabelEl.textContent = "living expenses";
+					pctEl.dataset.tone = "living";
+				} else if (curAmount >= goal) {
+					pctEl.textContent = "100%";
+					pctLabelEl.textContent = "funded";
+					pctEl.dataset.tone = "daycare";
+				} else if (curAmount >= tuition) {
+					const daycarePct = Math.min(
+						99,
+						Math.round(((curAmount - tuition) / daycareGoal) * 100),
+					);
+					pctEl.textContent = `${daycarePct}%`;
+					pctLabelEl.textContent = "of daycare";
+					pctEl.dataset.tone = "daycare";
+				} else {
+					const tuitionPct = Math.min(99, Math.round((curAmount / tuition) * 100));
+					pctEl.textContent = `${tuitionPct}%`;
+					pctLabelEl.textContent = "of tuition";
+					pctEl.dataset.tone = "tuition";
+				}
 			}
 		};
 
 		const animate = () => {
 			if (rafId) cancelAnimationFrame(rafId);
+			if (delayId) window.clearTimeout(delayId);
 			if (reducedMotion) {
-				renderState(1);
+				renderFrame(1);
 				return;
 			}
-			renderState(0);
-			const start = performance.now();
-
-			const tick = (now: number) => {
-				const t = Math.min(1, (now - start) / DURATION_MS);
-				renderState(t);
-				if (t < 1) {
-					rafId = requestAnimationFrame(tick);
-				} else {
-					rafId = 0;
-				}
-			};
-			rafId = requestAnimationFrame(tick);
+			renderFrame(0);
+			delayId = window.setTimeout(() => {
+				delayId = 0;
+				const start = performance.now();
+				const tick = (now: number) => {
+					const t = Math.min(1, (now - start) / DURATION_MS);
+					renderFrame(t);
+					if (t < 1) {
+						rafId = requestAnimationFrame(tick);
+					} else {
+						rafId = 0;
+					}
+				};
+				rafId = requestAnimationFrame(tick);
+			}, START_DELAY_MS);
 		};
 
-		if (!reducedMotion && "IntersectionObserver" in window) {
+		if (reducedMotion) {
+			renderFrame(1);
+		} else if ("IntersectionObserver" in window) {
 			const observer = new IntersectionObserver(
 				(entries) => {
 					for (const entry of entries) {
@@ -243,6 +446,8 @@ const remainingSummary =
 				{ threshold: 0.35 },
 			);
 			observer.observe(card);
+		} else {
+			renderFrame(1);
 		}
 	}
 </script>
@@ -352,26 +557,62 @@ const remainingSummary =
 		margin-top: var(--space-1);
 	}
 
-	.due-pill {
+	.card-tags {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-2);
+	}
+
+	.status-pill {
 		display: inline-flex;
 		align-items: center;
 		gap: var(--space-2);
 		padding: var(--space-1) var(--space-3);
-		background: color-mix(in srgb, var(--color-surface-raised) 84%, transparent);
-		border: 1px solid color-mix(in srgb, var(--color-brand-ochre) 48%, transparent);
+		background: color-mix(in srgb, var(--color-surface-raised) 86%, transparent);
+		border: 1px solid var(--color-border);
 		border-radius: var(--radius-full);
 		font-size: var(--text-meta);
 		letter-spacing: var(--tracking-action);
-		color: var(--color-accent-ochre-text);
 		white-space: nowrap;
 	}
 
-	.due-dot {
+	.status-pill[hidden] {
+		display: none;
+	}
+
+	.status-pill--due {
+		border-color: color-mix(in srgb, var(--color-brand-ochre) 48%, transparent);
+		color: var(--color-accent-ochre-text);
+	}
+
+	.status-pill--tuition {
+		border-color: color-mix(in srgb, var(--color-brand-blue) 45%, transparent);
+		color: var(--color-brand-blue);
+	}
+
+	.status-pill--daycare {
+		border-color: color-mix(in srgb, var(--color-brand-teal) 50%, transparent);
+		color: var(--color-brand-teal);
+	}
+
+	.pill-dot {
 		width: 6px;
 		height: 6px;
 		flex: none;
-		background: var(--color-brand-ochre);
 		border-radius: 48% 52% 43% 57% / 55% 42% 58% 45%;
+	}
+
+	.pill-dot--ochre {
+		background: var(--color-brand-ochre);
+	}
+
+	.pill-dot--blue {
+		background: var(--color-brand-blue);
+	}
+
+	.pill-dot--teal {
+		background: var(--color-brand-teal);
 	}
 
 	/* Stats band: crisp two-column balance on phones */
@@ -426,13 +667,23 @@ const remainingSummary =
 		color: var(--color-brand-blue);
 	}
 
+	.card-pct-num[data-tone="daycare"],
+	.stationery-card[data-phase="daycare"] .card-pct-num {
+		color: var(--color-brand-teal);
+	}
+
+	.card-pct-num[data-tone="living"],
+	.stationery-card[data-phase="funded"] .card-pct-num {
+		color: var(--color-accent-ochre-text);
+	}
+
 	.card-pct-label {
 		font-size: var(--text-meta);
 		letter-spacing: var(--tracking-action);
 		white-space: nowrap;
 	}
 
-	/* Progress track: single solid brand blue */
+	/* Progress track: color-matched segments (blue -> teal -> ochre) */
 	.goal-track {
 		position: relative;
 		height: var(--space-3);
@@ -440,13 +691,31 @@ const remainingSummary =
 		background: var(--color-track);
 	}
 
-	.goal-fill {
-		position: relative;
+	.goal-fill-clip {
+		display: flex;
+		width: 100%;
+		height: 100%;
+		overflow: hidden;
+		border-radius: inherit;
+	}
+
+	.goal-seg {
 		display: block;
 		height: 100%;
-		border-radius: inherit;
-		background: var(--color-brand-blue);
+		flex: none;
 		will-change: width;
+	}
+
+	.goal-seg--tuition {
+		background: var(--color-brand-blue);
+	}
+
+	.goal-seg--daycare {
+		background: var(--color-brand-teal);
+	}
+
+	.goal-seg--living {
+		background: var(--color-brand-ochre);
 	}
 
 	.goal-marker {
@@ -455,8 +724,11 @@ const remainingSummary =
 		bottom: -5px;
 		width: 2px;
 		border-radius: 2px;
-		background: color-mix(in srgb, var(--color-text) 50%, transparent);
 		transform: translateX(-1px);
+	}
+
+	.goal-marker--tuition {
+		background: color-mix(in srgb, var(--color-brand-blue) 65%, transparent);
 	}
 
 	.goal-marker--tuition::before {
@@ -472,9 +744,7 @@ const remainingSummary =
 	}
 
 	.goal-marker--goal {
-		right: 0;
-		transform: none;
-		background: color-mix(in srgb, var(--color-text) 32%, transparent);
+		background: color-mix(in srgb, var(--color-brand-teal) 55%, transparent);
 	}
 
 	.goal-marker--goal::before {
@@ -484,13 +754,22 @@ const remainingSummary =
 		left: 50%;
 		width: 6px;
 		height: 6px;
-		border: 1.5px solid color-mix(in srgb, var(--color-text) 55%, transparent);
+		border: 1.5px solid var(--color-brand-teal);
 		border-radius: var(--radius-full);
 		background: var(--color-surface);
 		transform: translateX(-50%);
 	}
 
+	.stationery-card[data-phase="funded"] .goal-marker--goal::before {
+		background: var(--color-brand-teal);
+	}
+
+	/* Color-matched compact legend / meta row */
 	.goal-meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-2) var(--space-4);
 		margin-top: var(--space-4);
 		font-size: var(--text-meta);
 		line-height: var(--leading-body-sm);
@@ -498,8 +777,46 @@ const remainingSummary =
 		color: var(--color-text-muted);
 	}
 
-	.goal-remaining-split {
+	.meta-item {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+		white-space: nowrap;
+	}
+
+	.meta-item[hidden] {
 		display: none;
+	}
+
+	.meta-item--tuition {
+		color: var(--color-brand-blue);
+	}
+
+	.meta-item--daycare {
+		color: var(--color-brand-teal);
+	}
+
+	.meta-item--living {
+		color: var(--color-accent-ochre-text);
+	}
+
+	.meta-dot {
+		width: 6px;
+		height: 6px;
+		flex: none;
+		border-radius: var(--radius-full);
+	}
+
+	.meta-dot--blue {
+		background: var(--color-brand-blue);
+	}
+
+	.meta-dot--teal {
+		background: var(--color-brand-teal);
+	}
+
+	.meta-dot--ochre {
+		background: var(--color-brand-ochre);
 	}
 
 	/* Footer strip: clean signature centered on phones, left-aligned on wider screens */
@@ -574,6 +891,10 @@ const remainingSummary =
 			gap: var(--space-5);
 		}
 
+		.card-tags {
+			justify-content: flex-end;
+		}
+
 		.card-stats {
 			align-items: baseline;
 			padding: var(--space-7) 0 var(--space-6);
@@ -606,15 +927,8 @@ const remainingSummary =
 			top: -7px;
 		}
 
-		.goal-remaining {
-			display: none;
-		}
-
-		.goal-remaining-split {
-			display: flex;
-			align-items: center;
-			justify-content: space-between;
-			gap: var(--space-4);
+		.goal-meta {
+			gap: var(--space-2) var(--space-5);
 		}
 
 		.card-footer {
