@@ -69,7 +69,7 @@ figure {
 #progress,
 #letter,
 #subscribe {
-	scroll-margin-top: calc(var(--touch-target) + var(--space-7));
+	scroll-margin-top: calc(var(--touch-target) + var(--space-8));
 }
 
 .sr-only {
