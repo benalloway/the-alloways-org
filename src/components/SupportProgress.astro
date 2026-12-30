@@ -1,5 +1,4 @@
 ---
-import GiveActions from './GiveActions.astro';
 import PaintDots from './PaintDots.astro';
 import { getSiteCopy } from '../lib/site-copy';
 import { fillTemplate } from '../lib/template';
@@ -234,10 +233,6 @@ const pctLabelText = isGoalFunded
 				</footer>
 			</div>
 		</div>
-
-		<div class="progress-actions">
-			<GiveActions placement="progress" />
-		</div>
 	</div>
 </section>
 
@@ -440,6 +435,7 @@ const pctLabelText = isGoalFunded
 						rafId = requestAnimationFrame(tick);
 					} else {
 						rafId = 0;
+						window.dispatchEvent(new CustomEvent("progress:animation-complete"));
 					}
 				};
 				rafId = requestAnimationFrame(tick);
@@ -867,10 +863,6 @@ const pctLabelText = isGoalFunded
 		white-space: nowrap;
 	}
 
-	.progress-actions {
-		margin-top: var(--space-6);
-	}
-
 	/* ======================================================================
 	   Tablet & up (600px+)
 	   ====================================================================== */
@@ -956,10 +948,6 @@ const pctLabelText = isGoalFunded
 		.card-loc {
 			display: inline;
 		}
-
-		.progress-actions {
-			margin-top: var(--space-7);
-		}
 	}
 
 	/* ======================================================================
@@ -983,10 +971,6 @@ const pctLabelText = isGoalFunded
 		}
 
 		.card-footer {
-			margin-top: var(--space-8);
-		}
-
-		.progress-actions {
 			margin-top: var(--space-8);
 		}
 	}
