@@ -17,7 +17,7 @@ Inline form (Letter end #subscribe)
 
 - **Server route** — `src/pages/api/subscribe.ts` sets `export const prerender = false`, matching `src/pages/give.ts` and `src/pages/api/track.ts`.
 - **List ID** — `EMAILOCTOPUS_LIST_ID` in `src/consts.ts` (a UUID, not secret).
-- **Provider secret** — store the API key as the `EMAILOCTOPUS_API_KEY` Cloudflare Workers secret (never commit it or put it in `cloudflare.config.ts`). Worker Previews do **not** inherit production secrets, so configure `EMAILOCTOPUS_API_KEY` in both **Production** and **Previews Base** (Workers & Pages → `the-alloways-org` → Settings → Variables and secrets), or via the `cf` CLI for production:
+- **Provider secret** — store the API key as the `EMAILOCTOPUS_API_KEY` Cloudflare Workers secret (never commit it or put it in `cloudflare.config.ts`). Worker Previews do **not** inherit production secrets, so configure `EMAILOCTOPUS_API_KEY` in **Production** and **Previews Base** (Workers & Pages → `the-alloways-org` → Settings → Variables and secrets). Changes to Previews Base only apply to newly created Previews, so apply the secret to existing active Previews too (e.g. the `preview` Preview used by `staging`). For production via the `cf` CLI:
 
   ```sh
   npx cf workers secrets update EMAILOCTOPUS_API_KEY --worker the-alloways-org --type secret_text
@@ -65,7 +65,7 @@ Leave the root domain's Cloudflare Email Routing MX records untouched when confi
 ## Rollout checklist (EmailOctopus)
 
 1. Create the list in EmailOctopus, enable **double opt-in**, customize the confirmation email, and set the post-confirmation redirect to `https://thealloways.org`.
-2. Add EmailOctopus's DKIM CNAME records (DNS only / grey cloud) in Cloudflare DNS and a `_dmarc` TXT record (`v=DMARC1; p=none;`) without altering root Email Routing MX records.
-3. Add `EMAILOCTOPUS_API_KEY` as a secret in both **Production** and **Previews Base** (Workers & Pages → `the-alloways-org` → Settings → Variables and secrets).
+2. Add EmailOctopus's CNAME records (DNS only / grey cloud) in Cloudflare DNS and the `_dmarc` TXT record (`v=DMARC1; p=none;`) without altering root Email Routing MX records.
+3. Add `EMAILOCTOPUS_API_KEY` as a secret in **Production**, **Previews Base**, and any existing Preview deployments (Workers & Pages → `the-alloways-org` → Settings → Variables and secrets).
 4. Set `EMAILOCTOPUS_LIST_ID` and flip `NEWSLETTER_ENABLED = true` in `src/consts.ts`.
 5. Run `npm run check`, deploy to preview, and test end-to-end signup + double opt-in confirmation + unsubscribe + `/give?placement=subscribe` click tracking in `/stats`.
