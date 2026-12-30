@@ -12,9 +12,8 @@ const copy = await getSiteCopy();
 			<span class="wordmark-name">{copy.header.wordmark}</span>
 		</a>
 		<nav class="site-nav" aria-label={copy.header.navLabel}>
-			<a class="nav-link" href="/">{copy.header.home}</a>
 			<a
-				class="nav-link"
+				class="nav-link nav-link--maps"
 				href={MAPS_URL}
 				target="_blank"
 				rel="noopener noreferrer"
@@ -34,6 +33,15 @@ const copy = await getSiteCopy();
 		</nav>
 	</div>
 </header>
+
+<script>
+	const wordmark = document.querySelector<HTMLAnchorElement>('.wordmark');
+	wordmark?.addEventListener('click', (e) => {
+		if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+		e.preventDefault();
+		window.location.assign('/');
+	});
+</script>
 
 <style>
 	.site-header {
@@ -100,23 +108,44 @@ const copy = await getSiteCopy();
 	.nav-link:hover {
 		color: var(--color-text);
 	}
-	.nav-link--give::after {
+	.nav-link--give {
+		isolation: isolate;
+		padding-inline: var(--space-4);
+		font-weight: var(--font-weight-medium);
+		color: var(--color-on-action-primary);
+		transition:
+			color var(--duration-fast) var(--ease-standard),
+			transform var(--duration-fast) var(--ease-standard);
+	}
+	.nav-link--give::before {
 		content: "";
 		position: absolute;
-		left: calc(var(--space-3) / 2);
-		right: calc(var(--space-3) / 2);
-		bottom: var(--space-3);
-		height: 2px;
-		background: var(--color-nav-underline);
-		transition: background-color var(--duration-fast) var(--ease-standard);
+		inset: var(--space-1) 0;
+		z-index: -1;
+		border: 1px solid var(--color-action-primary);
+		border-radius: var(--radius-full);
+		background: var(--color-action-primary);
+		transition:
+			background-color var(--duration-fast) var(--ease-standard),
+			border-color var(--duration-fast) var(--ease-standard);
 	}
-	.nav-link--give:hover,
+	.nav-link--give:hover {
+		color: var(--color-on-action-primary);
+		transform: translateY(-1px);
+	}
+	.nav-link--give:hover::before {
+		background: var(--color-action-primary-hover);
+		border-color: var(--color-action-primary-hover);
+	}
 	.nav-link--give:active {
-		color: var(--color-nav-underline);
+		transform: translateY(0);
 	}
-	.nav-link--give:hover::after,
-	.nav-link--give:active::after {
-		background: var(--color-text);
+	.nav-link--give:focus-visible {
+		outline: none;
+	}
+	.nav-link--give:focus-visible::before {
+		outline: 2px solid var(--color-focus);
+		outline-offset: 3px;
 	}
 	@media (max-width: 560px) {
 		.wordmark-year {
@@ -135,8 +164,14 @@ const copy = await getSiteCopy();
 			font-size: var(--text-nav-compact);
 			letter-spacing: var(--tracking-nav-compact);
 		}
+		.nav-link--give {
+			padding-inline: var(--space-3);
+		}
 	}
-	@media (max-width: 360px) {
+	@media (max-width: 440px) {
+		.header-inner {
+			gap: var(--space-2);
+		}
 		.wordmark-name {
 			font-size: var(--text-wordmark-tight);
 		}
@@ -146,6 +181,11 @@ const copy = await getSiteCopy();
 		.nav-link {
 			font-size: var(--text-nav-tight);
 			letter-spacing: var(--tracking-nav-tight);
+		}
+	}
+	@media (max-width: 360px) {
+		.nav-link--maps {
+			display: none;
 		}
 	}
 </style>
