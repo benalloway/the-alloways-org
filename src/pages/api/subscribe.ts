@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import { env } from "cloudflare:workers";
+import { NEWSLETTER_ENABLED } from "../../consts";
 import {
 	ALLOWED_HOSTS,
 	cleanHost,
@@ -192,6 +193,9 @@ async function forwardToProvider(
 }
 
 export const POST: APIRoute = async ({ request, url }) => {
+	if (!NEWSLETTER_ENABLED) {
+		return respondError(request, "newsletter_disabled", 503);
+	}
 	if (!isSameOrigin(request, url.hostname)) {
 		return respondError(request, "forbidden", 403);
 	}

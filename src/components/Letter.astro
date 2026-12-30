@@ -3,6 +3,7 @@ import { render } from "astro:content";
 import GiveActions from "./GiveActions.astro";
 import ProgressLink from "./ProgressLink.astro";
 import Subscribe from "./Subscribe.astro";
+import { NEWSLETTER_ENABLED } from "../consts";
 import { getLetters } from "../lib/letters";
 import { getSiteCopy } from "../lib/site-copy";
 import { fillTemplate } from "../lib/template";
@@ -167,10 +168,10 @@ const allSlideIds = slides.map((slide) => `letter-${slide.id}`).join(" ");
 					)}
 				</div>
 
-				<div class="letter-cta" id="subscribe" data-subscribe-scope>
-					<Subscribe placement="letter" />
+				<div class="letter-cta" id={NEWSLETTER_ENABLED ? "subscribe" : undefined} data-subscribe-scope={NEWSLETTER_ENABLED ? "" : undefined}>
+					{NEWSLETTER_ENABLED && <Subscribe placement="letter" />}
 					<div class="letter-cta-links">
-						<span data-hide-on-subscribed>
+						<span data-hide-on-subscribed={NEWSLETTER_ENABLED ? "" : undefined}>
 							<GiveActions variant="tertiary" placement="letter" />
 						</span>
 						<ProgressLink label={lettersCopy.progressCue} />
