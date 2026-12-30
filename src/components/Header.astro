@@ -110,8 +110,11 @@ const copy = await getSiteCopy();
 	}
 	.nav-link--give {
 		isolation: isolate;
-		padding-inline: var(--space-4);
+		padding-inline: var(--space-5);
+		font-size: var(--text-action);
 		font-weight: var(--font-weight-medium);
+		line-height: var(--leading-action);
+		letter-spacing: var(--tracking-action);
 		color: var(--color-on-action-primary);
 		transition:
 			color var(--duration-fast) var(--ease-standard),
@@ -120,10 +123,10 @@ const copy = await getSiteCopy();
 	.nav-link--give::before {
 		content: "";
 		position: absolute;
-		inset: var(--space-1) 0;
+		inset: 0;
 		z-index: -1;
 		border: 1px solid var(--color-action-primary);
-		border-radius: var(--radius-full);
+		border-radius: var(--radius-md);
 		background: var(--color-action-primary);
 		transition:
 			background-color var(--duration-fast) var(--ease-standard),
@@ -165,7 +168,12 @@ const copy = await getSiteCopy();
 			letter-spacing: var(--tracking-nav-compact);
 		}
 		.nav-link--give {
-			padding-inline: var(--space-3);
+			padding-inline: var(--space-4);
+			font-size: var(--text-action);
+			letter-spacing: var(--tracking-action);
+		}
+		.nav-link--give::before {
+			inset: var(--space-1) 0;
 		}
 	}
 	@media (max-width: 440px) {
@@ -181,6 +189,11 @@ const copy = await getSiteCopy();
 		.nav-link {
 			font-size: var(--text-nav-tight);
 			letter-spacing: var(--tracking-nav-tight);
+		}
+		.nav-link--give {
+			padding-inline: var(--space-3);
+			font-size: var(--text-action);
+			letter-spacing: var(--tracking-nav-compact);
 		}
 	}
 	@media (max-width: 360px) {

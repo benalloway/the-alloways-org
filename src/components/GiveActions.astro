@@ -3,22 +3,30 @@ import Button from './Button.astro';
 import { GIVE_MONTHLY_URL } from '../consts';
 import { getSiteCopy } from '../lib/site-copy';
 
-type ButtonVariant = 'primary' | 'tertiary';
+type ButtonVariant = 'primary' | 'tertiary' | 'link';
 type Placement = 'hero' | 'progress' | 'letter';
 
 interface Props {
 	variant?: ButtonVariant;
+	mobileTertiary?: boolean;
 	placement: Placement;
 }
 
-const { variant = 'primary', placement } = Astro.props;
+const { variant = 'primary', mobileTertiary = false, placement } = Astro.props;
 const giveHref = `/give?placement=${placement}`;
 const copy = await getSiteCopy();
 const hasMonthly = GIVE_MONTHLY_URL.trim().length > 0;
 ---
 
 <div class="give-actions">
-	<Button href={giveHref} external nofollow variant={variant} ariaLabel={copy.actions.giveOnceAria}>
+	<Button
+		href={giveHref}
+		external
+		nofollow
+		variant={variant}
+		mobileTertiary={mobileTertiary}
+		ariaLabel={copy.actions.giveOnceAria}
+	>
 		{copy.actions.giveOnce}
 	</Button>
 	{

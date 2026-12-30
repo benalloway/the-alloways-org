@@ -1,14 +1,28 @@
 ---
 interface Props {
 	href: string;
-	variant?: 'primary' | 'tertiary';
+	variant?: 'primary' | 'tertiary' | 'link';
+	mobileTertiary?: boolean;
 	external?: boolean;
 	nofollow?: boolean;
 	ariaLabel?: string;
 }
 
-const { href, variant = 'primary', external = false, nofollow = false, ariaLabel } = Astro.props;
-const classes = ['btn', `btn--${variant}`].join(' ');
+const {
+	href,
+	variant = 'primary',
+	mobileTertiary = false,
+	external = false,
+	nofollow = false,
+	ariaLabel,
+} = Astro.props;
+const classes = [
+	'btn',
+	`btn--${variant}`,
+	variant === 'primary' && mobileTertiary ? 'btn--mobile-tertiary' : '',
+]
+	.filter(Boolean)
+	.join(' ');
 const rel = external ? `noopener noreferrer${nofollow ? ' nofollow' : ''}` : undefined;
 ---
 
@@ -71,6 +85,28 @@ const rel = external ? `noopener noreferrer${nofollow ? ' nofollow' : ''}` : und
 		border-color: var(--color-text);
 	}
 
+	.btn--link {
+		padding-inline: var(--space-1);
+		background: transparent;
+		border: none;
+		border-radius: 0;
+		font-weight: var(--font-weight-regular);
+		color: var(--color-text-soft);
+		text-decoration: underline;
+		text-decoration-color: var(--color-border);
+		text-underline-offset: 4px;
+		transition:
+			color var(--duration-fast) var(--ease-standard),
+			text-decoration-color var(--duration-fast) var(--ease-standard);
+	}
+
+	.btn--link:hover,
+	.btn--link:active {
+		color: var(--color-text);
+		text-decoration-color: currentColor;
+		transform: none;
+	}
+
 	.btn:active {
 		transform: translateY(0);
 	}
@@ -80,8 +116,22 @@ const rel = external ? `noopener noreferrer${nofollow ? ' nofollow' : ''}` : und
 		outline-offset: 3px;
 	}
 
+	@media (max-width: 900px) {
+		.btn--mobile-tertiary {
+			background: transparent;
+			border-color: var(--color-text);
+			color: var(--color-text);
+		}
+
+		.btn--mobile-tertiary:hover {
+			background: var(--color-state-hover);
+			border-color: var(--color-text);
+			transform: none;
+		}
+	}
+
 	@media (max-width: 480px) {
-		.btn {
+		.btn:not(.btn--link) {
 			padding: var(--space-3) var(--space-4);
 		}
 	}
