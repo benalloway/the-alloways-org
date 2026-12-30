@@ -57,6 +57,8 @@
 		"footer": {
 			"script": "the Alloways",
 			"note": "With love, from Richmond, Virginia",
+			"maps": "MAPS Global",
+			"mapsAria": "MAPS Global (opens in a new tab)",
 			"copyrightName": "The Alloways"
 		}
 	}
