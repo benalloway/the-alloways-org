@@ -1,29 +1,29 @@
 # Newsletter Subscribe Architecture
 
-The newsletter subscribe experience is provider-agnostic and currently ships in preview mode with provider forwarding stubbed as a no-op. Updates are sent at **milestones only** (2–4 before school starts in late February, with occasional updates later) — copy intentionally says *updates* or *milestone updates*, never *monthly newsletter*.
+The newsletter subscribe experience uses **EmailOctopus** (API v2) with per-list double opt-in, gated behind `NEWSLETTER_ENABLED` in `src/consts.ts` until configured and enabled. Updates are sent at **milestones only** (2–4 before school starts in late February, with occasional updates later) — copy intentionally says *updates* or *milestone updates*, never *monthly newsletter*.
 
 ## Flow
 
 ```text
-Inline form (Letter end or Footer #subscribe)
+Inline form (Letter end #subscribe)
   └─▶ POST /api/subscribe  (Astro server route, prerender = false)
+        ├─ Check NEWSLETTER_ENABLED (503 newsletter_disabled when false)
         ├─ Validate origin, body size, honeypot, email format, and placement
         ├─ Rate limit per session using ANALYTICS_DB (when bound and sid present)
-        ├─ forwardToProvider({ email, placement, source })   ← TODO stub (no-op)
+        ├─ forwardToProvider({ email, placement, source })   ← EmailOctopus v2 POST /lists/{id}/contacts (status: "pending")
         ├─ Record pseudonymous `subscribe` event in ANALYTICS_DB (no email stored)
-        └─ Respond with JSON (fetch) or 303 redirect to /?subscribed=1#subscribe (form POST)
+        └─ Respond with JSON ({ ok: true, status: "pending_confirmation" }) or 303 redirect to /?subscribed=1#subscribe
 ```
 
 - **Server route** — `src/pages/api/subscribe.ts` sets `export const prerender = false`, matching `src/pages/give.ts` and `src/pages/api/track.ts`.
-- **Provider secret** — once a provider is selected, store its API key as a Cloudflare Workers secret (never commit it or put it in `cloudflare.config.ts`). Using the `cf` CLI (v1.3+):
+- **List ID** — `EMAILOCTOPUS_LIST_ID` in `src/consts.ts` (a UUID, not secret).
+- **Provider secret** — store the API key as the `EMAILOCTOPUS_API_KEY` Cloudflare Workers secret (never commit it or put it in `cloudflare.config.ts`). Worker Previews do **not** inherit production secrets, so configure `EMAILOCTOPUS_API_KEY` in both **Production** and **Previews Base** (Workers & Pages → `the-alloways-org` → Settings → Variables and secrets), or via the `cf` CLI for production:
 
   ```sh
-  npx cf workers secrets update NEWSLETTER_API_KEY --worker the-alloways-org --type secret_text
+  npx cf workers secrets update EMAILOCTOPUS_API_KEY --worker the-alloways-org --type secret_text
   ```
 
-  (Run interactively or pass `--text "<value>"` carefully without committing it to shell history; do **not** run this until a provider and key exist.)
-- **Double opt-in** — handled by the email provider (e.g., Buttondown, Resend Audiences, or similar). When the provider is wired up, update the `subscribe.success.body` copy in `src/content/site.json` to remind subscribers to check their inbox to confirm.
-- **No-op stub** — `forwardToProvider()` in `src/pages/api/subscribe.ts` currently returns `{ ok: true }` without requiring any runtime env var or making network calls.
+- **Double opt-in** — enabled per list in EmailOctopus. `forwardToProvider()` submits `{ email_address, status: "pending" }` with `Authorization: Bearer <key>`, triggering EmailOctopus's confirmation email. HTTP `409` (already exists) returns success so callers cannot probe list membership; `429` maps to `rate_limited`; other failures log only the HTTP status code or error name (never the email).
 
 ## Privacy
 
@@ -62,13 +62,10 @@ Outbound newsletter providers authenticate sending domains using records that do
 
 Leave the root domain's Cloudflare Email Routing MX records untouched when configuring the provider.
 
-## Checklist once a provider is chosen
+## Rollout checklist (EmailOctopus)
 
-1. Pick a provider with API signup + double opt-in (e.g., Resend, Buttondown, Postmark/Broadcast, Kit).
-2. Configure the sending domain DNS records (DKIM, SPF, DMARC, optional `send.*` subdomain MX) without altering root Email Routing MX records.
-3. Verify the sender domain and enable double opt-in in the provider dashboard.
-4. Store the API key (and list/audience ID if not hardcoded) as Workers secrets via `npx cf workers secrets update ... --worker the-alloways-org --type secret_text` (and repeat for preview if testing preview signups against a test list).
-5. Implement `forwardToProvider()` in `src/pages/api/subscribe.ts` with proper error handling and timeout; return `{ ok: false, error: "provider_error" }` on non-2xx responses without logging `input.email`.
-6. Update `subscribe.success.body` in `src/content/site.json` to instruct subscribers to check their inbox to confirm their email address.
-7. Optionally add a shared IP-independent turnstile widget or provider-side rate limit if bot volume ever warrants it.
-8. Run `npm run check`, deploy to preview, test end-to-end signup + double opt-in confirmation + unsubscribe + `/give?placement=subscribe` click tracking in `/stats`.
+1. Create the list in EmailOctopus, enable **double opt-in**, customize the confirmation email, and set the post-confirmation redirect to `https://thealloways.org`.
+2. Add EmailOctopus's DKIM CNAME records (DNS only / grey cloud) in Cloudflare DNS and a `_dmarc` TXT record (`v=DMARC1; p=none;`) without altering root Email Routing MX records.
+3. Add `EMAILOCTOPUS_API_KEY` as a secret in both **Production** and **Previews Base** (Workers & Pages → `the-alloways-org` → Settings → Variables and secrets).
+4. Set `EMAILOCTOPUS_LIST_ID` and flip `NEWSLETTER_ENABLED = true` in `src/consts.ts`.
+5. Run `npm run check`, deploy to preview, and test end-to-end signup + double opt-in confirmation + unsubscribe + `/give?placement=subscribe` click tracking in `/stats`.

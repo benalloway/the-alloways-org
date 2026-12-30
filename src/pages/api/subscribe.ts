@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { env } from "cloudflare:workers";
-import { NEWSLETTER_ENABLED } from "../../consts";
+import { EMAILOCTOPUS_LIST_ID, NEWSLETTER_ENABLED } from "../../consts";
 import {
 	ALLOWED_HOSTS,
 	cleanHost,
@@ -177,19 +177,49 @@ async function parseRequest(request: Request): Promise<SubscribeInput | "too_lar
 }
 
 /**
- * TODO(newsletter): Forward the validated email to the chosen provider API
- * using a Workers secret (e.g. NEWSLETTER_API_KEY set via `cf workers secrets update`).
- * Enable double opt-in on the provider side. Never log or store `input.email` in D1.
+ * Forward the validated email to EmailOctopus API v2 with `status: "pending"`
+ * so the list's double opt-in confirmation email is dispatched.
+ * Never log or store `input.email` in D1.
  */
 async function forwardToProvider(
-	_input: SubscribeForwardInput,
+	input: SubscribeForwardInput,
 ): Promise<{ ok: true } | { ok: false; error: string }> {
-	// Example once a provider is selected:
-	// const apiKey = (env as { NEWSLETTER_API_KEY?: string }).NEWSLETTER_API_KEY;
-	// if (!apiKey) return { ok: false, error: "provider_unconfigured" };
-	// const response = await fetch("https://api.example.com/subscribers", { ... });
-	// if (!response.ok) return { ok: false, error: "provider_error" };
-	return { ok: true };
+	const apiKey = (env as { EMAILOCTOPUS_API_KEY?: string }).EMAILOCTOPUS_API_KEY?.trim();
+	const listId = EMAILOCTOPUS_LIST_ID.trim();
+	if (!apiKey || !listId) {
+		return { ok: false, error: "provider_unconfigured" };
+	}
+
+	try {
+		const response = await fetch(
+			`https://api.emailoctopus.com/lists/${encodeURIComponent(listId)}/contacts`,
+			{
+				method: "POST",
+				headers: {
+					Authorization: `Bearer ${apiKey}`,
+					"Content-Type": "application/json",
+					Accept: "application/json",
+				},
+				body: JSON.stringify({
+					email_address: input.email,
+					status: "pending",
+				}),
+				signal: AbortSignal.timeout(8000),
+			},
+		);
+
+		if (response.ok || response.status === 409) {
+			return { ok: true };
+		}
+		if (response.status === 429) {
+			return { ok: false, error: "rate_limited" };
+		}
+		console.error("EmailOctopus subscribe failed", response.status);
+		return { ok: false, error: "provider_error" };
+	} catch (error) {
+		console.error("EmailOctopus subscribe failed", error instanceof Error ? error.name : "error");
+		return { ok: false, error: "provider_error" };
+	}
 }
 
 export const POST: APIRoute = async ({ request, url }) => {
@@ -244,7 +274,7 @@ export const POST: APIRoute = async ({ request, url }) => {
 		source,
 	});
 	if (!forwarded.ok) {
-		return respondError(request, forwarded.error, 502);
+		return respondError(request, forwarded.error, forwarded.error === "rate_limited" ? 429 : 502);
 	}
 
 	// Record only a pseudonymous subscribe event (never store or log email).
@@ -274,7 +304,7 @@ export const POST: APIRoute = async ({ request, url }) => {
 	}
 
 	if (wantsJson(request)) {
-		return jsonResponse({ ok: true, status: "pending_provider" }, 200);
+		return jsonResponse({ ok: true, status: "pending_confirmation" }, 200);
 	}
 	return formRedirect("subscribed=1");
 };
