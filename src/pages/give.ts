@@ -13,7 +13,7 @@ import {
 
 export const prerender = false;
 
-const PLACEMENTS = new Set(["header", "hero", "progress", "letter"]);
+const PLACEMENTS = new Set(["header", "hero", "progress", "letter", "footer", "subscribe"]);
 
 function redirectToGive(): Response {
 	return new Response(null, {

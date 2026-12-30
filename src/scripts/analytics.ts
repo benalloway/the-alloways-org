@@ -118,6 +118,7 @@ function clickLabel(el: HTMLElement, href: string): string | null {
 	if (el.classList.contains("wordmark")) return "nav:wordmark";
 	if (el.closest(".site-nav")) {
 		const text = (el.textContent ?? "").trim().toLowerCase();
+		if (text === "subscribe") return "nav:subscribe";
 		if (text === "maps") return "nav:maps";
 		return null;
 	}
@@ -162,6 +163,15 @@ function initAnalytics() {
 		if (!url.searchParams.has("vid")) url.searchParams.set("vid", visitorId);
 		if (!url.searchParams.has("sid")) url.searchParams.set("sid", sessionId);
 		link.href = url.href;
+	}
+
+	for (const form of document.querySelectorAll<HTMLFormElement>("[data-subscribe-form]")) {
+		const vidInput = form.querySelector<HTMLInputElement>("[data-sub-vid]");
+		const sidInput = form.querySelector<HTMLInputElement>("[data-sub-sid]");
+		const srcInput = form.querySelector<HTMLInputElement>("[data-sub-src]");
+		if (vidInput) vidInput.value = visitorId;
+		if (sidInput) sidInput.value = sessionId;
+		if (srcInput) srcInput.value = source;
 	}
 
 	let queue: OutboundEvent[] = [];
@@ -231,6 +241,7 @@ function initAnalytics() {
 				sameOrigin = url.origin === window.location.origin;
 			} catch {}
 			if (sameOrigin && (pathname.startsWith("/give") || pathname.startsWith("/api"))) return;
+			if (target.closest("[data-subscribe-form]") && target.matches('button[type="submit"]')) return;
 			const label = clickLabel(target, href);
 			if (!label) return;
 			track({ t: "click", l: label, ...(href ? { h: href.slice(0, 200) } : {}) });
