@@ -1,5 +1,5 @@
 ---
-import { MAPS_URL } from '../consts';
+import { MAPS_URL, NEWSLETTER_ENABLED } from '../consts';
 import { getSiteCopy } from '../lib/site-copy';
 
 const copy = await getSiteCopy();
@@ -21,13 +21,15 @@ const copy = await getSiteCopy();
 			>
 				{copy.header.maps}
 			</a>
-			<a
-				class="nav-link nav-link--subscribe"
-				href="#subscribe"
-				aria-label={copy.header.subscribeAria}
-			>
-				{copy.header.subscribe}
-			</a>
+			{NEWSLETTER_ENABLED && (
+				<a
+					class="nav-link nav-link--subscribe"
+					href="#subscribe"
+					aria-label={copy.header.subscribeAria}
+				>
+					{copy.header.subscribe}
+				</a>
+			)}
 			<a
 				class="nav-link nav-link--give"
 				href="/give?placement=header"
