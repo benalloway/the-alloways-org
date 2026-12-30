@@ -1,6 +1,6 @@
 # Newsletter Subscribe Architecture
 
-The newsletter subscribe experience uses **EmailOctopus** (API v2) with per-list double opt-in, gated behind `NEWSLETTER_ENABLED` in `src/consts.ts` until configured and enabled. Updates are sent at **milestones only** (2–4 before school starts in late February, with occasional updates later) — copy intentionally says *updates* or *milestone updates*, never *monthly newsletter*.
+The newsletter subscribe experience uses **EmailOctopus** (API v2) with per-list double opt-in, gated behind `NEWSLETTER_ENABLED` in `src/consts.ts` (currently enabled). Updates are sent at **milestones only** (2–4 before school starts in late February, with occasional updates later) — copy intentionally says *updates* or *milestone updates*, never *monthly newsletter*.
 
 ## Flow
 
@@ -10,7 +10,7 @@ Inline form (Letter end #subscribe)
         ├─ Check NEWSLETTER_ENABLED (503 newsletter_disabled when false)
         ├─ Validate origin, body size, honeypot, email format, and placement
         ├─ Rate limit per session using ANALYTICS_DB (when bound and sid present)
-        ├─ forwardToProvider({ email, placement, source })   ← EmailOctopus v2 POST /lists/{id}/contacts (status: "pending")
+        ├─ forwardToProvider({ email })   ← EmailOctopus v2 POST /lists/{id}/contacts (status: "pending")
         ├─ Record pseudonymous `subscribe` event in ANALYTICS_DB (no email stored)
         └─ Respond with JSON ({ ok: true, status: "pending_confirmation" }) or 303 redirect to /?subscribed=1#subscribe
 ```
@@ -44,7 +44,7 @@ Inline form (Letter end #subscribe)
 
 ## Progressive enhancement & no-JS fallback
 
-- Both forms render as standard `<form method="post" action="/api/subscribe">` elements with native HTML5 `type="email"` and `required` validation.
+- The letter form renders as a standard `<form method="post" action="/api/subscribe">` element with native HTML5 `type="email"` and `required` validation; the footer `Subscribe` link is a quiet anchor to `#subscribe`.
 - **With JS** — `Subscribe.astro` intercepts `submit`, posts JSON with `Accept: application/json`, disables the submit button while sending, renders inline validation/error messages on failure, and swaps to an in-place confirmation state followed by a Support Goal Give invitation (`/give?placement=subscribe`).
 - **Without JS** — submitting the form posts `application/x-www-form-urlencoded` to `POST /api/subscribe`. The server validates, runs the same honeypot/origin/provider logic, and returns `303 See Other` to `/?subscribed=1#subscribe` (or `/?subscribe_error=<code>#subscribe` on error). Because `/` is prerendered as static HTML at build time, the server cannot inject the query-string confirmation banner into the static HTML response; when JS is available on reload, `Subscribe.astro` reads `?subscribed=1` / `?subscribe_error=...` and displays the banner on `#subscribe`. If full zero-JS confirmation text is ever required, add a small non-prerendered `/subscribed` confirmation route or server-render the status page.
 
@@ -67,5 +67,5 @@ Leave the root domain's Cloudflare Email Routing MX records untouched when confi
 1. Create the list in EmailOctopus, enable **double opt-in**, customize the confirmation email, and set the post-confirmation redirect to `https://thealloways.org`.
 2. Add EmailOctopus's CNAME records (DNS only / grey cloud) in Cloudflare DNS and the `_dmarc` TXT record (`v=DMARC1; p=none;`) without altering root Email Routing MX records.
 3. Add `EMAILOCTOPUS_API_KEY` as a secret in **Production**, **Previews Base**, and any existing Preview deployments (Workers & Pages → `the-alloways-org` → Settings → Variables and secrets).
-4. Set `EMAILOCTOPUS_LIST_ID` and flip `NEWSLETTER_ENABLED = true` in `src/consts.ts`.
+4. Set `EMAILOCTOPUS_LIST_ID` in `src/consts.ts` and flip `NEWSLETTER_ENABLED = true` when ready (currently enabled for the Audience list).
 5. Run `npm run check`, deploy to preview, and test end-to-end signup + double opt-in confirmation + unsubscribe + `/give?placement=subscribe` click tracking in `/stats`.
