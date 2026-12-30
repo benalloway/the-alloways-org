@@ -117,8 +117,7 @@ function clickLabel(el: HTMLElement, href: string): string | null {
 	if (el.matches("[data-letter-newer]")) return "carousel:newer";
 	if (el.classList.contains("wordmark")) return "nav:wordmark";
 	if (el.closest(".site-nav")) {
-		const text = (el.textContent ?? "").trim().toLowerCase();
-		if (text === "subscribe") return "nav:subscribe";
+		if (el.matches(".nav-link--subscribe")) return "nav:subscribe";
 		return null;
 	}
 	if (el.closest(".site-footer")) {

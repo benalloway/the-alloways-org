@@ -10,11 +10,11 @@
 		"header": {
 			"year": "2026",
 			"wordmark": "The Alloways",
-			"subscribe": "Subscribe",
+			"subscribe": "Get updates",
 			"give": "Give now",
 			"navLabel": "Primary",
 			"homeAria": "The Alloways — Home",
-			"subscribeAria": "Subscribe for updates",
+			"subscribeAria": "Get updates by email",
 			"giveAria": "Give now to the Alloways (opens in a new tab)"
 		},
 		"hero": {
