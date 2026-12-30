@@ -160,16 +160,16 @@ const today = new Date();
 		button.addEventListener('click', async () => {
 			const title = button.dataset.shareTitle ?? document.title;
 			const text = button.dataset.shareText ?? '';
-			const copiedLabel = button.dataset.shareCopied ?? 'Link copied';
+			const copiedLabel = button.dataset.shareCopied ?? '';
 			const url = new URL('/?ref=share', window.location.origin).href;
 
 			if (typeof navigator.share === 'function') {
 				try {
 					await navigator.share({ title, text, url });
+					return;
 				} catch (error) {
 					if (error instanceof DOMException && error.name === 'AbortError') return;
 				}
-				return;
 			}
 
 			try {

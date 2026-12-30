@@ -37,8 +37,6 @@ interface SubscribeInput {
 
 interface SubscribeForwardInput {
 	email: string;
-	placement: Placement;
-	source: string;
 }
 
 function wantsJson(request: Request): boolean {
@@ -268,11 +266,7 @@ export const POST: APIRoute = async ({ request, url }) => {
 	const referrer = cleanHost(request.headers.get("referer")) ?? "";
 	const source = input.source ?? sourceFromReferer(referrer, url.hostname);
 
-	const forwarded = await forwardToProvider({
-		email: input.email,
-		placement: input.placement,
-		source,
-	});
+	const forwarded = await forwardToProvider({ email: input.email });
 	if (!forwarded.ok) {
 		return respondError(request, forwarded.error, forwarded.error === "rate_limited" ? 429 : 502);
 	}
