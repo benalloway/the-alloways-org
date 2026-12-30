@@ -119,7 +119,6 @@ function clickLabel(el: HTMLElement, href: string): string | null {
 	if (el.closest(".site-nav")) {
 		const text = (el.textContent ?? "").trim().toLowerCase();
 		if (text === "subscribe") return "nav:subscribe";
-		if (text === "maps") return "nav:maps";
 		return null;
 	}
 	if (el.closest(".site-footer")) {
