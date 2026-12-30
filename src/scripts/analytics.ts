@@ -121,6 +121,10 @@ function clickLabel(el: HTMLElement, href: string): string | null {
 		if (text === "maps") return "nav:maps";
 		return null;
 	}
+	if (el.closest(".site-footer")) {
+		const text = (el.textContent ?? "").trim().toLowerCase();
+		if (text === "maps global") return "footer:maps";
+	}
 	if (href.startsWith("#")) {
 		const section = sectionName(el);
 		return `jump:${href.slice(1)}${section ? `:${section}` : ""}`;

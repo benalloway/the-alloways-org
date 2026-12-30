@@ -104,6 +104,8 @@ const site = defineCollection({
 		footer: strict({
 			script: text(),
 			note: text(),
+			maps: text(),
+			mapsAria: text(),
 			copyrightName: text(),
 		}),
 	}),
