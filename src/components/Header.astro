@@ -207,6 +207,23 @@ const copy = await getSiteCopy();
 			box-shadow: 0 0 0 12px color-mix(in srgb, var(--color-action-primary) 0%, transparent);
 		}
 	}
+	@keyframes nav-give-ring-compact {
+		0% {
+			background: var(--color-action-primary);
+			border-color: var(--color-action-primary);
+			box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-action-primary) 50%, transparent);
+		}
+		38% {
+			background: var(--color-action-primary-hover);
+			border-color: var(--color-action-primary-hover);
+			box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-action-primary) 22%, transparent);
+		}
+		100% {
+			background: var(--color-action-primary);
+			border-color: var(--color-action-primary);
+			box-shadow: 0 0 0 8px color-mix(in srgb, var(--color-action-primary) 0%, transparent);
+		}
+	}
 	@media (prefers-reduced-motion: reduce) {
 		.nav-link--give.is-pulsing,
 		.nav-link--give.is-pulsing::before {
@@ -258,8 +275,11 @@ const copy = await getSiteCopy();
 			font-size: var(--text-action);
 			letter-spacing: var(--tracking-nav-compact);
 		}
+		.nav-link--give.is-pulsing::before {
+			animation-name: nav-give-ring-compact;
+		}
 	}
-	@media (max-width: 360px) {
+	@media (max-width: 380px) {
 		.nav-link--maps {
 			display: none;
 		}

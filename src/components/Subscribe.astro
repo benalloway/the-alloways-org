@@ -42,12 +42,12 @@ const successHeadingId = `subscribe-success-heading-${placement}`;
 	data-error-rate={subCopy.error.rateLimited}
 	data-error-generic={subCopy.error.generic}
 >
+	{placement === 'letter' && (
+		<div class="subscribe-dots">
+			<PaintDots />
+		</div>
+	)}
 	<div class="subscribe-prompt" data-subscribe-prompt>
-		{placement === 'letter' && (
-			<div class="subscribe-dots">
-				<PaintDots />
-			</div>
-		)}
 		<p class="eyebrow">{sectionCopy.eyebrow}</p>
 		<h2 id={headingId} class="subscribe-title">{sectionCopy.title}</h2>
 		<p class="subscribe-body">{sectionCopy.body}</p>
@@ -451,7 +451,7 @@ const successHeadingId = `subscribe-success-heading-${placement}`;
 		font-size: var(--text-subtitle);
 		line-height: var(--leading-subtitle);
 		color: var(--color-text);
-		text-wrap: pretty;
+		text-wrap: balance;
 	}
 
 	.subscribe-progress {
