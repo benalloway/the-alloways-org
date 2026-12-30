@@ -34,10 +34,12 @@ const site = defineCollection({
 			year: text(),
 			wordmark: text(),
 			maps: text(),
+			subscribe: text(),
 			give: text(),
 			navLabel: text(),
 			homeAria: text(),
 			mapsAria: text(),
+			subscribeAria: text(),
 			giveAria: text(),
 		}),
 		hero: strict({
@@ -100,6 +102,47 @@ const site = defineCollection({
 						"letter.slideLabelTemplate must include {current}, {total}, and {title}",
 				},
 			),
+		}),
+		subscribe: strict({
+			letter: strict({
+				eyebrow: text(),
+				title: text(),
+				body: text(),
+			}),
+			footer: strict({
+				eyebrow: text(),
+				title: text(),
+				body: text(),
+			}),
+			form: strict({
+				emailLabel: text(),
+				emailPlaceholder: text(),
+				submit: text(),
+				submitting: text(),
+				honeypotLabel: text(),
+			}),
+			success: strict({
+				title: text(),
+				body: text(),
+			}),
+			error: strict({
+				invalidEmail: text(),
+				rateLimited: text(),
+				generic: text(),
+			}),
+			giveInvite: strict({
+				textTemplate: text().refine((value) => hasPlaceholders(value, ["{goal}"]), {
+					error: "subscribe.giveInvite.textTemplate must include {goal}",
+				}),
+				progressTemplate: text().refine(
+					(value) => hasPlaceholders(value, ["{raised}", "{goal}"]),
+					{
+						error: "subscribe.giveInvite.progressTemplate must include {raised} and {goal}",
+					},
+				),
+				button: text(),
+				buttonAria: text(),
+			}),
 		}),
 		footer: strict({
 			script: text(),

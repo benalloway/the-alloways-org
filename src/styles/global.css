@@ -67,8 +67,9 @@ figure {
 
 #partner,
 #progress,
-#letter {
-	scroll-margin-top: calc(var(--touch-target) + var(--space-7));
+#letter,
+#subscribe {
+	scroll-margin-top: calc(var(--touch-target) + var(--space-8));
 }
 
 .sr-only {

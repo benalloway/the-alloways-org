@@ -1,0 +1,483 @@
+---
+import Button from './Button.astro';
+import PaintDots from './PaintDots.astro';
+import { getSiteCopy } from '../lib/site-copy';
+import { fillTemplate } from '../lib/template';
+import { formatUsd } from '../lib/format';
+import { AMOUNT_RAISED, FUNDRAISING_GOAL } from '../consts';
+
+type Placement = 'letter' | 'footer';
+
+interface Props {
+	placement: Placement;
+}
+
+const { placement } = Astro.props;
+const copy = await getSiteCopy();
+const subCopy = copy.subscribe;
+const sectionCopy = placement === 'letter' ? subCopy.letter : subCopy.footer;
+
+const goalAmount = formatUsd(Math.max(1, FUNDRAISING_GOAL));
+const raisedAmount = formatUsd(Math.max(0, AMOUNT_RAISED));
+const giveInviteText = fillTemplate(subCopy.giveInvite.textTemplate, { goal: goalAmount });
+const progressSummary = fillTemplate(subCopy.giveInvite.progressTemplate, {
+	raised: raisedAmount,
+	goal: goalAmount,
+});
+
+const inputId = `subscribe-email-${placement}`;
+const hpId = `subscribe-website-${placement}`;
+const errorId = `subscribe-error-${placement}`;
+const headingId = `subscribe-heading-${placement}`;
+const successHeadingId = `subscribe-success-heading-${placement}`;
+---
+
+<div
+	class:list={['subscribe', `subscribe--${placement}`]}
+	data-subscribe
+	data-placement={placement}
+	data-label-submit={subCopy.form.submit}
+	data-label-submitting={subCopy.form.submitting}
+	data-error-invalid={subCopy.error.invalidEmail}
+	data-error-rate={subCopy.error.rateLimited}
+	data-error-generic={subCopy.error.generic}
+>
+	{placement === 'letter' && (
+		<div class="subscribe-dots">
+			<PaintDots />
+		</div>
+	)}
+	<div class="subscribe-prompt" data-subscribe-prompt>
+		<p class="eyebrow">{sectionCopy.eyebrow}</p>
+		<h2 id={headingId} class="subscribe-title">{sectionCopy.title}</h2>
+		<p class="subscribe-body">{sectionCopy.body}</p>
+
+		<form
+			class="subscribe-form"
+			method="post"
+			action="/api/subscribe"
+			data-subscribe-form
+			aria-describedby={errorId}
+		>
+			<div class="subscribe-hp" aria-hidden="true">
+				<label for={hpId}>{subCopy.form.honeypotLabel}</label>
+				<input
+					id={hpId}
+					name="website"
+					type="text"
+					tabindex="-1"
+					autocomplete="off"
+				/>
+			</div>
+
+			<input type="hidden" name="placement" value={placement} />
+			<input type="hidden" name="vid" value="" data-sub-vid />
+			<input type="hidden" name="sid" value="" data-sub-sid />
+			<input type="hidden" name="src" value="" data-sub-src />
+
+			<div class="subscribe-row">
+				<label class="sr-only" for={inputId}>{subCopy.form.emailLabel}</label>
+				<input
+					id={inputId}
+					class="subscribe-input"
+					name="email"
+					type="email"
+					autocomplete="email"
+					inputmode="email"
+					maxlength="254"
+					placeholder={subCopy.form.emailPlaceholder}
+					required
+				/>
+				<button class="subscribe-submit" type="submit" data-subscribe-submit>
+					{subCopy.form.submit}
+				</button>
+			</div>
+
+			<p
+				id={errorId}
+				class="subscribe-error"
+				data-subscribe-error
+				role="alert"
+				aria-live="polite"
+				hidden
+			></p>
+		</form>
+	</div>
+
+	<div class="subscribe-success" data-subscribe-success hidden>
+		<p class="eyebrow">{sectionCopy.eyebrow}</p>
+		<h2 id={successHeadingId} class="subscribe-title" tabindex="-1" data-subscribe-success-heading>
+			{subCopy.success.title}
+		</h2>
+		<p class="subscribe-body">{subCopy.success.body}</p>
+
+		<div class="subscribe-invite">
+			<p class="subscribe-invite-text">{giveInviteText}</p>
+			<p class="subscribe-progress type-label">{progressSummary}</p>
+			<div class="subscribe-invite-action">
+				<Button
+					href="/give?placement=subscribe"
+					external
+					nofollow
+					variant="primary"
+					ariaLabel={subCopy.giveInvite.buttonAria}
+				>
+					{subCopy.giveInvite.button}
+				</Button>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script>
+	function errorMessageFor(root: HTMLElement, code: string): string {
+		if (code === 'invalid_email') {
+			return root.dataset.errorInvalid ?? 'Please enter a valid email address.';
+		}
+		if (code === 'rate_limited') {
+			return root.dataset.errorRate ?? 'Too many tries just now. Please wait a few minutes.';
+		}
+		return root.dataset.errorGeneric ?? 'Something went wrong. Please try again.';
+	}
+
+	function showSuccess(root: HTMLElement, shouldFocus: boolean) {
+		const prompt = root.querySelector<HTMLElement>('[data-subscribe-prompt]');
+		const success = root.querySelector<HTMLElement>('[data-subscribe-success]');
+		const heading = root.querySelector<HTMLElement>('[data-subscribe-success-heading]');
+		if (prompt) prompt.hidden = true;
+		if (success) success.hidden = false;
+		const siblingWrap = root.closest('[data-subscribe-scope]');
+		if (siblingWrap) {
+			for (const el of siblingWrap.querySelectorAll<HTMLElement>('[data-hide-on-subscribed]')) {
+				el.hidden = true;
+			}
+		}
+		if (shouldFocus && heading) heading.focus();
+	}
+
+	function showError(root: HTMLElement, message: string) {
+		const errorEl = root.querySelector<HTMLElement>('[data-subscribe-error]');
+		const input = root.querySelector<HTMLInputElement>('input[type="email"]');
+		if (!errorEl) return;
+		errorEl.textContent = message;
+		errorEl.hidden = false;
+		if (input) input.setAttribute('aria-invalid', 'true');
+	}
+
+	function clearError(root: HTMLElement) {
+		const errorEl = root.querySelector<HTMLElement>('[data-subscribe-error]');
+		const input = root.querySelector<HTMLInputElement>('input[type="email"]');
+		if (errorEl) {
+			errorEl.textContent = '';
+			errorEl.hidden = true;
+		}
+		if (input) input.removeAttribute('aria-invalid');
+	}
+
+	const roots = Array.from(document.querySelectorAll<HTMLElement>('[data-subscribe]'));
+
+	// Handle redirect query flags from non-JS fallback POSTs once JS is available.
+	const params = new URLSearchParams(window.location.search);
+	const subscribedParam = params.get('subscribed');
+	const errorParam = params.get('subscribe_error');
+	if (subscribedParam === '1' || errorParam) {
+		const footerRoot =
+			roots.find((root) => root.dataset.placement === 'footer') ?? roots[roots.length - 1];
+		if (footerRoot) {
+			if (subscribedParam === '1') {
+				showSuccess(footerRoot, false);
+			} else if (errorParam) {
+				showError(footerRoot, errorMessageFor(footerRoot, errorParam));
+			}
+		}
+		params.delete('subscribed');
+		params.delete('subscribe_error');
+		const nextQuery = params.toString();
+		const nextUrl = `${window.location.pathname}${nextQuery ? `?${nextQuery}` : ''}${window.location.hash}`;
+		try {
+			window.history.replaceState(null, '', nextUrl);
+		} catch {}
+	}
+
+	for (const root of roots) {
+		const form = root.querySelector<HTMLFormElement>('[data-subscribe-form]');
+		const submitBtn = root.querySelector<HTMLButtonElement>('[data-subscribe-submit]');
+		if (!form || !submitBtn) continue;
+
+		form.addEventListener('submit', async (event) => {
+			event.preventDefault();
+			clearError(root);
+
+			const data = new FormData(form);
+			const email = String(data.get('email') ?? '').trim();
+			if (!email) {
+				showError(root, errorMessageFor(root, 'invalid_email'));
+				return;
+			}
+
+			const submitLabel = root.dataset.labelSubmit ?? 'Get updates';
+			const submittingLabel = root.dataset.labelSubmitting ?? 'Sending…';
+			submitBtn.disabled = true;
+			submitBtn.textContent = submittingLabel;
+
+			try {
+				const response = await fetch('/api/subscribe', {
+					method: 'POST',
+					headers: {
+						'Content-Type': 'application/json',
+						Accept: 'application/json',
+					},
+					body: JSON.stringify({
+						email,
+						website: String(data.get('website') ?? ''),
+						placement: String(data.get('placement') ?? 'other'),
+						vid: String(data.get('vid') ?? ''),
+						sid: String(data.get('sid') ?? ''),
+						src: String(data.get('src') ?? ''),
+					}),
+				});
+
+				let payload: { ok?: boolean; error?: string } | null = null;
+				try {
+					payload = (await response.json()) as { ok?: boolean; error?: string };
+				} catch {}
+
+				if (response.ok && payload?.ok) {
+					showSuccess(root, true);
+					return;
+				}
+
+				showError(root, errorMessageFor(root, payload?.error ?? 'generic'));
+			} catch {
+				showError(root, errorMessageFor(root, 'generic'));
+			} finally {
+				submitBtn.disabled = false;
+				submitBtn.textContent = submitLabel;
+			}
+		});
+	}
+</script>
+
+<style>
+	.subscribe-dots {
+		display: flex;
+		justify-content: center;
+		margin-bottom: var(--space-4);
+	}
+	.subscribe {
+		width: 100%;
+		text-align: center;
+	}
+
+	.subscribe--letter {
+		max-width: 700px;
+		margin-inline: auto;
+		padding: clamp(var(--space-6), 4vw, var(--space-7))
+			clamp(var(--space-5), 4vw, var(--space-7));
+		background: var(--color-surface-raised);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		box-shadow: 0 24px 48px -36px color-mix(in srgb, var(--color-text) 45%, transparent);
+	}
+
+	.subscribe--footer {
+		max-width: 560px;
+		margin-inline: auto;
+	}
+
+	.subscribe-prompt[hidden],
+	.subscribe-success[hidden] {
+		display: none;
+	}
+
+	.subscribe-title {
+		margin-top: var(--space-2);
+		font-family: var(--font-serif);
+		font-size: var(--text-title-compact);
+		font-weight: var(--font-weight-regular);
+		line-height: var(--leading-title);
+		letter-spacing: var(--tracking-title);
+		color: var(--color-text);
+		text-wrap: balance;
+	}
+
+	.subscribe-title:focus {
+		outline: none;
+	}
+
+	.subscribe-body {
+		max-width: 48ch;
+		margin: var(--space-3) auto 0;
+		font-family: var(--font-serif);
+		font-size: var(--text-subtitle);
+		line-height: var(--leading-subtitle);
+		color: var(--color-text-soft);
+		text-wrap: pretty;
+	}
+
+	.subscribe-form {
+		margin-top: var(--space-5);
+	}
+
+	.subscribe-hp {
+		position: absolute;
+		left: -9999px;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+	}
+
+	.subscribe-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: stretch;
+		justify-content: center;
+		gap: var(--space-2);
+		max-width: 480px;
+		margin-inline: auto;
+	}
+
+	.subscribe-input {
+		flex: 1 1 220px;
+		min-width: 0;
+		min-height: var(--touch-target);
+		padding: var(--space-2) var(--space-4);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		background: var(--color-surface);
+		color: var(--color-text);
+		font-family: var(--font-serif);
+		font-size: var(--text-base);
+		line-height: var(--leading-base);
+		transition:
+			border-color var(--duration-fast) var(--ease-standard),
+			background-color var(--duration-fast) var(--ease-standard);
+	}
+
+	.subscribe--footer .subscribe-input {
+		background: var(--color-surface-raised);
+	}
+
+	.subscribe-input::placeholder {
+		color: var(--color-text-muted);
+	}
+
+	.subscribe-input:hover {
+		border-color: color-mix(in srgb, var(--color-text) 32%, transparent);
+	}
+
+	.subscribe-input:focus-visible {
+		outline: 2px solid var(--color-focus);
+		outline-offset: 2px;
+		border-color: var(--color-focus);
+	}
+
+	.subscribe-input[aria-invalid='true'] {
+		border-color: var(--color-error);
+	}
+
+	.subscribe-submit {
+		flex: 0 0 auto;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-height: var(--touch-target);
+		padding: var(--space-3) var(--space-5);
+		border: 1px solid var(--color-action-primary);
+		border-radius: var(--radius-md);
+		background: var(--color-action-primary);
+		color: var(--color-on-action-primary);
+		font-family: var(--font-sans);
+		font-size: var(--text-action);
+		font-weight: var(--font-weight-medium);
+		line-height: var(--leading-action);
+		letter-spacing: var(--tracking-action);
+		text-transform: uppercase;
+		white-space: nowrap;
+		appearance: none;
+		cursor: pointer;
+		transition:
+			background-color var(--duration-fast) var(--ease-standard),
+			border-color var(--duration-fast) var(--ease-standard),
+			transform var(--duration-fast) var(--ease-standard);
+	}
+
+	.subscribe-submit:hover:not(:disabled) {
+		background: var(--color-action-primary-hover);
+		border-color: var(--color-action-primary-hover);
+		transform: translateY(-1px);
+	}
+
+	.subscribe-submit:active:not(:disabled) {
+		transform: translateY(0);
+	}
+
+	.subscribe-submit:disabled {
+		opacity: 0.7;
+		cursor: wait;
+	}
+
+	.subscribe-submit:focus-visible {
+		outline: 2px solid var(--color-focus);
+		outline-offset: 3px;
+	}
+
+	.subscribe-error {
+		max-width: 480px;
+		margin: var(--space-3) auto 0;
+		padding: var(--space-2) var(--space-3);
+		border: 1px solid color-mix(in srgb, var(--color-error) 35%, transparent);
+		border-radius: var(--radius-sm);
+		background: var(--color-error-surface);
+		color: var(--color-error);
+		font-family: var(--font-sans);
+		font-size: var(--text-action);
+		line-height: var(--leading-label);
+	}
+
+	.subscribe-error[hidden] {
+		display: none;
+	}
+
+	.subscribe-invite {
+		max-width: 44ch;
+		margin: var(--space-5) auto 0;
+		padding: var(--space-5) var(--space-4) var(--space-4);
+		border-top: 1px solid var(--color-border);
+	}
+
+	.subscribe-invite-text {
+		font-family: var(--font-serif);
+		font-size: var(--text-subtitle);
+		line-height: var(--leading-subtitle);
+		color: var(--color-text);
+		text-wrap: balance;
+	}
+
+	.subscribe-progress {
+		margin-top: var(--space-2);
+		color: var(--color-brand-teal);
+	}
+
+	.subscribe-invite-action {
+		margin-top: var(--space-4);
+		display: flex;
+		justify-content: center;
+	}
+
+	@media (max-width: 480px) {
+		.subscribe-row {
+			flex-direction: column;
+		}
+
+		.subscribe-input {
+			flex: 1 1 auto;
+			width: 100%;
+		}
+
+		.subscribe-submit {
+			width: 100%;
+			padding: var(--space-3) var(--space-4);
+		}
+	}
+</style>
