@@ -1,31 +1,39 @@
 ---
 import { MAPS_URL } from '../consts';
 import { getSiteCopy } from '../lib/site-copy';
+import GiveActions from './GiveActions.astro';
 import PaintDots from './PaintDots.astro';
+import Subscribe from './Subscribe.astro';
 
 const copy = await getSiteCopy();
 const today = new Date();
 ---
 
-<footer class="site-footer">
-	<div class="shell footer-inner">
+<footer class="site-footer" id="subscribe">
+	<div class="shell footer-inner" data-subscribe-scope>
 		<div class="footer-dots">
 			<PaintDots />
 		</div>
-		<p class="footer-script">{copy.footer.script}</p>
-		<p class="footer-note">{copy.footer.note}</p>
-		<p class="footer-links">
-			<a
-				class="footer-link"
-				href={MAPS_URL}
-				target="_blank"
-				rel="noopener noreferrer"
-				aria-label={copy.footer.mapsAria}
-			>
-				{copy.footer.maps}
-			</a>
-		</p>
-		<p class="footer-copy">&copy; {today.getFullYear()} {copy.footer.copyrightName}</p>
+		<Subscribe placement="footer" />
+		<div class="footer-give" data-hide-on-subscribed>
+			<GiveActions variant="tertiary" placement="footer" />
+		</div>
+		<div class="footer-signoff">
+			<p class="footer-script">{copy.footer.script}</p>
+			<p class="footer-note">{copy.footer.note}</p>
+			<p class="footer-links">
+				<a
+					class="footer-link"
+					href={MAPS_URL}
+					target="_blank"
+					rel="noopener noreferrer"
+					aria-label={copy.footer.mapsAria}
+				>
+					{copy.footer.maps}
+				</a>
+			</p>
+			<p class="footer-copy">&copy; {today.getFullYear()} {copy.footer.copyrightName}</p>
+		</div>
 	</div>
 </footer>
 
@@ -43,7 +51,19 @@ const today = new Date();
 		align-items: center;
 	}
 	.footer-dots {
-		margin-bottom: var(--space-3);
+		margin-bottom: var(--space-4);
+	}
+	.footer-give {
+		margin-top: var(--space-5);
+	}
+	.footer-give[hidden] {
+		display: none;
+	}
+	.footer-signoff {
+		margin-top: clamp(var(--space-7), 5vw, var(--space-9));
+		padding-top: var(--space-6);
+		width: min(100%, 420px);
+		border-top: 1px solid var(--color-border);
 	}
 	.footer-script {
 		margin: 0;

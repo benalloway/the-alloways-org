@@ -22,6 +22,13 @@ const copy = await getSiteCopy();
 				{copy.header.maps}
 			</a>
 			<a
+				class="nav-link nav-link--subscribe"
+				href="#subscribe"
+				aria-label={copy.header.subscribeAria}
+			>
+				{copy.header.subscribe}
+			</a>
+			<a
 				class="nav-link nav-link--give"
 				href="/give?placement=header"
 				target="_blank"

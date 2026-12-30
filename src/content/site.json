@@ -11,10 +11,12 @@
 			"year": "2026",
 			"wordmark": "The Alloways",
 			"maps": "MAPS",
+			"subscribe": "Subscribe",
 			"give": "Give now",
 			"navLabel": "Primary",
 			"homeAria": "The Alloways — Home",
 			"mapsAria": "MAPS Global (opens in a new tab)",
+			"subscribeAria": "Subscribe for updates",
 			"giveAria": "Give now to the Alloways (opens in a new tab)"
 		},
 		"hero": {
@@ -53,6 +55,40 @@
 			"progressCue": "See our progress",
 			"positionTemplate": "{current} of {total}",
 			"slideLabelTemplate": "{current} of {total}: {title}"
+		},
+		"subscribe": {
+			"letter": {
+				"eyebrow": "Milestone updates",
+				"title": "Stay in the story",
+				"body": "We’ll send a handful of short updates as we hit milestones on the way to MAPS Global—no clutter, just the moments worth sharing."
+			},
+			"footer": {
+				"eyebrow": "Milestone updates",
+				"title": "Follow along as we go",
+				"body": "A few short updates at milestones before school starts in late February—easy to unsubscribe anytime."
+			},
+			"form": {
+				"emailLabel": "Email address",
+				"emailPlaceholder": "you@example.com",
+				"submit": "Get updates",
+				"submitting": "Sending…",
+				"honeypotLabel": "Leave this field blank"
+			},
+			"success": {
+				"title": "You’re in for updates",
+				"body": "Thanks for following along. We’ll write as we hit milestones on the road to late February."
+			},
+			"error": {
+				"invalidEmail": "Please enter a valid email address.",
+				"rateLimited": "Too many tries just now. Please wait a few minutes and try again.",
+				"generic": "Something went wrong sending that. Please try again in a moment."
+			},
+			"giveInvite": {
+				"textTemplate": "Want to help carry us there now? Our {goal} goal covers first-semester tuition and daycare.",
+				"progressTemplate": "{raised} of {goal} raised",
+				"button": "Give now",
+				"buttonAria": "Give now to the Alloways (opens in a new tab)"
+			}
 		},
 		"footer": {
 			"script": "the Alloways",

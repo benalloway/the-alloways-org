@@ -2,6 +2,7 @@
 import { render } from "astro:content";
 import GiveActions from "./GiveActions.astro";
 import ProgressLink from "./ProgressLink.astro";
+import Subscribe from "./Subscribe.astro";
 import { getLetters } from "../lib/letters";
 import { getSiteCopy } from "../lib/site-copy";
 import { fillTemplate } from "../lib/template";
@@ -166,9 +167,14 @@ const allSlideIds = slides.map((slide) => `letter-${slide.id}`).join(" ");
 					)}
 				</div>
 
-				<div class="letter-cta">
-					<GiveActions variant="tertiary" placement="letter" />
-					<ProgressLink label={lettersCopy.progressCue} />
+				<div class="letter-cta" data-subscribe-scope>
+					<Subscribe placement="letter" />
+					<div class="letter-cta-links">
+						<span data-hide-on-subscribed>
+							<GiveActions variant="tertiary" placement="letter" />
+						</span>
+						<ProgressLink label={lettersCopy.progressCue} />
+					</div>
 				</div>
 			</div>
 		</section>
@@ -340,11 +346,22 @@ const allSlideIds = slides.map((slide) => `letter-${slide.id}`).join(" ");
 
 	.letter-cta {
 		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: var(--space-5);
+		margin-top: clamp(var(--space-8), 5vw, var(--space-10));
+	}
+
+	.letter-cta-links {
+		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: center;
 		gap: var(--gap-cta);
-		margin-top: clamp(var(--space-8), 5vw, var(--space-10));
+	}
+
+	.letter-cta-links [hidden] {
+		display: none;
 	}
 
 	@media (max-width: 760px) {
