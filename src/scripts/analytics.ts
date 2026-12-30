@@ -123,6 +123,7 @@ function clickLabel(el: HTMLElement, href: string): string | null {
 		return null;
 	}
 	if (el.closest(".site-footer")) {
+		if (el.matches("[data-share-letter]")) return "footer:share";
 		const text = (el.textContent ?? "").trim().toLowerCase();
 		if (text === "maps global") return "footer:maps";
 	}
