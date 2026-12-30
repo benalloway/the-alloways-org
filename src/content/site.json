@@ -10,12 +10,10 @@
 		"header": {
 			"year": "2026",
 			"wordmark": "The Alloways",
-			"maps": "MAPS",
 			"subscribe": "Subscribe",
 			"give": "Give now",
 			"navLabel": "Primary",
 			"homeAria": "The Alloways — Home",
-			"mapsAria": "MAPS Global (opens in a new tab)",
 			"subscribeAria": "Subscribe for updates",
 			"giveAria": "Give now to the Alloways (opens in a new tab)"
 		},

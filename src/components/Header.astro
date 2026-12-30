@@ -1,5 +1,5 @@
 ---
-import { MAPS_URL, NEWSLETTER_ENABLED } from '../consts';
+import { NEWSLETTER_ENABLED } from '../consts';
 import { getSiteCopy } from '../lib/site-copy';
 
 const copy = await getSiteCopy();
@@ -12,15 +12,6 @@ const copy = await getSiteCopy();
 			<span class="wordmark-name">{copy.header.wordmark}</span>
 		</a>
 		<nav class="site-nav" aria-label={copy.header.navLabel}>
-			<a
-				class="nav-link nav-link--maps"
-				href={MAPS_URL}
-				target="_blank"
-				rel="noopener noreferrer"
-				aria-label={copy.header.mapsAria}
-			>
-				{copy.header.maps}
-			</a>
 			{NEWSLETTER_ENABLED && (
 				<a
 					class="nav-link nav-link--subscribe"
@@ -279,11 +270,6 @@ const copy = await getSiteCopy();
 		}
 		.nav-link--give.is-pulsing::before {
 			animation-name: nav-give-ring-compact;
-		}
-	}
-	@media (max-width: 380px) {
-		.nav-link--maps {
-			display: none;
 		}
 	}
 </style>
