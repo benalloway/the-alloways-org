@@ -6,9 +6,7 @@ interface Props {
 const { label } = Astro.props;
 ---
 
-<a class="progress-link" href="#progress">
-	<span class="progress-link-label">{label}</span>
-</a>
+<a class="progress-link" href="#progress">{label}</a>
 
 <style>
 	.progress-link {
@@ -16,32 +14,26 @@ const { label } = Astro.props;
 		align-items: center;
 		justify-content: center;
 		min-height: var(--touch-target);
-		padding: 0;
+		padding-inline: var(--space-1);
 		font-family: var(--font-sans);
 		font-size: var(--text-action);
-		font-weight: var(--font-weight-medium);
+		font-weight: var(--font-weight-regular);
 		line-height: var(--leading-action);
 		letter-spacing: var(--tracking-action);
 		text-transform: uppercase;
 		color: var(--color-text-soft);
-		text-decoration: none;
+		text-decoration: underline;
+		text-decoration-color: var(--color-border);
+		text-underline-offset: 4px;
 		white-space: nowrap;
-		transition: color var(--duration-fast) var(--ease-standard);
-	}
-
-	.progress-link-label {
-		padding-bottom: var(--space-1);
-		border-bottom: 2px solid var(--color-nav-underline);
-		transition: border-color var(--duration-fast) var(--ease-standard);
+		transition:
+			color var(--duration-fast) var(--ease-standard),
+			text-decoration-color var(--duration-fast) var(--ease-standard);
 	}
 
 	.progress-link:hover,
 	.progress-link:active {
-		color: var(--color-nav-underline);
-	}
-
-	.progress-link:hover .progress-link-label,
-	.progress-link:active .progress-link-label {
-		border-bottom-color: var(--color-text);
+		color: var(--color-text);
+		text-decoration-color: currentColor;
 	}
 </style>
