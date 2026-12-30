@@ -1,5 +1,6 @@
 ---
 import Button from './Button.astro';
+import PaintDots from './PaintDots.astro';
 import { getSiteCopy } from '../lib/site-copy';
 import { fillTemplate } from '../lib/template';
 import { formatUsd } from '../lib/format';
@@ -42,6 +43,11 @@ const successHeadingId = `subscribe-success-heading-${placement}`;
 	data-error-generic={subCopy.error.generic}
 >
 	<div class="subscribe-prompt" data-subscribe-prompt>
+		{placement === 'letter' && (
+			<div class="subscribe-dots">
+				<PaintDots />
+			</div>
+		)}
 		<p class="eyebrow">{sectionCopy.eyebrow}</p>
 		<h2 id={headingId} class="subscribe-title">{sectionCopy.title}</h2>
 		<p class="subscribe-body">{sectionCopy.body}</p>
@@ -253,6 +259,11 @@ const successHeadingId = `subscribe-success-heading-${placement}`;
 </script>
 
 <style>
+	.subscribe-dots {
+		display: flex;
+		justify-content: center;
+		margin-bottom: var(--space-4);
+	}
 	.subscribe {
 		width: 100%;
 		text-align: center;
