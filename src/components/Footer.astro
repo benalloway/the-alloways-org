@@ -1,4 +1,5 @@
 ---
+import { MAPS_URL } from '../consts';
 import { getSiteCopy } from '../lib/site-copy';
 import PaintDots from './PaintDots.astro';
 
@@ -13,6 +14,17 @@ const today = new Date();
 		</div>
 		<p class="footer-script">{copy.footer.script}</p>
 		<p class="footer-note">{copy.footer.note}</p>
+		<p class="footer-links">
+			<a
+				class="footer-link"
+				href={MAPS_URL}
+				target="_blank"
+				rel="noopener noreferrer"
+				aria-label={copy.footer.mapsAria}
+			>
+				{copy.footer.maps}
+			</a>
+		</p>
 		<p class="footer-copy">&copy; {today.getFullYear()} {copy.footer.copyrightName}</p>
 	</div>
 </footer>
@@ -41,11 +53,39 @@ const today = new Date();
 		color: var(--color-brand-ochre);
 	}
 	.footer-note {
-		margin: var(--space-3) 0 var(--space-5);
+		margin: var(--space-3) 0 var(--space-2);
 		font-family: var(--font-serif);
 		font-size: var(--text-footer-note);
 		font-style: italic;
 		color: var(--color-text-soft);
+	}
+	.footer-links {
+		margin: 0 0 var(--space-2);
+	}
+	.footer-link {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-height: var(--touch-target);
+		padding-inline: var(--space-2);
+		font-family: var(--font-sans);
+		font-size: var(--text-footer-copy);
+		font-weight: var(--font-weight-regular);
+		line-height: var(--leading-body-sm);
+		letter-spacing: var(--tracking-footer-copy);
+		text-transform: uppercase;
+		color: var(--color-text-soft);
+		text-decoration: underline;
+		text-decoration-color: var(--color-border);
+		text-underline-offset: 4px;
+		transition:
+			color var(--duration-fast) var(--ease-standard),
+			text-decoration-color var(--duration-fast) var(--ease-standard);
+	}
+	.footer-link:hover,
+	.footer-link:active {
+		color: var(--color-text);
+		text-decoration-color: currentColor;
 	}
 	.footer-copy {
 		margin: 0;
