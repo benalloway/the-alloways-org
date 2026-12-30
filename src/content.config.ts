@@ -147,6 +147,11 @@ const site = defineCollection({
 		footer: strict({
 			script: text(),
 			note: text(),
+			share: text(),
+			shareAria: text(),
+			shareCopied: text(),
+			shareTitle: text(),
+			shareText: text(),
 			maps: text(),
 			mapsAria: text(),
 			copyrightName: text(),
