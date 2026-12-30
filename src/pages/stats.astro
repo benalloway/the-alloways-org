@@ -116,6 +116,20 @@ const giveByPlacement = await query<{ label: string; clicks: number; clickers: n
 	cutoff,
 );
 
+const subscribeRows = await query<{ subscribes: number; sessions: number }>(
+	`SELECT COUNT(*) AS subscribes, COUNT(DISTINCT session_id) AS sessions
+	FROM events WHERE event = 'subscribe' AND ts >= ?`,
+	cutoff,
+);
+const subscribeCount = subscribeRows[0]?.subscribes ?? 0;
+const subscribeSessions = subscribeRows[0]?.sessions ?? 0;
+
+const subscribeByPlacement = await query<{ label: string; subscribes: number; sessions: number }>(
+	`SELECT COALESCE(label, 'other') AS label, COUNT(*) AS subscribes, COUNT(DISTINCT session_id) AS sessions
+	FROM events WHERE event = 'subscribe' AND ts >= ? GROUP BY label ORDER BY subscribes DESC`,
+	cutoff,
+);
+
 const giveBySource = await query<{ source: string; clicks: number; clickers: number }>(
 	`SELECT source, COUNT(*) AS clicks, COUNT(DISTINCT session_id) AS clickers
 	FROM events WHERE ${ATTRIBUTED_GIVE_CLICK} AND ts >= ? GROUP BY source ORDER BY clicks DESC LIMIT 10`,
@@ -220,6 +234,7 @@ const timeBuckets = [
 
 const maxDaily = Math.max(1, ...daily.map((row) => row.pageviews));
 const maxGive = Math.max(1, ...giveByPlacement.map((row) => row.clicks));
+const maxSubscribe = Math.max(1, ...subscribeByPlacement.map((row) => row.subscribes));
 const maxClick = Math.max(1, ...otherClicks.map((row) => row.clicks));
 const maxSource = Math.max(1, ...sources.map((row) => row.pageviews));
 
@@ -282,6 +297,9 @@ function placementLabel(label: string): string {
 	if (label === "hero") return "Hero";
 	if (label === "progress") return "Support Goal";
 	if (label === "letter") return "Letter close";
+	if (label === "footer") return "Footer";
+	if (label === "subscribe") return "Post-subscribe";
+	if (label === "nav") return "Header nav";
 	return label;
 }
 
@@ -314,6 +332,7 @@ function placementExposure(label: string): number {
 	if (label === "hero") return sectionMap.get("hero") ?? 0;
 	if (label === "progress") return sectionMap.get("progress") ?? 0;
 	if (label === "letter") return sectionMap.get("letter") ?? 0;
+	if (label === "subscribe") return subscribeSessions;
 	return 0;
 }
 
@@ -441,6 +460,13 @@ const summaryText = summaryParts.join(" ");
 					<p class="card-value">{summary.give_clicks}</p>
 					<p class="card-note">
 						{summary.click_sessions} of {pluralize(summary.sessions, "session")} clicked ({clickRate}%)
+					</p>
+				</article>
+				<article class="card">
+					<h2 class="card-label">Subscribes</h2>
+					<p class="card-value">{subscribeCount}</p>
+					<p class="card-note">
+						{subscribeSessions} of {pluralize(summary.sessions, "session")} ({pct(subscribeSessions, summary.sessions)}%)
 					</p>
 				</article>
 				<article class="card">
@@ -610,6 +636,31 @@ const summaryText = summaryParts.join(" ");
 					}
 				</section>
 
+				<section class="panel" aria-labelledby="subscribe-heading">
+					<h2 id="subscribe-heading" class="panel-title">Subscribes</h2>
+					{subscribeByPlacement.length === 0 ? (
+						<p class="muted">
+							No milestone-update subscribes recorded in this range yet. No email addresses are stored in D1.
+						</p>
+					) : (
+						<>
+							<p class="muted">
+								{pluralize(subscribeCount, "subscribe")} from {pluralize(subscribeSessions, "session")} (pseudonymous events only; no emails stored).
+							</p>
+							<ul class="funnel">
+								{subscribeByPlacement.map((row) => (
+									<li>
+										<span class="funnel-label">{placementLabel(row.label)}</span>
+										<span class="bar"><span class="bar-fill" style={`width: ${pct(row.subscribes, maxSubscribe)}%`} /></span>
+										<span class="num">{row.subscribes}</span>
+										<span class="section-time">{row.sessions} sess.</span>
+									</li>
+								))}
+							</ul>
+						</>
+					)}
+				</section>
+
 				<section class="panel" aria-labelledby="traffic-heading">
 					<h2 id="traffic-heading" class="panel-title">Where visitors come from</h2>
 					{sources.length === 0 ? (
@@ -767,6 +818,9 @@ const summaryText = summaryParts.join(" ");
 						</li>
 						<li>
 							<strong>Give intent</strong> — Give links carry source/visitor/session IDs; /give logs only GET requests with valid IDs (skipping HEAD and prefetch), and the dashboard counts only clicks whose session has a pageview. Older untracked /give hits, analytics-blocked clicks, and non-JS bots/link checks are excluded. ?utm_source= or ?ref= persists in the tab. Clicks are intent, not completed gifts — compare with MAPS gift totals.
+						</li>
+						<li>
+							<strong>Subscribes</strong> — /api/subscribe logs only a pseudonymous subscribe event with placement (no email addresses are ever stored in D1). Post-subscribe Give click-throughs use placement=subscribe.
 						</li>
 						<li>
 							<strong>Ranges, opt-out &amp; retention</strong> — day buckets are UTC; All covers all retained events. Exclude this browser stores ta_optout=1 for this site in localStorage (clear with the button or ?ta_optout=0). Events are not deleted automatically; prune older than 180 days with scripts/analytics-retention.sql.

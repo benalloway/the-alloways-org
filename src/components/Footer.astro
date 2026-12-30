@@ -1,6 +1,7 @@
 ---
 import { MAPS_URL } from '../consts';
 import { getSiteCopy } from '../lib/site-copy';
+import GiveActions from './GiveActions.astro';
 import PaintDots from './PaintDots.astro';
 
 const copy = await getSiteCopy();
@@ -9,23 +10,27 @@ const today = new Date();
 
 <footer class="site-footer">
 	<div class="shell footer-inner">
-		<div class="footer-dots">
-			<PaintDots />
+		<div class="footer-signoff">
+			<div class="footer-dots-rule">
+				<PaintDots />
+			</div>
+			<p class="footer-script">{copy.footer.script}</p>
+			<p class="footer-note">{copy.footer.note}</p>
+			<nav class="footer-links" aria-label="Footer">
+				<a class="footer-link" href="#subscribe">{copy.header.subscribe}</a>
+				<GiveActions variant="link" placement="footer" />
+				<a
+					class="footer-link"
+					href={MAPS_URL}
+					target="_blank"
+					rel="noopener noreferrer"
+					aria-label={copy.footer.mapsAria}
+				>
+					{copy.footer.maps}
+				</a>
+			</nav>
+			<p class="footer-copy">&copy; {today.getFullYear()} {copy.footer.copyrightName}</p>
 		</div>
-		<p class="footer-script">{copy.footer.script}</p>
-		<p class="footer-note">{copy.footer.note}</p>
-		<p class="footer-links">
-			<a
-				class="footer-link"
-				href={MAPS_URL}
-				target="_blank"
-				rel="noopener noreferrer"
-				aria-label={copy.footer.mapsAria}
-			>
-				{copy.footer.maps}
-			</a>
-		</p>
-		<p class="footer-copy">&copy; {today.getFullYear()} {copy.footer.copyrightName}</p>
 	</div>
 </footer>
 
@@ -42,8 +47,22 @@ const today = new Date();
 		flex-direction: column;
 		align-items: center;
 	}
-	.footer-dots {
-		margin-bottom: var(--space-3);
+	.footer-dots-rule {
+		display: flex;
+		align-items: center;
+		gap: var(--space-4);
+		width: 100%;
+		margin-bottom: var(--space-6);
+	}
+	.footer-dots-rule::before,
+	.footer-dots-rule::after {
+		content: '';
+		flex: 1;
+		height: 1px;
+		background: var(--color-border);
+	}
+	.footer-signoff {
+		width: min(100%, 420px);
 	}
 	.footer-script {
 		margin: 0;
@@ -60,14 +79,23 @@ const today = new Date();
 		color: var(--color-text-soft);
 	}
 	.footer-links {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: 0 var(--space-2);
 		margin: 0 0 var(--space-2);
 	}
-	.footer-link {
+	.footer-links :global(.give-actions) {
+		display: contents;
+	}
+	.footer-link,
+	.footer-links :global(.btn--link) {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
 		min-height: var(--touch-target);
-		padding-inline: var(--space-2);
+		padding: 0 var(--space-2);
 		font-family: var(--font-sans);
 		font-size: var(--text-footer-copy);
 		font-weight: var(--font-weight-regular);
@@ -78,12 +106,15 @@ const today = new Date();
 		text-decoration: underline;
 		text-decoration-color: var(--color-border);
 		text-underline-offset: 4px;
+		white-space: nowrap;
 		transition:
 			color var(--duration-fast) var(--ease-standard),
 			text-decoration-color var(--duration-fast) var(--ease-standard);
 	}
 	.footer-link:hover,
-	.footer-link:active {
+	.footer-link:active,
+	.footer-links :global(.btn--link:hover),
+	.footer-links :global(.btn--link:active) {
 		color: var(--color-text);
 		text-decoration-color: currentColor;
 	}

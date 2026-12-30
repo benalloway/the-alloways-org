@@ -43,7 +43,9 @@
 	--color-brand-ochre: var(--palette-ochre);
 	--color-brand-teal: var(--palette-teal);
 	--color-brand-mauve: var(--palette-mauve);
-	--color-header-surface: color-mix(in srgb, var(--palette-paper) 92%, transparent);
+	--color-error: color-mix(in srgb, var(--palette-mauve) 72%, var(--palette-ink));
+	--color-error-surface: color-mix(in srgb, var(--palette-mauve) 10%, transparent);
+	--color-header-surface: color-mix(in srgb, var(--palette-paper) 95%, transparent);
 
 	/* ----------------------------------------------------------------------
 	   3. Typography
