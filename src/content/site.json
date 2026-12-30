@@ -93,6 +93,11 @@
 		"footer": {
 			"script": "the Alloways",
 			"note": "With love, from Richmond, Virginia",
+			"share": "Share",
+			"shareAria": "Share this letter",
+			"shareCopied": "Link copied",
+			"shareTitle": "The Alloways",
+			"shareText": "A letter from our family about our next step into ministry with MAPS Global.",
 			"maps": "MAPS Global",
 			"mapsAria": "MAPS Global (opens in a new tab)",
 			"copyrightName": "The Alloways"

@@ -21,6 +21,17 @@ const today = new Date();
 					<a class="footer-link" href="#subscribe">{copy.header.subscribe}</a>
 				)}
 				<GiveActions variant="link" placement="footer" />
+				<button
+					type="button"
+					class="footer-link footer-link--button"
+					data-share-letter
+					data-share-title={copy.footer.shareTitle}
+					data-share-text={copy.footer.shareText}
+					data-share-copied={copy.footer.shareCopied}
+					aria-label={copy.footer.shareAria}
+				>
+					{copy.footer.share}
+				</button>
 				<a
 					class="footer-link"
 					href={MAPS_URL}
@@ -31,6 +42,7 @@ const today = new Date();
 					{copy.footer.maps}
 				</a>
 			</nav>
+			<span class="sr-only" aria-live="polite" data-share-status></span>
 			<p class="footer-copy">&copy; {today.getFullYear()} {copy.footer.copyrightName}</p>
 		</div>
 	</div>
@@ -120,6 +132,11 @@ const today = new Date();
 		color: var(--color-text);
 		text-decoration-color: currentColor;
 	}
+	.footer-link--button {
+		background: none;
+		border: 0;
+		cursor: pointer;
+	}
 	.footer-copy {
 		margin: 0;
 		font-family: var(--font-sans);
@@ -131,3 +148,43 @@ const today = new Date();
 		color: var(--color-text-muted);
 	}
 </style>
+
+<script>
+	const shareButtons = document.querySelectorAll<HTMLButtonElement>('[data-share-letter]');
+	const statusEl = document.querySelector<HTMLElement>('[data-share-status]');
+
+	for (const button of shareButtons) {
+		const originalLabel = button.textContent?.trim() ?? '';
+		let resetTimer: number | undefined;
+
+		button.addEventListener('click', async () => {
+			const title = button.dataset.shareTitle ?? document.title;
+			const text = button.dataset.shareText ?? '';
+			const copiedLabel = button.dataset.shareCopied ?? 'Link copied';
+			const url = new URL('/?ref=share', window.location.origin).href;
+
+			if (typeof navigator.share === 'function') {
+				try {
+					await navigator.share({ title, text, url });
+				} catch (error) {
+					if (error instanceof DOMException && error.name === 'AbortError') return;
+				}
+				return;
+			}
+
+			try {
+				await navigator.clipboard.writeText(url);
+				if (resetTimer !== undefined) window.clearTimeout(resetTimer);
+				button.textContent = copiedLabel;
+				if (statusEl) statusEl.textContent = copiedLabel;
+				resetTimer = window.setTimeout(() => {
+					button.textContent = originalLabel;
+					if (statusEl) statusEl.textContent = '';
+					resetTimer = undefined;
+				}, 2000);
+			} catch {
+				window.location.href = `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(`${text}\n\n${url}`)}`;
+			}
+		});
+	}
+</script>
