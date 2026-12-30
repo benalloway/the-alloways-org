@@ -8,7 +8,13 @@ const text = () => z.string().trim().min(1);
 const hasPlaceholders = (value: string, required: string[]) =>
 	required.every((placeholder) => value.includes(placeholder));
 const inlineHtml = (value: string) =>
-	!value.replace(/<\/?(?:strong|em)\s*>|<br\s*\/?>/gi, "").includes("<");
+	!value
+		.replace(/<\/?(?:strong|em)\s*>|<br\s*\/?>/gi, "")
+		.replace(
+			/<a\s+href="https:\/\/[^\s"<>]+"\s+target="_blank"\s+rel="noopener noreferrer"\s*>|<\/a\s*>/gi,
+			"",
+		)
+		.includes("<");
 
 const letters = defineCollection({
 	loader: glob({ base: "./src/content/letters", pattern: "**/[^_]*.md" }),
@@ -33,12 +39,10 @@ const site = defineCollection({
 		header: strict({
 			year: text(),
 			wordmark: text(),
-			maps: text(),
 			subscribe: text(),
 			give: text(),
 			navLabel: text(),
 			homeAria: text(),
-			mapsAria: text(),
 			subscribeAria: text(),
 			giveAria: text(),
 		}),
@@ -46,7 +50,7 @@ const site = defineCollection({
 			title: text(),
 			paragraph: text()
 				.refine(inlineHtml, {
-					error: "hero.paragraph allows only <strong>, <em>, and <br> tags",
+					error: "hero.paragraph allows only <strong>, <em>, <br>, and safe external <a> tags",
 				})
 				.refine((value) => hasPlaceholders(value, ["{tuition}", "{goal}"]), {
 					error: "hero.paragraph must include {tuition} and {goal}",
