@@ -33,12 +33,10 @@ const site = defineCollection({
 		header: strict({
 			year: text(),
 			wordmark: text(),
-			maps: text(),
 			subscribe: text(),
 			give: text(),
 			navLabel: text(),
 			homeAria: text(),
-			mapsAria: text(),
 			subscribeAria: text(),
 			giveAria: text(),
 		}),
