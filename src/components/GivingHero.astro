@@ -92,6 +92,22 @@ const titleText = hasTitleEllipsis ? copy.hero.title.slice(0, -1).trimEnd() : co
 		white-space: nowrap;
 	}
 
+	.partner-copy :global(a) {
+		color: var(--color-brand-blue);
+		text-decoration: underline;
+		text-decoration-color: color-mix(in srgb, var(--color-brand-blue) 45%, transparent);
+		text-underline-offset: 4px;
+		transition:
+			color var(--duration-fast) var(--ease-standard),
+			text-decoration-color var(--duration-fast) var(--ease-standard);
+	}
+
+	.partner-copy :global(a:hover),
+	.partner-copy :global(a:active) {
+		color: var(--color-text);
+		text-decoration-color: currentColor;
+	}
+
 	.partner-actions {
 		display: flex;
 		flex-wrap: wrap;
