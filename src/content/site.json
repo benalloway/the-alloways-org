@@ -75,8 +75,8 @@
 				"honeypotLabel": "Leave this field blank"
 			},
 			"success": {
-				"title": "You’re in for updates",
-				"body": "Thanks for following along. We’ll write as we hit milestones on the road to late February."
+				"title": "Almost there—check your inbox",
+				"body": "We just sent you a confirmation email. Tap the link inside to start getting updates on our journey into ministry."
 			},
 			"error": {
 				"invalidEmail": "Please enter a valid email address.",
@@ -93,6 +93,11 @@
 		"footer": {
 			"script": "the Alloways",
 			"note": "With love, from Richmond, Virginia",
+			"share": "Share",
+			"shareAria": "Share this letter",
+			"shareCopied": "Link copied",
+			"shareTitle": "The Alloways",
+			"shareText": "A letter from our family about our next step into ministry with MAPS Global.",
 			"maps": "MAPS Global",
 			"mapsAria": "MAPS Global (opens in a new tab)",
 			"copyrightName": "The Alloways"
