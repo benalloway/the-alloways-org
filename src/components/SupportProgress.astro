@@ -54,12 +54,20 @@ const ariaValueText = isGoalFunded
 			goal: goalAmount,
 		});
 
-// Build-time fallback for days until Feb 19, 2027 (refreshed live on client).
+// Build-time fallback for days until Feb 19, 2027 in Eastern Time (refreshed live on client).
 const DUE_ISO = '2027-02-19';
 const DUE_UTC_MS = Date.UTC(2027, 1, 19);
-const nowUtc = new Date();
-const todayUtcMs = Date.UTC(nowUtc.getUTCFullYear(), nowUtc.getUTCMonth(), nowUtc.getUTCDate());
-const daysLeft = Math.max(0, Math.round((DUE_UTC_MS - todayUtcMs) / 86_400_000));
+const nyParts = new Intl.DateTimeFormat('en-US', {
+	timeZone: 'America/New_York',
+	year: 'numeric',
+	month: 'numeric',
+	day: 'numeric',
+}).formatToParts(new Date());
+const nyYear = Number(nyParts.find((p) => p.type === 'year')?.value);
+const nyMonth = Number(nyParts.find((p) => p.type === 'month')?.value);
+const nyDay = Number(nyParts.find((p) => p.type === 'day')?.value);
+const todayNyUtcMs = Date.UTC(nyYear, nyMonth - 1, nyDay);
+const daysLeft = Math.max(0, Math.round((DUE_UTC_MS - todayNyUtcMs) / 86_400_000));
 const countdownLabel =
 	daysLeft === 0
 		? 'Due Feb 19'
@@ -281,8 +289,16 @@ const pctLabelText = isGoalFunded
 		const getCountdown = () => {
 			const [y, m, d] = dueIso.split("-").map(Number);
 			if (!y || !m || !d) return "Due Feb 19";
-			const now = new Date();
-			const todayMs = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+			const parts = new Intl.DateTimeFormat("en-US", {
+				timeZone: "America/New_York",
+				year: "numeric",
+				month: "numeric",
+				day: "numeric",
+			}).formatToParts(new Date());
+			const nyY = Number(parts.find((p) => p.type === "year")?.value);
+			const nyM = Number(parts.find((p) => p.type === "month")?.value);
+			const nyD = Number(parts.find((p) => p.type === "day")?.value);
+			const todayMs = Date.UTC(nyY, nyM - 1, nyD);
 			const dueMs = Date.UTC(y, m - 1, d);
 			const days = Math.max(0, Math.round((dueMs - todayMs) / 86_400_000));
 			return days === 0 ? "Due Feb 19" : days === 1 ? "1 day to Feb 19" : `${days} days to Feb 19`;
