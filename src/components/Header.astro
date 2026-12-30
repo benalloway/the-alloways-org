@@ -41,6 +41,22 @@ const copy = await getSiteCopy();
 		e.preventDefault();
 		window.location.assign('/');
 	});
+
+	const giveBtn = document.querySelector<HTMLAnchorElement>('.nav-link--give');
+	if (giveBtn && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+		window.addEventListener(
+			'progress:animation-complete',
+			() => {
+				giveBtn.classList.remove('is-pulsing');
+				void giveBtn.offsetWidth;
+				giveBtn.classList.add('is-pulsing');
+			},
+			{ once: true },
+		);
+		giveBtn.addEventListener('animationend', () => {
+			giveBtn.classList.remove('is-pulsing');
+		});
+	}
 </script>
 
 <style>
@@ -149,6 +165,46 @@ const copy = await getSiteCopy();
 	.nav-link--give:focus-visible::before {
 		outline: 2px solid var(--color-focus);
 		outline-offset: 3px;
+	}
+	.nav-link--give.is-pulsing {
+		animation: nav-give-swell var(--duration-pulse) var(--ease-out-smooth);
+	}
+	.nav-link--give.is-pulsing::before {
+		animation: nav-give-ring var(--duration-pulse) var(--ease-out-smooth);
+	}
+	@keyframes nav-give-swell {
+		0% {
+			transform: scale(1);
+		}
+		38% {
+			transform: scale(1.06);
+		}
+		100% {
+			transform: scale(1);
+		}
+	}
+	@keyframes nav-give-ring {
+		0% {
+			background: var(--color-action-primary);
+			border-color: var(--color-action-primary);
+			box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-action-primary) 50%, transparent);
+		}
+		38% {
+			background: var(--color-action-primary-hover);
+			border-color: var(--color-action-primary-hover);
+			box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-action-primary) 22%, transparent);
+		}
+		100% {
+			background: var(--color-action-primary);
+			border-color: var(--color-action-primary);
+			box-shadow: 0 0 0 12px color-mix(in srgb, var(--color-action-primary) 0%, transparent);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.nav-link--give.is-pulsing,
+		.nav-link--give.is-pulsing::before {
+			animation: none;
+		}
 	}
 	@media (max-width: 560px) {
 		.wordmark-year {
