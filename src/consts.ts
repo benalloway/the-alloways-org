@@ -13,6 +13,10 @@ export const MAPS_URL = "https://mapsglobal.org";
 // Hides the Subscribe nav link, letter signup block, and footer link while false.
 export const NEWSLETTER_ENABLED = false;
 
+// EmailOctopus list that receives signups (not secret). API key lives in the
+// EMAILOCTOPUS_API_KEY Workers secret — never commit it.
+export const EMAILOCTOPUS_LIST_ID = "";
+
 // Progress tracker inputs — update AMOUNT_RAISED as gifts come in.
 export const FUNDRAISING_GOAL = 10000; // Tuition and daycare goal
 export const AMOUNT_RAISED = 700; // Gifts raised
