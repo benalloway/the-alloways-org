@@ -9,6 +9,10 @@ export const GIVE_MONTHLY_URL = "";
 
 export const MAPS_URL = "https://mapsglobal.org";
 
+// Flip to true once the email provider is wired up in /api/subscribe (#24).
+// Hides the Subscribe nav link, letter signup block, and footer link while false.
+export const NEWSLETTER_ENABLED = false;
+
 // Progress tracker inputs — update AMOUNT_RAISED as gifts come in.
 export const FUNDRAISING_GOAL = 10000; // Tuition and daycare goal
 export const AMOUNT_RAISED = 700; // Gifts raised
