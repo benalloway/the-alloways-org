@@ -12,6 +12,7 @@ export default defineConfig((ctx) => ({
 		observability: { enabled: true },
 		env: {
 			ANALYTICS_DB: bindings.d1(ctx.isPreview ? DATABASES.preview : DATABASES.production),
+			ANALYTICS_SQL: bindings.analyticsSql(),
 		},
 	},
 }));
