@@ -10,7 +10,7 @@ Inline form (Letter end #subscribe)
         ├─ Check NEWSLETTER_ENABLED (503 newsletter_disabled when false)
         ├─ Validate origin, body size, honeypot, email format, and placement
         ├─ Rate limit per session using ANALYTICS_DB (when bound and sid present)
-        ├─ forwardToProvider({ email })   ← EmailOctopus v2 POST /lists/{id}/contacts (status: "pending")
+        ├─ subscribeEmailOctopusContact(config, email)   ← EmailOctopus v2 POST /lists/{id}/contacts (status: "pending")
         ├─ Record pseudonymous `subscribe` event in ANALYTICS_DB (no email stored)
         └─ Respond with JSON ({ ok: true, status: "pending_confirmation" }) or 303 redirect to /?subscribed=1#subscribe
 ```
@@ -23,7 +23,7 @@ Inline form (Letter end #subscribe)
   npx cf workers secrets update EMAILOCTOPUS_API_KEY --worker the-alloways-org --type secret_text
   ```
 
-- **Double opt-in** — enabled per list in EmailOctopus. `forwardToProvider()` submits `{ email_address, status: "pending" }` with `Authorization: Bearer <key>`, triggering EmailOctopus's confirmation email. HTTP `409` (already exists) returns success so callers cannot probe list membership; `429` maps to `rate_limited`; other failures log only the HTTP status code or error name (never the email).
+- **Double opt-in** — enabled per list in EmailOctopus. `src/lib/emailoctopus.ts` submits `{ email_address, status: "pending" }` with `Authorization: Bearer <key>`, triggering EmailOctopus's confirmation email. HTTP `409` (already exists) returns success so callers cannot probe list membership; `429` maps to `rate_limited`; other failures log only the HTTP status code or error name (never the email).
 
 ## Privacy
 
@@ -37,18 +37,18 @@ Inline form (Letter end #subscribe)
 
 ## Spam protection
 
-1. **Honeypot field** — hidden input named `website` (`aria-hidden="true"`, `tabindex="-1"`, `autocomplete="off"`, offscreen CSS). Any non-empty value is rejected without calling `forwardToProvider()` or recording an analytics event (`400` JSON for API/fetch requests; `303` to `/?subscribe_error=invalid_submission#subscribe` for plain HTML form posts).
+1. **Honeypot field** — hidden input named `website` (`aria-hidden="true"`, `tabindex="-1"`, `autocomplete="off"`, offscreen CSS). Any non-empty value is rejected without calling EmailOctopus or recording an analytics event (`400` JSON for API/fetch requests; `303` to `/?subscribe_error=invalid_submission#subscribe` for plain HTML form posts).
 2. **Same-origin check** — when an `Origin` header is present, `POST /api/subscribe` requires it to match the request host over `https:` (matching `/api/track`), allowing `http:` only on `localhost`/`127.0.0.1` for local dev. Cross-origin requests are rejected (`403` JSON or `303` to `/?subscribe_error=forbidden#subscribe`).
 3. **Validation & size caps** — enforces a 4 KB body cap, trims and caps email length at 254 chars (local part ≤ 64, domain ≤ 253), rejects control characters/whitespace/consecutive dots, and normalizes `placement` to an allowlist.
 4. **Per-session rate limit** — when `ANALYTICS_DB` is bound and a valid `sid` is provided, checks recent `subscribe` events in the last 10 minutes (max 5 per session), mirroring `/api/track`'s D1 guard pattern. If `ANALYTICS_DB` is absent (e.g., plain local dev), the DB guard is gracefully skipped.
 
 ## Progressive enhancement & no-JS fallback
 
-- The letter form renders as a standard `<form method="post" action="/api/subscribe">` element with native HTML5 `type="email"` and `required` validation; the footer `Subscribe` link is a quiet anchor to `#subscribe`.
+- The letter form renders as a standard `<form method="post" action="/api/subscribe">` element with native HTML5 `type="email"` and `required` validation; the footer “Get updates” link is a quiet anchor to `#subscribe`.
 - **With JS** — `Subscribe.astro` intercepts `submit`, posts JSON with `Accept: application/json`, disables the submit button while sending, renders inline validation/error messages on failure, and swaps to an in-place confirmation state followed by a Support Goal Give invitation (`/give?placement=subscribe`).
 - **Without JS** — submitting the form posts `application/x-www-form-urlencoded` to `POST /api/subscribe`. The server validates, runs the same honeypot/origin/provider logic, and returns `303 See Other` to `/?subscribed=1#subscribe` (or `/?subscribe_error=<code>#subscribe` on error). Because `/` is prerendered as static HTML at build time, the server cannot inject the query-string confirmation banner into the static HTML response; when JS is available on reload, `Subscribe.astro` reads `?subscribed=1` / `?subscribe_error=...` and displays the banner on `#subscribe`. If full zero-JS confirmation text is ever required, add a small non-prerendered `/subscribed` confirmation route or server-render the status page.
 
-> Note: Submissions made with JavaScript completely disabled do not carry `vid`/`sid` ids, so they still reach `forwardToProvider()` and redirect cleanly, while skipping the pseudonymous D1 analytics event (matching `/give`'s strict attribution rule).
+> Note: Submissions made with JavaScript completely disabled do not carry `vid`/`sid` ids, so they still reach the EmailOctopus helper and redirect cleanly, while skipping the pseudonymous D1 analytics event (matching `/give`'s strict attribution rule).
 
 ## Coexistence with Cloudflare Email Routing
 
