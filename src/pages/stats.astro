@@ -56,6 +56,7 @@ interface RumSummary {
 }
 
 const rumDays = range === "all" ? 180 : range;
+const RUM_CACHE_MS = 10 * 60_000;
 
 function finiteNumber(value: unknown): number | null {
 	const n = typeof value === "number" ? value : Number(value);
@@ -104,6 +105,31 @@ async function loadEmailListCounts(): Promise<EmailListCounts | null> {
 async function loadRumSummary(): Promise<RumSummary | null> {
 	const sql = (env as { ANALYTICS_SQL?: AnalyticsSqlBinding }).ANALYTICS_SQL;
 	if (!sql) return null;
+	const cacheKey = `rum_summary_${rumDays}`;
+	let staleSummary: RumSummary | null = null;
+	try {
+		const cached = await db!
+			.prepare("SELECT value FROM settings WHERE key = ?")
+			.bind(cacheKey)
+			.first<{ value: string }>();
+		if (cached?.value) {
+			const parsed = JSON.parse(cached.value) as {
+				savedAt?: number;
+				summary?: RumSummary;
+			};
+			if (parsed.summary) {
+				staleSummary = parsed.summary;
+				if (parsed.savedAt && Date.now() - parsed.savedAt < RUM_CACHE_MS) {
+					return parsed.summary;
+				}
+			}
+		}
+	} catch (error) {
+		console.error(
+			"Cloudflare RUM cache read failed",
+			error instanceof Error ? error.name : "error",
+		);
+	}
 	const filter = `requestHost = 'thealloways.org' AND bot = 0 AND timestamp >= NOW() - INTERVAL '${rumDays}' DAY`;
 	try {
 		const [pageResult, vitalsResult] = await Promise.all([
@@ -127,19 +153,33 @@ async function loadRumSummary(): Promise<RumSummary | null> {
 		const vitalsRow = vitalsResult.data?.[0] ?? {};
 		const lcpUs = finiteNumber(vitalsRow.avg_lcp_us);
 		const inpUs = finiteNumber(vitalsRow.avg_inp_us);
-		return {
+		const summary: RumSummary = {
 			pageviews: Number(pageRow.pageviews ?? 0),
 			vitalsSamples: Number(vitalsRow.samples ?? 0),
 			avgLcpMs: lcpUs !== null && lcpUs > 0 ? lcpUs / 1000 : null,
 			avgInpMs: inpUs !== null && inpUs >= 0 ? inpUs / 1000 : null,
 			avgCls: finiteNumber(vitalsRow.avg_cls),
 		};
+		try {
+			await db!
+				.prepare(
+					"INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+				)
+				.bind(cacheKey, JSON.stringify({ savedAt: Date.now(), summary }))
+				.run();
+		} catch (error) {
+			console.error(
+				"Cloudflare RUM cache write failed",
+				error instanceof Error ? error.name : "error",
+			);
+		}
+		return summary;
 	} catch (error) {
 		console.error(
 			"Cloudflare RUM summary failed",
 			error instanceof Error ? error.name : "error",
 		);
-		return null;
+		return staleSummary;
 	}
 }
 
@@ -846,7 +886,7 @@ const summaryText = summaryParts.join(" ");
 								</li>
 							</ul>
 							<p class="muted">
-								Cloudflare Web Analytics beacon · last {rumDays} days · {pluralize(rumSummary.vitalsSamples, "Web Vitals sample")}. Independent sampled RUM; differs from first-party counts.
+								Cloudflare Web Analytics beacon · last {rumDays} days · {pluralize(rumSummary.vitalsSamples, "Web Vitals sample")} · cached up to 10 min. Independent sampled RUM; differs from first-party counts.
 							</p>
 						</>
 					) : (
