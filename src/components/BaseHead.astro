@@ -16,6 +16,9 @@ const { title, description } = Astro.props;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const imageURL = new URL('/og-cover.png', Astro.site);
 const isProduction = Astro.site?.hostname === "thealloways.org";
+// Public Cloudflare Web Analytics site token (not a secret). Worker-served HTML
+// is not reliably auto-injected, so production loads the beacon manually.
+const cloudflareWebAnalyticsToken = "ead6ec9699d5469382fee79cf30acfae";
 
 // Derive the browser theme colour from the canonical palette token rather
 // than duplicating the hex value here. Fail the build if the token is renamed.
@@ -33,6 +36,14 @@ const themeColor = palettePaper;
 <meta name="generator" content={Astro.generator} />
 <meta name="theme-color" content={themeColor} />
 {!isProduction && <meta name="robots" content="noindex, nofollow" />}
+{isProduction && (
+	<script
+		is:inline
+		type="module"
+		src="https://static.cloudflareinsights.com/beacon.min.js"
+		data-cf-beacon={JSON.stringify({ token: cloudflareWebAnalyticsToken })}
+	></script>
+)}
 
 <!-- Self-hosted fonts (preload only families used above the fold) -->
 <Fonts preload />

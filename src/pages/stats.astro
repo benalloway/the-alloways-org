@@ -2,6 +2,7 @@
 import "../styles/global.css";
 import { env } from "cloudflare:workers";
 import Fonts from "../components/Fonts.astro";
+import { EMAILOCTOPUS_LIST_ID } from "../consts";
 import { getAnalyticsDb, sha256Hex, type D1Statement } from "../lib/analytics";
 
 export const prerender = false;
@@ -31,6 +32,158 @@ async function query<T>(sql: string, ...values: unknown[]): Promise<T[]> {
 	const result = await statement.all<T>();
 	return result.results ?? [];
 }
+
+interface EmailListCounts {
+	subscribed: number;
+	pending: number;
+	unsubscribed: number;
+	doubleOptIn: boolean;
+}
+
+interface AnalyticsSqlBinding {
+	query<T extends Record<string, unknown> = Record<string, unknown>>(request: {
+		query: string;
+		params?: Record<string, unknown> | unknown[];
+	}): Promise<{ data?: T[] }>;
+}
+
+interface RumSummary {
+	pageviews: number;
+	vitalsSamples: number;
+	avgLcpMs: number | null;
+	avgInpMs: number | null;
+	avgCls: number | null;
+}
+
+const rumDays = range === "all" ? 180 : range;
+const RUM_CACHE_MS = 10 * 60_000;
+
+function finiteNumber(value: unknown): number | null {
+	const n = typeof value === "number" ? value : Number(value);
+	return Number.isFinite(n) ? n : null;
+}
+
+async function loadEmailListCounts(): Promise<EmailListCounts | null> {
+	const apiKey = (env as { EMAILOCTOPUS_API_KEY?: string }).EMAILOCTOPUS_API_KEY?.trim();
+	const listId = EMAILOCTOPUS_LIST_ID.trim();
+	if (!apiKey || !listId) return null;
+	try {
+		const response = await fetch(
+			`https://api.emailoctopus.com/lists/${encodeURIComponent(listId)}`,
+			{
+				headers: {
+					Authorization: `Bearer ${apiKey}`,
+					Accept: "application/json",
+				},
+				signal: AbortSignal.timeout(4000),
+			},
+		);
+		if (!response.ok) {
+			console.error("EmailOctopus list counts failed", response.status);
+			return null;
+		}
+		const data = (await response.json()) as {
+			double_opt_in?: boolean;
+			counts?: Array<{ subscribed?: number; pending?: number; unsubscribed?: number }>;
+		};
+		const counts = data.counts?.[0] ?? {};
+		return {
+			subscribed: Number(counts.subscribed ?? 0),
+			pending: Number(counts.pending ?? 0),
+			unsubscribed: Number(counts.unsubscribed ?? 0),
+			doubleOptIn: Boolean(data.double_opt_in),
+		};
+	} catch (error) {
+		console.error(
+			"EmailOctopus list counts failed",
+			error instanceof Error ? error.name : "error",
+		);
+		return null;
+	}
+}
+
+async function loadRumSummary(): Promise<RumSummary | null> {
+	const sql = (env as { ANALYTICS_SQL?: AnalyticsSqlBinding }).ANALYTICS_SQL;
+	if (!sql) return null;
+	const cacheKey = `rum_summary_${rumDays}`;
+	let staleSummary: RumSummary | null = null;
+	try {
+		const cached = await db!
+			.prepare("SELECT value FROM settings WHERE key = ?")
+			.bind(cacheKey)
+			.first<{ value: string }>();
+		if (cached?.value) {
+			const parsed = JSON.parse(cached.value) as {
+				savedAt?: number;
+				summary?: RumSummary;
+			};
+			if (parsed.summary) {
+				staleSummary = parsed.summary;
+				if (parsed.savedAt && Date.now() - parsed.savedAt < RUM_CACHE_MS) {
+					return parsed.summary;
+				}
+			}
+		}
+	} catch (error) {
+		console.error(
+			"Cloudflare RUM cache read failed",
+			error instanceof Error ? error.name : "error",
+		);
+	}
+	const filter = `requestHost = 'thealloways.org' AND bot = 0 AND timestamp >= NOW() - INTERVAL '${rumDays}' DAY`;
+	try {
+		const [pageResult, vitalsResult] = await Promise.all([
+			sql.query<{ pageviews?: number }>({
+				query: `SELECT COUNT(*) AS pageviews FROM events.rumPageloadEvents WHERE ${filter}`,
+			}),
+			sql.query<{
+				samples?: number;
+				avg_lcp_us?: number | null;
+				avg_inp_us?: number | null;
+				avg_cls?: number | null;
+			}>({
+				query: `SELECT COUNT(*) AS samples,
+					AVG(CASE WHEN largestContentfulPaintUs > 0 THEN largestContentfulPaintUs END) AS avg_lcp_us,
+					AVG(CASE WHEN interactionToNextPaintUs >= 0 THEN interactionToNextPaintUs END) AS avg_inp_us,
+					AVG(CASE WHEN cumulativeLayoutShift >= 0 THEN cumulativeLayoutShift END) AS avg_cls
+					FROM events.rumWebvitalsEvents WHERE ${filter}`,
+			}),
+		]);
+		const pageRow = pageResult.data?.[0] ?? {};
+		const vitalsRow = vitalsResult.data?.[0] ?? {};
+		const lcpUs = finiteNumber(vitalsRow.avg_lcp_us);
+		const inpUs = finiteNumber(vitalsRow.avg_inp_us);
+		const summary: RumSummary = {
+			pageviews: Number(pageRow.pageviews ?? 0),
+			vitalsSamples: Number(vitalsRow.samples ?? 0),
+			avgLcpMs: lcpUs !== null && lcpUs > 0 ? lcpUs / 1000 : null,
+			avgInpMs: inpUs !== null && inpUs >= 0 ? inpUs / 1000 : null,
+			avgCls: finiteNumber(vitalsRow.avg_cls),
+		};
+		try {
+			await db!
+				.prepare(
+					"INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+				)
+				.bind(cacheKey, JSON.stringify({ savedAt: Date.now(), summary }))
+				.run();
+		} catch (error) {
+			console.error(
+				"Cloudflare RUM cache write failed",
+				error instanceof Error ? error.name : "error",
+			);
+		}
+		return summary;
+	} catch (error) {
+		console.error(
+			"Cloudflare RUM summary failed",
+			error instanceof Error ? error.name : "error",
+		);
+		return staleSummary;
+	}
+}
+
+const [emailList, rumSummary] = await Promise.all([loadEmailListCounts(), loadRumSummary()]);
 
 const ATTRIBUTED_GIVE_CLICK = `event = 'give_click' AND session_id IS NOT NULL AND visitor_id IS NOT NULL
 	AND EXISTS (SELECT 1 FROM events AS pageview WHERE pageview.event = 'pageview' AND pageview.session_id = events.session_id)`;
@@ -250,6 +403,16 @@ function formatDuration(ms: number | null): string {
 	return `${minutes}m ${String(seconds % 60).padStart(2, "0")}s`;
 }
 
+function formatSeconds(ms: number | null): string {
+	if (ms === null || !Number.isFinite(ms)) return "—";
+	return `${(ms / 1000).toFixed(2)}s`;
+}
+
+function formatCls(value: number | null): string {
+	if (value === null || !Number.isFinite(value)) return "—";
+	return value.toFixed(3);
+}
+
 function average(values: number[]): number | null {
 	if (values.length === 0) return null;
 	return values.reduce((sum, value) => sum + value, 0) / values.length;
@@ -394,6 +557,13 @@ if (summary.pageviews === 0) {
 			`${pluralize(summary.give_clicks, "Give now click")} from ${pluralize(summary.click_sessions, "session")} (${clickRate}% of sessions).`,
 		);
 	}
+	if (emailList) {
+		const pendingPart =
+			emailList.pending > 0 ? `, ${pluralize(emailList.pending, "pending confirmation")}` : "";
+		summaryParts.push(
+			`Email list: ${pluralize(emailList.subscribed, "confirmed subscriber")}${pendingPart}.`,
+		);
+	}
 }
 const summaryText = summaryParts.join(" ");
 ---
@@ -463,11 +633,16 @@ const summaryText = summaryParts.join(" ");
 					</p>
 				</article>
 				<article class="card">
-					<h2 class="card-label">Subscribes</h2>
+					<h2 class="card-label">Subscribe requests</h2>
 					<p class="card-value">{subscribeCount}</p>
 					<p class="card-note">
 						{subscribeSessions} of {pluralize(summary.sessions, "session")} ({pct(subscribeSessions, summary.sessions)}%)
 					</p>
+				</article>
+				<article class="card">
+					<h2 class="card-label">Confirmed subscribers</h2>
+					<p class="card-value">{emailList ? emailList.subscribed : "—"}</p>
+					<p class="card-note">{emailList ? "EmailOctopus list" : "Unavailable"}</p>
 				</article>
 				<article class="card">
 					<h2 class="card-label">Time on page (median)</h2>
@@ -637,15 +812,15 @@ const summaryText = summaryParts.join(" ");
 				</section>
 
 				<section class="panel" aria-labelledby="subscribe-heading">
-					<h2 id="subscribe-heading" class="panel-title">Subscribes</h2>
+					<h2 id="subscribe-heading" class="panel-title">Subscribe requests</h2>
 					{subscribeByPlacement.length === 0 ? (
 						<p class="muted">
-							No milestone-update subscribes recorded in this range yet. No email addresses are stored in D1.
+							No milestone-update subscribe requests recorded in this range yet. No email addresses are stored in D1.
 						</p>
 					) : (
 						<>
 							<p class="muted">
-								{pluralize(subscribeCount, "subscribe")} from {pluralize(subscribeSessions, "session")} (pseudonymous events only; no emails stored).
+								{pluralize(subscribeCount, "subscribe request")} from {pluralize(subscribeSessions, "session")} (pseudonymous events only; no emails stored).
 							</p>
 							<ul class="funnel">
 								{subscribeByPlacement.map((row) => (
@@ -658,6 +833,64 @@ const summaryText = summaryParts.join(" ");
 								))}
 							</ul>
 						</>
+					)}
+				</section>
+
+				<section class="panel" aria-labelledby="email-list-heading">
+					<h2 id="email-list-heading" class="panel-title">Email list</h2>
+					{emailList ? (
+						<>
+							<ul class="plain-list">
+								<li>
+									<span>Confirmed subscribers</span>
+									<span class="num">{emailList.subscribed}</span>
+								</li>
+								<li>
+									<span>Pending confirmation</span>
+									<span class="num">{emailList.pending}</span>
+								</li>
+								<li>
+									<span>Unsubscribed</span>
+									<span class="num">{emailList.unsubscribed}</span>
+								</li>
+							</ul>
+							<p class="muted">
+								Live from EmailOctopus · Audience list · double opt-in {emailList.doubleOptIn ? "on" : "off"}.
+							</p>
+						</>
+					) : (
+						<p class="muted">EmailOctopus list counts are unavailable right now.</p>
+					)}
+				</section>
+
+				<section class="panel" aria-labelledby="rum-heading">
+					<h2 id="rum-heading" class="panel-title">Cloudflare RUM</h2>
+					{rumSummary ? (
+						<>
+							<ul class="plain-list">
+								<li>
+									<span>RUM page views</span>
+									<span class="num">{rumSummary.pageviews}</span>
+								</li>
+								<li>
+									<span>LCP average</span>
+									<span class="num">{formatSeconds(rumSummary.avgLcpMs)}</span>
+								</li>
+								<li>
+									<span>INP average</span>
+									<span class="num">{formatSeconds(rumSummary.avgInpMs)}</span>
+								</li>
+								<li>
+									<span>CLS average</span>
+									<span class="num">{formatCls(rumSummary.avgCls)}</span>
+								</li>
+							</ul>
+							<p class="muted">
+								Cloudflare Web Analytics beacon · last {rumDays} days · {pluralize(rumSummary.vitalsSamples, "Web Vitals sample")} · cached up to 10 min. Independent sampled RUM; differs from first-party counts.
+							</p>
+						</>
+					) : (
+						<p class="muted">Cloudflare RUM is unavailable right now.</p>
 					)}
 				</section>
 
@@ -820,7 +1053,10 @@ const summaryText = summaryParts.join(" ");
 							<strong>Give intent</strong> — Give links carry source/visitor/session IDs; /give logs only GET requests with valid IDs (skipping HEAD and prefetch), and the dashboard counts only clicks whose session has a pageview. Older untracked /give hits, analytics-blocked clicks, and non-JS bots/link checks are excluded. ?utm_source= or ?ref= persists in the tab. Clicks are intent, not completed gifts — compare with MAPS gift totals.
 						</li>
 						<li>
-							<strong>Subscribes</strong> — /api/subscribe logs only a pseudonymous subscribe event with placement (no email addresses are ever stored in D1). Post-subscribe Give click-throughs use placement=subscribe.
+							<strong>Subscribe requests</strong> — /api/subscribe logs only a pseudonymous event with placement (no email addresses are ever stored in D1). Accepted requests can include repeats and unconfirmed contacts; <strong>Confirmed subscribers</strong> comes live from the EmailOctopus Audience list (aggregate counts only). Post-subscribe Give click-throughs use placement=subscribe.
+						</li>
+						<li>
+							<strong>Cloudflare RUM</strong> — a manual Cloudflare Web Analytics beacon on production only; page views and Core Web Vitals averages are sampled and independent of first-party D1 events. The All range shows the last 180 days for RUM.
 						</li>
 						<li>
 							<strong>Ranges, opt-out &amp; retention</strong> — day buckets are UTC; All covers all retained events. Exclude this browser stores ta_optout=1 for this site in localStorage (clear with the button or ?ta_optout=0). Events are not deleted automatically; prune older than 180 days with scripts/analytics-retention.sql.
@@ -828,7 +1064,7 @@ const summaryText = summaryParts.join(" ");
 					</ul>
 				</div>
 			</details>
-			<p class="footer-note">Privacy-friendly first-party analytics · pseudonymous IDs rotate every 180 days · no cookies or IPs stored · <a href="/">thealloways.org</a></p>
+			<p class="footer-note">Privacy-friendly first-party analytics + Cloudflare Web Analytics RUM · pseudonymous IDs rotate every 180 days · no cookies or IPs stored by us · <a href="/">thealloways.org</a></p>
 		</div>
 		<script>
 			const optoutKey = "ta_optout";
