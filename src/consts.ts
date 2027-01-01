@@ -19,5 +19,5 @@ export const EMAILOCTOPUS_LIST_ID = "df2ef80e-048e-11f2-a0aa-136fd078c276";
 
 // Progress tracker inputs — update AMOUNT_RAISED as gifts come in.
 export const FUNDRAISING_GOAL = 10000; // Tuition and daycare goal
-export const AMOUNT_RAISED = 700; // Gifts raised
+export const AMOUNT_RAISED = 1900; // Gifts raised
 export const TUITION_AMOUNT = 6700; // Milestone (first-semester tuition)
